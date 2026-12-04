@@ -1,7 +1,7 @@
 /* Selalu ambil versi terbaru dari internet; jika offline, pakai salinan terakhir. */
-const C = 'kuis-sd-v1';
+const C = 'kuis-sd-v2';
 const F = ['./', 'index.html', 'style.css', 'script.js', 'materi-hub.js', 'bank.js', 'flashcard.js', 'games.js', 'anim.js',
-  'kamus-en.js', 'bahasa.js', 'ringkas.js', 'tangga.js', 'kata.js', 'backup.js', 'dek-bawaan.js', 'manifest.json', 'icon-192.png'];
+  'kamus-en.js', 'bahasa.js', 'ringkas.js', 'tangga.js', 'kata.js', 'backup.js', 'dek-bawaan.js', 'online.js', 'manifest.json', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(C).then(c => Promise.all(F.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
