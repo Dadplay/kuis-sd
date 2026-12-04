@@ -393,7 +393,7 @@
         '<div style="position:absolute;right:-12px;top:-14px;font-size:92px;opacity:0.14;">✨</div>' +
         '<div style="font-size:11px;font-weight:800;letter-spacing:0.6px;opacity:0.9;">MULAI BELAJAR</div>' +
         '<div style="font-size:20px;font-weight:900;line-height:1.25;margin:6px 0 4px;">Siap belajar hari ini?</div>' +
-        '<div style="font-size:13px;opacity:0.92;line-height:1.45;">' + (window.GQ_MODE === 'umum' ? 'Pilih <b>Latihan</b> untuk kuis, game, dan flashcard. Skormu tersimpan di perangkat ini.' : 'Pilih <b>Materi</b> untuk membaca, <b>Latihan</b> untuk menguji diri, atau buka bank soal lewat bar di bawah.') + '</div></div>';
+        '<div style="font-size:13px;opacity:0.92;line-height:1.45;">' + (window.GQ_MODE === 'umum' ? 'Pilih <b>Latihan</b> untuk kuis, game, dan flashcard. Skormu tersimpan di perangkat ini.' : 'Pilih <b>Materi</b> untuk membaca, <b>Latihan</b> untuk menguji diri, atau buka bank soal lewat bar di bawah.') + '</div>' + (window.GQ_MODE === 'umum' ? '<span onclick="masukModeKuis()" style="display:inline-block;margin-top:14px;background:#fff;color:#0f766e;padding:11px 22px;border-radius:14px;font-size:14px;font-weight:900;cursor:pointer;">▶ Mulai Latihan</span>' : '') + '</div>';
 
     const ubin = function (ikon, angka, judul, ket, warna) {
       return '<div style="background:' + warna + ';border-radius:20px;padding:14px;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,0.22);min-height:112px;display:flex;flex-direction:column;justify-content:space-between;">' +

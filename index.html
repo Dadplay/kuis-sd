@@ -8,6 +8,9 @@
   <title>Kuis Belajar SD</title>
   <meta name="description" content="Latihan kuis, game, dan flashcard untuk murid SD.">
 
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
   <script>
     (function () {
@@ -307,6 +310,7 @@
 </div>
 
   <script src="script.js"></script>
+  <script src="dek-bawaan.js"></script>
   <script src="materi-hub.js"></script>
   <script src="bank.js"></script>
   <script src="flashcard.js"></script>
@@ -318,5 +322,6 @@
   <script src="tangga.js"></script>
   <script src="kata.js"></script>
   <script src="backup.js"></script> 
+  <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
 </body>
 </html>
