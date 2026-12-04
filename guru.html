@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#312e81">
+  <script>window.GQ_MODE='guru';window.GQ_TAB=['menu','materi','latihan','soal'];</script>
+  <title>Kuis Belajar SD - Guru</title>
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('gq_tema_tampilan') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    .beranda-card { background: #fff; color: #1e1b4b; border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .beranda-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #312e81; }
+    .beranda-sub { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+    .beranda-actions { display: flex; gap: 8px; }
+    .btn-mini { flex: 1; padding: 10px; border: none; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-play-deck { background: #4f46e5; color: white; }
+    .btn-edit-deck { background: #f1f5f9; color: #334155; }
+    .btn-del-deck { background: #fee2e2; color: #dc2626; flex: 0.4; }
+    .ed-label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 10px 0 4px; }
+    .ed-input { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-family: inherit; box-sizing: border-box; background: #fff; color: #1e1b4b; }
+    .ed-soal-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .top-nav-home { background: rgba(255,255,255,0.15); color: white; border: none; padding: 8px 14px; min-height: 44px; border-radius: 22px; font-size: 13px; font-weight: 700; margin-bottom: 10px; cursor: pointer; }
+            #gq-home button[onclick*="Rapor"], #gq-home [class*="rapor"], #gq-home [id*="rapor"] { right: 12px !important; }
+    body:not(:has(#gq-home.gq-active)) #gq-thumb-nav { display: none !important; }
+              
+  </style>
+  <style id="kunci-awal-home">#gq-home, #gq-app ~ div:not(#gq-pin-modal):not(#gq-thumb-nav):not(.gq-tampil-selalu) { display: none !important; }</style>
+  <link rel="stylesheet" href="layout.css">
+</head>
+<body>
+
+<div id="gq-app" class="gq-app">
+
+  <div id="gq-confetti" class="gq-confetti"></div>
+  <div id="gq-toast" class="gq-toast"></div>
+
+  <section id="gq-home" class="gq-screen">
+    <div class="gq-hero">
+      <div class="gq-logo">📚</div>
+      <h1 class="gq-h1">Bank Kuis SD</h1>
+      <div class="gq-sub">Pilih materi belajar atau buat soal sendiri</div>
+    </div>
+        <button id="btn-back-folder" type="button" class="top-nav-home" style="display:none; width:100%; text-align:left;" onclick="tutupFolderDek()">← Kembali ke Semua Dek Utama</button>
+        
+    <div id="deck-list-container"></div>
+    <button type="button" class="gq-btn gq-btn-main" onclick="buatPaketBaru()">➕ BUAT PAKET SOAL BARU</button>
+        <button type="button" class="gq-btn gq-btn-sec" style="margin-top:10px;" onclick="bukaModalImpor()">📥 IMPOR DEK DARI KODE</button>
+
+       <div id="box-impor-dek" class="gq-panel" style="display:none; color:#1e1b4b; margin-top:12px;">
+      <div class="gq-label">📥 Cara 1: Tempel Kode Teks</div>
+      <textarea id="input-kode-dek" class="ed-input" rows="3" placeholder="Tempel kode yang diawali KUIS-... di sini"></textarea>
+      <button type="button" class="btn-mini btn-play-deck" style="width:100%; margin-top:8px;" onclick="prosesImporDek()">✅ Impor dari Kode Teks</button>
+
+      <div style="border-top:2px dashed #e2e8f0; margin:14px 0;"></div>
+
+      <div class="gq-label">📂 Cara 2: Pilih File (.kuis / .json)</div>
+      <div style="font-size:11px; color:#64748b; margin-bottom:8px;">Cocok untuk paket soal yang berisi banyak gambar HD.</div>
+      <label class="btn-mini btn-play-deck" style="display:block; text-align:center; background:#0d9488; cursor:pointer;">
+        📁 Pilih File dari HP
+        <input type="file" id="input-file-dek" accept=".kuis,.json,application/json,text/plain" style="display:none;" onchange="prosesImporFile(this)">
+      </label>
+
+      <button type="button" class="btn-mini btn-edit-deck" style="width:100%; margin-top:12px;" onclick="tutupModalImpor()">Batal / Tutup</button>
+    </div>
+    </div>
+  </section>
+
+    <section id="gq-editor" class="gq-screen">
+    <button type="button" class="top-nav-home" onclick="bukaBeranda()">← Kembali ke Beranda</button>
+    
+    <div class="gq-panel" style="color:#1e1b4b;">
+      <div class="gq-label">⚙️ Pengaturan Paket & Kunci Ujian</div>
+      <label class="ed-label">Judul Subdek</label>
+      <input id="ed-judul" class="ed-input" type="text" placeholder="Contoh: IPAS Bentang Alam">
+      <label class="ed-label">Nama Dek Utama / Folder</label>
+      <input id="ed-mapel" class="ed-input" type="text" placeholder="Contoh: IPAS Kelas 4">
+      <label class="ed-label">Catatan Tugas</label>
+      <input id="ed-tugas" class="ed-input" type="text" placeholder="Contoh: Pelajari buku halaman 20-30">
+      <label class="ed-label">Target Skor</label>
+      <input id="ed-target" class="ed-input" type="number" placeholder="600">
+      <label class="ed-label">Hadiah / Pesan Apresiasi</label>
+      <input id="ed-hadiah" class="ed-input" type="text" placeholder="Contoh: Tunjukkan skor ke Bu Guru!">
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <div style="flex:1;">
+          <label class="ed-label">Kunci Jumlah Soal</label>
+          <input id="ed-jumlah" class="ed-input" type="number" placeholder="0 = Bebas">
+        </div>
+        <div style="flex:1;">
+          <label class="ed-label">Kunci Waktu (dtk)</label>
+          <select id="ed-waktu" class="ed-input">
+            <option value="">Murid Pilih</option>
+            <option value="auto">Otomatis (Auto)</option>
+            <option value="10">10 Detik</option>
+            <option value="15">15 Detik</option>
+            <option value="20">20 Detik</option>
+            <option value="30">30 Detik</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="ed-label">Mode Permainan</label>
+      <select id="ed-mode" class="ed-input">
+        <option value="">Latihan Biasa (Murid Bisa Atur)</option>
+        <option value="ujian">🔒 Mode Ujian (Terkunci & Ketat)</option>
+      </select>
+    </div>
+           <div class="gq-panel" style="color:#1e1b4b;border:2px solid #c7d2fe;background:#eef2ff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="gq-label" style="margin:0;">📖 Materi Pelajaran</div>
+          <div id="info-jumlah-bab-materi" style="font-size:11px;color:#475569;margin-top:2px;">Klik tombol untuk kelola bab & sub-materi</div>
+        </div>
+        <button type="button" onclick="bukaHalamanEditorMateri()" style="background:linear-gradient(135deg,#312e81,#4338ca);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">✏️ Kelola Materi</button>
+      </div>
+      
+    <div class="gq-panel" style="color:#1e1b4b;">
+      <div class="gq-label">🖼️ Kelola Gambar Soal (Pakai @nama)</div>
+      <div style="font-size:11px; color:#64748b; margin-bottom:8px;">1. Beri nama singkat (tanpa spasi, misal: <b>kucing</b>).<br>2. Pilih foto dari galeri.<br>3. Tulis <b>@kucing</b> di dalam kalimat soal.</div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input id="ed-img-name" class="ed-input" type="text" placeholder="Nama gambar (mis: kucing)" style="flex:1;">
+        <label style="background:#4f46e5; color:white; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center;">
+          📷 Pilih Foto
+          <input type="file" id="ed-img-file" accept="image/*" style="display:none;" onchange="tambahGambarKePaket(this)">
+        </label>
+      </div>
+      <div id="ed-img-list" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <div class="gq-panel" style="color:#1e1b4b;">
+      <div class="gq-label">1️⃣ Pilihan Ganda (Tempel Hasil AI di Sini)</div>
+      <div style="font-size:11px; color:#64748b; margin-bottom:6px;">Format: Pertanyaan | Benar | Salah 1 | Salah 2 | Salah 3 | tingkat | grup | angka</div>
+      <textarea id="ed-bank" class="ed-input" rows="6" placeholder="Contoh: Hewan pada gambar adalah @kucing | Kucing | Anjing | Sapi | Ayam | mudah"></textarea>
+    </div>
+
+    <div class="gq-panel" style="color:#1e1b4b;">
+      <div class="gq-label">2️⃣ Pilihan Ganda Kompleks (Pilih 2 Benar)</div>
+      <div style="font-size:11px; color:#64748b; margin-bottom:6px;">Format: Pertanyaan | Benar 1 | Benar 2 | Salah 1 | Salah 2 | tingkat | grup</div>
+      <textarea id="ed-kompleks" class="ed-input" rows="4" placeholder="Tempel baris soal PG Kompleks di sini (opsional)..."></textarea>
+    </div>
+
+    <div class="gq-panel" style="color:#1e1b4b;">
+      <div class="gq-label">3️⃣ Benar atau Salah (B / S)</div>
+      <div style="font-size:11px; color:#64748b; margin-bottom:6px;">Format: Pernyataan | B atau S | tingkat | grup</div>
+      <textarea id="ed-bs" class="ed-input" rows="4" placeholder="Tempel baris soal Benar/Salah di sini (opsional)..."></textarea>
+    </div>
+
+    <button type="button" class="gq-btn gq-btn-main" onclick="simpanSemuaEdit()">💾 SIMPAN PAKET SOAL</button>
+  </section>  
+
+  <section id="gq-start" class="gq-screen">
+    <button type="button" class="top-nav-home" onclick="bukaBeranda()">← Ganti Paket Soal</button>
+    <div class="gq-hero">
+      <div class="gq-logo">🚀</div>
+      <h1 id="gq-title" class="gq-h1">Kuis Belajar</h1>
+      <div id="gq-mapel" class="gq-sub"></div>
+    </div>
+
+    <div class="gq-panel">
+      <div class="gq-label">📋 Tugas</div>
+      <div id="gq-task" class="gq-task"></div>
+      <div id="gq-target-label" class="gq-target"></div>
+      <div id="gq-best-start" class="gq-best-start"></div>
+    </div>
+
+    <div class="gq-panel">
+      <div class="gq-label">🧑‍🎓 Identitas Siswa</div>
+      <input id="gq-name" class="gq-input" type="text" placeholder="Nama lengkap" maxlength="40" autocomplete="off" autocapitalize="words">
+      <input id="gq-kelas" class="gq-input" type="text" placeholder="Kelas (contoh: 5A)" maxlength="12" autocomplete="off">
+    </div>
+
+    <div class="gq-panel">
+      <div class="gq-label">⚙️ Pengaturan</div>
+      <div class="gq-sublabel">Jumlah soal</div>
+      <div id="gq-count-chips" class="gq-chips"></div>
+      <div class="gq-sublabel">Waktu tiap soal</div>
+      <div id="gq-time-chips" class="gq-chips"></div>
+      <div id="gq-level-row">
+        <div class="gq-sublabel">Tingkat kesulitan</div>
+        <div id="gq-level-chips" class="gq-chips"></div>
+      </div>
+      <div id="gq-pool-info" class="gq-note"></div>
+      <div id="gq-warn" class="gq-warn"></div>
+      <div id="gq-storage-note" class="gq-note"></div>
+    </div>
+
+    <button id="gq-btn-start" type="button" class="gq-btn gq-btn-main">MULAI ▶</button>
+  </section>
+
+  <section id="gq-play" class="gq-screen">
+    <div class="gq-topbar">
+      <div id="gq-qno" class="gq-qno">1/10</div>
+      <button id="gq-btn-end" type="button" class="gq-btn gq-btn-end">LIHAT JAWABAN</button>
+    </div>
+
+    <div class="gq-progress"><div id="gq-progress-fill" class="gq-progress-fill"></div></div>
+
+    <div class="gq-timerbox">
+      <div class="gq-timer-icon">⏱</div>
+      <div class="gq-timer"><div id="gq-timer-fill" class="gq-timer-fill"></div></div>
+      <div id="gq-timer-text" class="gq-timer-text">20</div>
+    </div>
+
+    <div class="gq-hud">
+      <div class="gq-stat"><span class="gq-stat-k">Skor</span><span id="gq-score" class="gq-stat-v">0</span></div>
+      <div class="gq-stat"><span class="gq-stat-k">Benar</span><span id="gq-correct" class="gq-stat-v">0</span></div>
+      <div class="gq-stat"><span class="gq-stat-k">Streak</span><span id="gq-streak" class="gq-stat-v">0</span></div>
+      <div class="gq-stat"><span class="gq-stat-k">Bonus</span><span id="gq-bonus" class="gq-stat-v">+0</span></div>
+      <div class="gq-stat"><span class="gq-stat-k">Combo</span><span id="gq-combo" class="gq-stat-v">x1</span></div>
+    </div>
+
+    <div class="gq-qwrap">
+      <div id="gq-float" class="gq-float"></div>
+      <div id="gq-burst" class="gq-burst"></div>
+      <div id="gq-banner" class="gq-banner"></div>
+      <div class="gq-qcard">
+        <div id="gq-qtext" class="gq-qtext"></div>
+      </div>
+    </div>
+
+    <div id="gq-options" class="gq-options">
+      <button id="gq-opt-0" type="button" class="gq-opt"><span class="gq-letter">A</span><span class="gq-otext"></span></button>
+      <button id="gq-opt-1" type="button" class="gq-opt"><span class="gq-letter">B</span><span class="gq-otext"></span></button>
+      <button id="gq-opt-2" type="button" class="gq-opt"><span class="gq-letter">C</span><span class="gq-otext"></span></button>
+      <button id="gq-opt-3" type="button" class="gq-opt"><span class="gq-letter">D</span><span class="gq-otext"></span></button>
+    </div>
+
+    <div id="gq-fb" class="gq-fb">
+      <div id="gq-fb-text" class="gq-fb-text"></div>
+      <div id="gq-breakdown" class="gq-breakdown"></div>
+    </div>
+  </section>
+
+  <section id="gq-result" class="gq-screen">
+    <div class="gq-hero">
+      <div class="gq-logo">🏅</div>
+      <h1 id="gq-res-title" class="gq-h1">Hasil</h1>
+      <div id="gq-res-score" class="gq-bigscore">0</div>
+      <div id="gq-res-record" class="gq-sub"></div>
+      <div id="gq-res-target" class="gq-sub"></div>
+    </div>
+
+    <div class="gq-grid">
+      <div class="gq-tile gq-t-green"><span class="gq-tile-v" id="gq-res-correct">0</span><span class="gq-tile-k">Benar</span></div>
+      <div class="gq-tile gq-t-red"><span class="gq-tile-v" id="gq-res-wrong">0</span><span class="gq-tile-k">Salah</span></div>
+      <div class="gq-tile gq-t-gray"><span class="gq-tile-v" id="gq-res-un">0</span><span class="gq-tile-k">Tidak terjawab</span></div>
+      <div class="gq-tile gq-t-blue"><span class="gq-tile-v" id="gq-res-acc">0%</span><span class="gq-tile-k">Akurasi</span></div>
+      <div class="gq-tile gq-t-teal"><span class="gq-tile-v" id="gq-res-avg">0 dtk</span><span class="gq-tile-k">Rata-rata waktu</span></div>
+      <div class="gq-tile gq-t-orange"><span class="gq-tile-v" id="gq-res-streak">0</span><span class="gq-tile-k">Streak tertinggi</span></div>
+      <div class="gq-tile gq-t-yellow"><span class="gq-tile-v" id="gq-res-spd">0</span><span class="gq-tile-k">Bonus kecepatan</span></div>
+      <div class="gq-tile gq-t-purple"><span class="gq-tile-v" id="gq-res-stkb">0</span><span class="gq-tile-k">Bonus streak</span></div>
+      <div class="gq-tile gq-t-pink gq-wide"><span class="gq-tile-v" id="gq-res-cmb">0</span><span class="gq-tile-k">Total bonus combo</span></div>
+    </div>
+
+    <div class="gq-panel">
+      <div class="gq-label">🎖 Penghargaan</div>
+      <div id="gq-res-ach" class="gq-badges"></div>
+    </div>
+
+    <button id="gq-btn-report" type="button" class="gq-btn gq-btn-main">BUAT LAPORAN 📄</button>
+    <button id="gq-btn-again" type="button" class="gq-btn gq-btn-sec">ULANGI PERMAINAN 🔄</button>
+        <button type="button" class="gq-btn gq-btn-sec" onclick="bukaBeranda()">🏠 KEMBALI KE BERANDA</button>
+
+  </section>
+
+  <section id="gq-report" class="gq-screen">
+    <div id="gq-report-card" class="gq-rcard">
+      <div class="gq-rhead">
+        <div class="gq-rlogo">📘</div>
+        <div>
+          <div class="gq-rtitle">Laporan Kuis</div>
+          <div id="gq-rep-title" class="gq-rsub"></div>
+        </div>
+      </div>
+      <div class="gq-rmeta">
+        <div id="gq-rep-name" class="gq-rname"></div>
+        <div id="gq-rep-date" class="gq-rdate"></div>
+      </div>
+      <div class="gq-rscore-box">
+        <div class="gq-rscore-k">SKOR AKHIR</div>
+        <div id="gq-rep-score" class="gq-rscore"></div>
+        <div id="gq-rep-target" class="gq-rtarget"></div>
+      </div>
+      <div id="gq-rep-stats" class="gq-rstats"></div>
+      <div id="gq-rep-gelar" class="gq-rgelar"></div>
+      <div id="gq-rep-ach" class="gq-badges"></div>
+    </div>
+
+    <div class="gq-note gq-center">Tips: tekan tombol volume dan power untuk screenshot kartu laporan di atas.</div>
+    <button id="gq-btn-share" type="button" class="gq-btn gq-btn-main">BAGIKAN LAPORAN 📤</button>
+    <button id="gq-btn-copy" type="button" class="gq-btn gq-btn-sec">SALIN TEKS LAPORAN 📋</button>
+    <textarea id="gq-report-text" class="gq-textarea" readonly rows="6"></textarea>
+    <button id="gq-btn-back" type="button" class="gq-btn gq-btn-sec">KEMBALI KE HASIL</button>
+    <button id="gq-btn-again2" type="button" class="gq-btn gq-btn-sec">ULANGI PERMAINAN 🔄</button>
+  </section>
+
+</div>
+
+  <script src="script.js"></script>
+  <script src="materi-hub.js"></script>
+  <script src="bank.js"></script>
+  <script src="flashcard.js"></script>
+  <script src="games.js"></script>
+  <script src="anim.js"></script>      
+  <script src="kamus-en.js"></script>
+  <script src="bahasa.js"></script>
+  <script src="ringkas.js"></script>
+  <script src="analisis.js"></script>
+  <script src="tangga.js"></script>
+  <script src="kata.js"></script>
+  <script src="nilai.js"></script>
+  <script src="backup.js"></script>
+  <script src="online.js"></script> 
+</body>
+</html>
