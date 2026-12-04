@@ -130,3 +130,63 @@ button:focus-visible, [onclick]:focus-visible, a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   #gq-nav-global > button { transition: none; }
 }
+
+
+/* =====================================================================
+   SKALA LAYAR BESAR (IFP sekolah, TV, laptop besar)
+   --zs = faktor perbesar. Teks, tombol, dan kartu ikut membesar.
+   ===================================================================== */
+:root { --zs: 1; }
+@media (min-width: 1400px) and (min-height: 780px) { :root { --zs: 1.2; } }
+@media (min-width: 1800px) and (min-height: 950px) { :root { --zs: 1.4; } }
+@media (min-width: 2500px) and (min-height: 1300px) { :root { --zs: 2; } }
+
+@media (min-width: 1400px) and (min-height: 780px) {
+  .gq-screen, #gq-nav-global { zoom: var(--zs); }
+  body:has(#gq-nav-global[data-on="1"]) { padding-left: calc(var(--rail) * var(--zs) + 16px); }
+  .bk-toast { left: calc(var(--rail) * var(--zs) + 12px) !important; }
+  .gq-app { max-width: calc(820px * var(--zs)); }
+  .gq-app:has(#gq-home.gq-active) { max-width: calc(960px * var(--zs)); }
+  .gq-app:has(#gq-play.gq-active, #gq-result.gq-active, #gq-start.gq-active) { max-width: calc(760px * var(--zs)); }
+  .gq-app:has(#gq-gateway.gq-active) { max-width: calc(1040px * var(--zs)); }
+  .gq-app:has(#ut-papan) { max-width: calc(1180px * var(--zs)); }
+}
+
+/* =====================================================================
+   GAME LAYAR PENUH (Tiles, Tembak, Tembak Salah, Susun Kalimat, Memory, Kata Acak)
+   ===================================================================== */
+#gq-tl-play, #gq-tk-play, #gq-ts-play, #gq-sn-play, #gq-mm-play, #gq-kt-play {
+  padding-left: max(env(safe-area-inset-left, 0px), calc((100% - 1100px) / 2)) !important;
+  padding-right: max(env(safe-area-inset-right, 0px), calc((100% - 1100px) / 2)) !important;
+}
+@media (min-width: 1400px) and (min-height: 780px) {
+  #gq-tl-play, #gq-tk-play, #gq-ts-play, #gq-sn-play, #gq-mm-play, #gq-kt-play { zoom: var(--zs); }
+}
+
+/* Memory: lebih banyak kolom di layar mendatar, supaya kartu muat tanpa gulir */
+@media (min-width: 720px) and (orientation: landscape) {
+  #gq-mm-play .mm-grid { max-width: 100% !important; grid-template-columns: repeat(6, 1fr) !important; }
+  #gq-mm-play .mm-grid:not(:has(.mm-k:nth-child(9))) { grid-template-columns: repeat(4, 1fr) !important; }
+  #gq-mm-play .mm-grid:has(.mm-k:nth-child(13)) { grid-template-columns: repeat(8, 1fr) !important; }
+}
+
+/* HP mendatar (tinggi pendek): kepala dan tombol game dipadatkan */
+@media (max-height: 520px) and (orientation: landscape) {
+  #gq-tk-play #tk-q, #gq-tl-play #tl-q, #gq-sn-play #sn-q { max-height: 22vh !important; padding: 6px 10px !important; }
+  #gq-opt-tk-fire, #gq-opt-ts-fire { min-height: 50px !important; }
+  #gq-opt-sn-go, #gq-opt-sn-rs, #gq-opt-mm-go { min-height: 48px !important; }
+  #gq-sn-play #sn-ans { min-height: 56px !important; max-height: 24vh !important; }
+  #gq-mm-play .mm-k { aspect-ratio: 1 / .85 !important; min-height: 0 !important; }
+  #gq-mm-play .mm-grid { gap: 6px !important; padding: 4px 8px 8px !important; }
+}
+
+/* Ular Tangga: layar mendatar jadi 2 kolom (papan kiri, kontrol kanan) */
+@media (min-width: 720px) and (orientation: landscape) {
+  .gq-app:has(#ut-papan) { max-width: 1180px; }
+  div:has(> #ut-papan), section:has(> #ut-papan) {
+    display: grid; grid-template-columns: minmax(0, calc(100dvh - 120px)) minmax(240px, 1fr);
+    column-gap: 20px; align-items: start;
+  }
+  div:has(> #ut-papan) > *, section:has(> #ut-papan) > * { grid-column: 2; }
+  div:has(> #ut-papan) > #ut-papan, section:has(> #ut-papan) > #ut-papan { grid-column: 1; grid-row: 1 / span 10; }
+}
