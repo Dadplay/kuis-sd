@@ -183,10 +183,63 @@ button:focus-visible, [onclick]:focus-visible, a:focus-visible {
 /* Ular Tangga: layar mendatar jadi 2 kolom (papan kiri, kontrol kanan) */
 @media (min-width: 720px) and (orientation: landscape) {
   .gq-app:has(#ut-papan) { max-width: 1180px; }
-  div:has(> #ut-papan), section:has(> #ut-papan) {
-    display: grid; grid-template-columns: minmax(0, calc(100dvh - 120px)) minmax(240px, 1fr);
+  div:has(> #ut-papan), section.gq-screen.gq-active:has(> #ut-papan) {
+    display: grid; grid-template-columns: minmax(0, calc((100dvh - 120px) / var(--zs))) minmax(240px, 1fr);
     column-gap: 20px; align-items: start;
   }
-  div:has(> #ut-papan) > *, section:has(> #ut-papan) > * { grid-column: 2; }
-  div:has(> #ut-papan) > #ut-papan, section:has(> #ut-papan) > #ut-papan { grid-column: 1; grid-row: 1 / span 10; }
+  div:has(> #ut-papan) > *, section.gq-screen.gq-active:has(> #ut-papan) > * { grid-column: 2; }
+  div:has(> #ut-papan) > #ut-papan, section.gq-screen.gq-active:has(> #ut-papan) > #ut-papan { grid-column: 1; grid-row: 1 / span 10; }
+}
+
+
+/* =====================================================================
+   GAME BERLAYAR BIASA: Random Card, Spinner, Ular Tangga
+   Prinsip: di layar mendatar, info di kiri, area main di kanan, tanpa gulir.
+   ===================================================================== */
+@media (min-width: 720px) and (orientation: landscape) {
+
+  /* ---- Random Card: kartu memenuhi tinggi layar ---- */
+  div:has(> .rc-grid), section.gq-screen.gq-active:has(> .rc-grid) {
+    display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    column-gap: 20px; align-items: start;
+  }
+  div:has(> .rc-grid) > *, section.gq-screen.gq-active:has(> .rc-grid) > * { grid-column: 1; }
+  .rc-grid { grid-column: 2 !important; grid-row: 1 / span 8; align-self: stretch;
+    height: calc((100dvh - 40px) / var(--zs)); grid-auto-rows: 1fr; gap: 10px !important; grid-template-columns: repeat(4, 1fr); }
+  .rc-grid:not(:has(.rc-k:nth-child(10))) { grid-template-columns: repeat(3, 1fr); }
+  .rc-grid:has(.rc-k:nth-child(13)) { grid-template-columns: repeat(5, 1fr); }
+  .rc-grid:has(.rc-k:nth-child(21)) { grid-template-columns: repeat(6, 1fr); }
+  .rc-grid:has(.rc-k:nth-child(31)) { grid-template-columns: repeat(8, 1fr); }
+  .rc-grid .rc-k { aspect-ratio: auto !important; min-height: 0 !important; font-size: clamp(20px, 6vmin, 52px) !important; border-radius: 18px !important; }
+
+  /* ---- Spinner: roda sebesar tinggi layar, di kanan ---- */
+  div:has(> div > #sp-wrap), section.gq-screen.gq-active:has(> div > #sp-wrap) {
+    display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    column-gap: 20px; align-items: start;
+  }
+  div:has(> div > #sp-wrap) > *, section.gq-screen.gq-active:has(> div > #sp-wrap) > * { grid-column: 1; }
+  div:has(> div > #sp-wrap) > div:has(> #sp-wrap), section.gq-screen.gq-active:has(> div > #sp-wrap) > div:has(> #sp-wrap) {
+    grid-column: 2; grid-row: 1 / span 8; align-self: center; padding: 34px 0 20px !important;
+  }
+  #sp-wrap { width: min(calc((100dvh - 130px) / var(--zs)), 100%) !important; max-width: none !important; }
+
+  /* ---- Ular Tangga: angka petak tidak menimpa ikon soal ---- */
+  .ut-no { font-size: 10px !important; left: 4px !important; top: 2px !important; opacity: .75; }
+  .ut-ik { top: 22% !important; }
+}
+
+/* tombol suara pindah ke kolom info (tidak menimpa kartu / roda) dan tanpa gulir */
+@media (min-width: 720px) and (orientation: landscape) {
+  .gq-screen.gq-active:has(> .rc-grid), .gq-screen.gq-active:has(> div > #sp-wrap) { padding-top: 0 !important; padding-bottom: 0 !important; }
+  .gq-screen:has(> .rc-grid) > [id$="-suara"], .gq-screen:has(> div > #sp-wrap) > [id$="-suara"] {
+    right: auto !important; left: 252px !important; top: 8px !important;
+  }
+}
+
+@media (min-width: 720px) and (orientation: landscape) {
+  .gq-app:has(.rc-grid), .gq-app:has(#sp-wrap) { max-width: 1180px; }
+  .gq-screen:has(> .rc-grid) > .top-nav-home, .gq-screen:has(> div > #sp-wrap) > .top-nav-home { width: calc(100% - 56px) !important; }
+}
+@media (min-width: 1400px) and (min-height: 780px) {
+  .gq-app:has(.rc-grid), .gq-app:has(#sp-wrap) { max-width: calc(1180px * var(--zs)); }
 }
