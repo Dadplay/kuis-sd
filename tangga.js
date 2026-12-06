@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var K = 'gq_ut_games_v1', K2 = 'gq_ut_dek_v1', ID = 'gq-tangga', TIPE = 'TANGGA_V1';
-  var games = [], deks = [], V = { v: 'daftar', g: null, dek: null, baru: {}, fokus: 'ut-pg' }, P = null;
+  var games = [], deks = [], V = { v: 'daftar', g: null, dek: null, baru: {}, fokus: 'ut-pg', mode: 'dadu' }, P = null;
   var WARNA = ['#dc2626', '#d97706', '#059669', '#2563eb', '#7c3aed', '#db2777', '#0d9488', '#ea580c'];
   var PROMPTS = {
     pg: 'Buatkan 10 soal pilihan ganda SD tentang [TOPIK]. Format wajib, satu soal per baris, tanpa nomor, tanpa tabel, dan tanpa tanda | di dalam teks:\nPertanyaan | Jawaban benar | Salah 1 | Salah 2 | Salah 3',
@@ -165,7 +165,43 @@
       '.ut-bd.s1{width:58%;}' +
       '.ut-bd.on{animation:ut-denyut .7s ease-in-out infinite;}' +
       '@keyframes ut-denyut{50%{transform:scale(1.3)}}' +
-      '@media (prefers-reduced-motion:reduce){.ut-bd.on{animation:none}}';
+      '.ut-ctl{margin-top:10px;}' +
+      '.ut-ctl-in{background:var(--k-acsoft,rgba(255,255,255,.14));color:var(--k-ac2,#fff);border:1px solid var(--k-line,transparent);border-radius:18px;padding:10px 12px;text-align:center;}' +
+      '.ut-kt{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px auto 0;max-width:440px;}' +
+      '.ut-k{aspect-ratio:1/1.1;border:none;border-radius:14px;font-size:26px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0;}' +
+      '.ut-k:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28);}' +
+      '.ut-k[disabled]{cursor:default;}' +
+      '.ut-k.buka{background:#fff !important;color:#1e1b4b !important;animation:ut-balik .45s ease;}' +
+      '.ut-k.pilih{background:#fde68a !important;color:#78350f !important;box-shadow:0 0 0 3px #f59e0b,0 4px 0 rgba(0,0,0,.28);}' +
+      '.ut-k.redup{opacity:.5;}' +
+      '@keyframes ut-balik{0%{transform:rotateY(90deg) scale(.8)}100%{transform:rotateY(0) scale(1)}}' +
+      '@media not all and (min-width:720px) and (orientation:landscape){.ut-ctl{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:40;box-sizing:border-box;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--k-s1,rgba(30,27,75,.95));border-top:1px solid var(--k-line,transparent);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.25);}.ut-ctl-in{background:transparent;border:none;padding:0;}#gq-tangga.ut-main{padding-bottom:230px !important;}}' +
+      '@media (min-width:720px) and (orientation:landscape){' +
+      'html:root body section#gq-tangga.gq-screen.gq-active:has(> #ut-papan){grid-template-columns:minmax(0,calc((100dvh - 64px) / var(--zs,1))) minmax(230px,340px) !important;justify-content:center !important;column-gap:24px;}' +
+      '#gq-tangga.ut-main{padding-bottom:12px !important;}' +
+      'html:root body #gq-tangga .top-nav-home{width:auto !important;min-height:34px !important;padding:6px 16px !important;font-size:13px !important;justify-self:start;}' +
+      '#gq-tangga #ut-chip > div{max-width:100%;}' +
+      'html:root body #gq-tangga .ut-ctl{max-width:100%;grid-row:10 !important;align-self:end;margin:0 0 24px;}' +
+      'html:root body section#gq-tangga.gq-screen.gq-active:has(> #ut-papan){align-content:center;min-height:calc(100dvh / var(--zs,1) - 8px);}' +
+      '#gq-tangga .ut-kt{grid-template-columns:repeat(3,1fr);max-width:none;margin-top:10px;}' +
+      '#gq-tangga .ut-ctl-in{padding:16px 14px;}#gq-tangga .ut-k{min-height:56px;}' +
+      '#gq-tangga #ut-dadu{width:64px !important;height:64px !important;font-size:46px !important;border-radius:12px !important;}' +
+      '#gq-tangga #gq-opt-ut-lempar{min-height:56px !important;font-size:16px !important;}' +
+      '#gq-tangga .ut-k{font-size:22px;border-radius:12px;aspect-ratio:1/.9;}}' +
+      'html:root body #gq-ut-q > div{padding:22px !important;border-radius:26px !important;}' +
+      '#gq-ut-q .ut-qa{width:60px !important;height:60px !important;}' +
+      '#gq-ut-q .ut-qn{font-size:19px !important;}' +
+      '#gq-ut-q .ut-qj{font-size:15px !important;}' +
+      '#gq-ut-q .ut-qt{font-size:23px !important;line-height:1.45 !important;margin-bottom:18px !important;}' +
+      '#gq-ut-q img{max-height:300px !important;}' +
+      '#gq-ut-q .ut-op{font-size:18px;min-height:66px;padding:14px 16px;border-radius:16px;margin-bottom:10px;}' +
+      '#gq-ut-q .ut-op[id^="gq-opt-ut-b"]{font-size:23px !important;min-height:84px !important;}' +
+      '#gq-ut-q .ut-big{min-height:60px;font-size:19px;}' +
+      '#gq-ut-q #ut-umpan > div:first-child{font-size:18px !important;padding:16px !important;}' +
+      '#gq-ut-q #ut-tt{font-size:20px;}' +
+      '@media not all and (min-width:720px) and (orientation:landscape){html:root body #gq-ut-q > div{max-width:680px !important;}}' +
+      '@media (min-width:720px) and (orientation:landscape) and (max-height:560px){html:root body #gq-ut-q > div{padding:14px 18px !important;}#gq-ut-q .ut-qt{font-size:21px !important;margin-bottom:10px !important;}#gq-ut-q .ut-op{min-height:56px;font-size:17px;margin:0 !important;}#gq-ut-q .ut-op[id^="gq-opt-ut-b"]{min-height:64px !important;}}' +
+      '@media (prefers-reduced-motion:reduce){.ut-bd.on,.ut-k.buka{animation:none}}';
     document.head.appendChild(st);
   }
   function buatLayar() {
@@ -187,6 +223,7 @@
   function back(fn, teks) { return '<button type="button" class="top-nav-home" onclick="' + fn + '">' + teks + '</button>'; }
   function render() {
     var el = $(ID); if (!el) return;
+    el.classList.toggle('ut-main', V.v === 'main');
     el.innerHTML = ({ daftar: rDaftar, edit: rEdit, main: rMain, hasil: rHasil }[V.v])();
     tombolSuara();
     el.querySelectorAll('button').forEach(function (b, i) { if (!b.id) b.id = 'gq-opt-ut' + i; });
@@ -194,37 +231,30 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="ut-card" onclick="Tangga.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="ut-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();Tangga.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      var S = semuaSoal(g);
-      return '<div class="ut-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🪜 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + S.list.length + ' soal (PG ' + S.n[0] + ' • Kompleks ' + S.n[1] + ' • B/S ' + S.n[2] + ')' + (g.waktu ? ' • ' + g.waktu + ' dtk' : '') + ' • papan ' + (g.kol || 8) + '×' + (g.bar || 8) + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="ut-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="Tangga.main(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="ut-ib" style="background:#f1f5f9;" onclick="Tangga.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="ut-ib" style="background:#f1f5f9;" onclick="Tangga.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="ut-ib" style="background:#f1f5f9;" onclick="Tangga.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="ut-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Tangga.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('Tangga.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🪜', cur ? esc(pendek(cur)) : 'Ular Tangga', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game ular tangga kuis') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="ut-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="Tangga.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="ut-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#059669);color:#fff;font-size:14px;" onclick="Tangga.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="ut-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Tangga.impor()">📥 Impor</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="ut-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Tangga.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var S = semuaSoal(g); soal += S.list.length;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.best || 0, badge: '', meta: S.list.length + ' soal (PG ' + S.n[0] + ' • Kompleks ' + S.n[1] + ' • B/S ' + S.n[2] + ')' + (g.waktu ? ' • ' + g.waktu + ' dtk' : '') + ' • papan ' + (g.kol || 8) + '×' + (g.bar || 8) };
+    });
+    return GameShell.daftar({
+      ns: 'Tangga', kode: 'ut', ikon: '🪜', c: ['#22c55e', '#ca8a04'], rekor: false, inDek: !!cur, play: 'main',
+      judul: cur ? pendek(cur) : 'Ular Tangga', sub: cur ? cur.nama.replace(/::/g, ' › ') : '2-4 pemain, jawab soal agar tidak turun',
+      crumb: 'Games › Ular Tangga' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "Tangga.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
 
-  function kartuJenis(id, judul, ket, kunci, contoh, isi) {
-    return '<div class="ut-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="font-size:13px;">' + judul + '</b>' +
-      '<button type="button" onclick="Tangga.prompt(\'' + kunci + '\')" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;">📋 Salin Prompt AI</button></div>' +
+  /* kartu input soal per jenis (PG, PG kompleks, Benar/Salah) di editor */
+  function kartuJenis(id, judul, ket, kunci, contoh, nilai) {
+    return '<div class="ut-card"><b style="font-size:13px;">' + judul + '</b>' +
       '<div style="font-size:11px;color:#64748b;margin:6px 0;">' + ket + '</div>' +
-      '<textarea id="' + id + '" class="ut-in" rows="6" onfocus="Tangga.fokus(\'' + id + '\')" oninput="Tangga.info()" placeholder="' + esc(contoh) + '">' + esc(isi) + '</textarea></div>';
+      '<textarea id="' + id + '" class="ut-in" rows="5" style="resize:vertical;line-height:1.45;" placeholder="' + esc(contoh) + '" onfocus="Tangga.fokus(\'' + id + '\')" oninput="Tangga.info()">' + esc(nilai || '') + '</textarea>' +
+      '<button type="button" class="ut-big" style="background:#e0e7ff;color:#3730a3;margin:8px 0 0;min-height:44px;font-size:13px;" onclick="Tangga.prompt(\'' + kunci + '\')">📋 Salin Prompt AI</button></div>';
   }
+
   function rEdit() {
     var g = V.g;
     return back('Tangga.ke(\'daftar\')', '← Batal') + kepala('✏️', g.id ? 'Edit Ular Tangga' : 'Ular Tangga Baru', 'Soal disebar acak oleh sistem di papan') +
@@ -295,18 +325,43 @@
     a.innerHTML = papanHtml(); if (c) c.innerHTML = chipHtml();
   }
   function setPesan(h) { if (P) P.pesan = h; var e = $('ut-pesan'); if (e) e.innerHTML = h; }
-  function pesanGiliran() { var p = P.pemain[P.giliran]; return 'Giliran <b>' + esc(p.n) + '</b>. Lempar dadunya!'; }
+  function pesanGiliran() { var p = P.pemain[P.giliran]; return 'Giliran <b>' + esc(p.n) + '</b>. ' + (P.mode === 'kotak' ? 'Pilih satu kotak, angkanya rahasia!' : 'Lempar dadunya!'); }
 
+  function kotakTebakHtml(s) {
+    var buka = s.fase !== 'siap' && s.ktPilih >= 0, pw = PAWN[s.giliran], h = '', i;
+    for (i = 0; i < 6; i++) {
+      var cls = 'ut-k' + (buka ? ' buka' + (i === s.ktPilih ? ' pilih' : ' redup') : '');
+      h += '<button type="button" id="gq-opt-ut-kt' + i + '" data-hening="1" class="' + cls + '" style="background:' + s.pemain[s.giliran].c + ';color:' + pw.t + ';"' + (s.fase === 'siap' ? '' : ' disabled') + ' onclick="Tangga.tebak(' + i + ')">' + (buka ? s.kt[i] : '❓') + '</button>';
+    }
+    return '<div class="ut-kt">' + h + '</div>';
+  }
   function rMain() {
-    var s = P, p = s.pemain[s.giliran];
+    var s = P, p = s.pemain[s.giliran], pesan = '<div id="ut-pesan" style="font-size:13px;font-weight:800;line-height:1.35;word-break:break-word;">' + (s.pesan || pesanGiliran()) + '</div>', ctl;
+    if (s.mode === 'kotak') {
+      ctl = '<div class="ut-ctl"><div class="ut-ctl-in">' + pesan + kotakTebakHtml(s) + '</div></div>';
+    } else {
+      ctl = '<div class="ut-ctl"><div class="ut-ctl-in">' + pesan +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;">' +
+        '<div id="ut-dadu" style="font-size:46px;line-height:1;background:#fff;color:#1e1b4b;border-radius:16px;width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">' + (s.dadu ? DADU[s.dadu - 1] : '🎲') + '</div>' +
+        '<button type="button" id="gq-opt-ut-lempar" data-hening="1" class="ut-big" style="flex:1;max-width:240px;background:' + p.c + ';color:' + PAWN[s.giliran].t + ';margin:0;min-height:56px;' + (s.fase === 'siap' ? '' : 'opacity:.55;') + '"' + (s.fase === 'siap' ? '' : ' disabled') + ' onclick="Tangga.lempar()">🎲 LEMPAR DADU</button></div></div></div>';
+    }
     return back('Tangga.keluar()', '← Keluar Game') +
       '<div style="font-size:13px;font-weight:900;color:#fff;margin:0 4px 2px;word-break:break-word;">🪜 ' + esc(s.g.judul) + '</div>' +
       '<div id="ut-chip">' + chipHtml() + '</div><div id="ut-papan">' + papanHtml() + '</div>' +
-      '<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border-radius:18px;padding:10px 12px;margin-top:10px;color:#fff;">' +
-      '<div id="ut-dadu" style="font-size:54px;line-height:1;background:#fff;color:#1e1b4b;border-radius:16px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">' + (s.dadu ? DADU[s.dadu - 1] : '🎲') + '</div>' +
-      '<div style="flex:1;min-width:0;"><div id="ut-pesan" style="font-size:13px;font-weight:800;line-height:1.35;margin-bottom:8px;word-break:break-word;">' + (s.pesan || pesanGiliran()) + '</div>' +
-      '<button type="button" id="gq-opt-ut-lempar" data-hening="1" class="ut-big" style="background:' + p.c + ';color:' + PAWN[s.giliran].t + ';margin:0;min-height:48px;' + (s.fase === 'siap' ? '' : 'opacity:.55;') + '"' + (s.fase === 'siap' ? '' : ' disabled') + ' onclick="Tangga.lempar()">🎲 LEMPAR DADU</button></div></div>' +
-      '<div style="text-align:center;color:#e2e8f0;font-size:12px;line-height:1.5;margin-top:10px;">❓ = kotak soal • Jawab benar: naik 1 baris ⬆️ • Salah: turun 2 baris ⬇️</div>';
+      '<div style="text-align:center;color:#e2e8f0;font-size:12px;line-height:1.5;margin-top:10px;">❓ = kotak soal • Jawab benar: tetap di kotak ✅ • Salah: turun 2 baris ⬇️ • Mendarat di bidak lain: lawan turun 1 baris 💥</div>' + ctl;
+  }
+  function tebak(i) {
+    var s = P; if (!s || V.v !== 'main' || s.fase !== 'siap' || s.mode !== 'kotak' || !(i >= 0 && i < 6)) return;
+    s.fase = 'dadu'; s.ktPilih = i; s.dadu = s.kt[i]; bunyi('dadu');
+    var r = s.kt[i], n, b;
+    for (n = 0; n < 6; n++) { b = $('gq-opt-ut-kt' + n); if (b) b.disabled = true; }
+    b = $('gq-opt-ut-kt' + i); if (b) { b.className = 'ut-k buka pilih'; b.textContent = r; }
+    setPesan('<b>' + esc(s.pemain[s.giliran].n) + '</b> membuka kotak... dapat <b>' + r + '</b>!');
+    s.timer = setTimeout(function () {
+      s.timer = 0; if (P !== s) return;
+      for (var m = 0; m < 6; m++) { if (m === i) continue; var c = $('gq-opt-ut-kt' + m); if (c) { c.className = 'ut-k buka redup'; c.textContent = s.kt[m]; } }
+      s.timer = setTimeout(function () { s.timer = 0; if (P === s) jalan(s, r); }, 1000);
+    }, 700);
   }
   function rHasil() {
     var s = P, urut = s.pemain.map(function (p, n) { return { p: p, n: n }; }).sort(function (a, b) { return b.p.pos - a.p.pos || a.n - b.n; }), w = urut[0].p;
@@ -329,6 +384,8 @@
     var o = dlg('<div style="font-size:17px;font-weight:900;color:#312e81;text-align:center;margin-bottom:4px;">👥 Pemain</div>' +
       '<div style="text-align:center;font-size:12px;color:#475569;margin-bottom:10px;">Pilih jumlah pemain. Nama boleh dikosongkan.</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:10px;">' + [2, 3, 4].map(function (n) { return '<button type="button" class="ut-ib" data-j="' + n + '" style="flex:1;min-height:48px;font-size:15px;">' + n + ' pemain</button>'; }).join('') + '</div>' +
+      '<div style="font-size:12px;font-weight:800;color:#475569;margin:2px 0 6px;">Cara dapat angka</div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:12px;">' + [['dadu', '🎲 Dadu'], ['kotak', '🎁 Kotak Tebak']].map(function (m) { return '<button type="button" class="ut-ib" data-m="' + m[0] + '" style="flex:1;min-height:48px;font-size:14px;">' + m[1] + '</button>'; }).join('') + '</div>' +
       [0, 1, 2, 3].map(function (i) {
         return '<div data-r="' + i + '" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:26px;height:26px;border-radius:50%;background:' + PAWN[i].c + ';border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;flex:0 0 auto;"></span>' +
           '<input class="ut-in" data-n="' + i + '" maxlength="14" value="' + esc(nm[i]) + '" placeholder="Pemain ' + (i + 1) + '"></div>';
@@ -340,10 +397,14 @@
       o.querySelectorAll('[data-r]').forEach(function (r) { r.style.display = +r.getAttribute('data-r') < n ? 'flex' : 'none'; });
     }
     o.querySelectorAll('[data-j]').forEach(function (b) { b.onclick = function () { atur(+b.getAttribute('data-j')); }; });
+    var md = V.mode === 'kotak' ? 'kotak' : 'dadu';
+    function aturMode(m) { md = m; o.querySelectorAll('[data-m]').forEach(function (b) { var on = b.getAttribute('data-m') === m; b.style.background = on ? '#4f46e5' : '#e0e7ff'; b.style.color = on ? '#fff' : '#3730a3'; }); }
+    o.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { aturMode(b.getAttribute('data-m')); }; });
+    aturMode(md);
     atur(j);
     o.querySelector('[data-k=ok]').onclick = function () {
       var arr = [0, 1, 2, 3].map(function (i) { return o.querySelector('[data-n="' + i + '"]').value.trim(); });
-      V.jp = j; V.np = arr; o.remove();
+      V.jp = j; V.np = arr; V.mode = md; o.remove();
       mulaiMain(g, arr.slice(0, j).map(function (x, i) { return x || 'Pemain ' + (i + 1); }));
     };
   }
@@ -353,7 +414,7 @@
     slot = acak(slot);
     acak(S.list).forEach(function (q, n) { if (slot[n]) kotak[slot[n]] = { q: q, used: false }; });
     stop(); tutupSoal();
-    P = { g: g, N: N, nama: nama, semua: S.list, deck: [], kotak: kotak, giliran: 0, fase: 'siap', dadu: 0, pesan: '', q: null, sq: 0, opts: [], pilih: [], terjawab: false, benarJwb: false, raf: 0, timer: 0, iv: 0, peta: petaGambar(g),
+    P = { g: g, N: N, nama: nama, semua: S.list, deck: [], kotak: kotak, giliran: 0, fase: 'siap', dadu: 0, mode: V.mode === 'kotak' ? 'kotak' : 'dadu', kt: acak([1, 2, 3, 4, 5, 6]), ktPilih: -1, pesan: '', q: null, sq: 0, opts: [], pilih: [], terjawab: false, benarJwb: false, raf: 0, timer: 0, iv: 0, peta: petaGambar(g),
       pemain: nama.map(function (n, k) { return { n: n, c: PAWN[k].c, pos: 0, benar: 0, salah: 0 }; }) };
     V.v = 'main'; bunyi('mulai'); tampil(); render();
   }
@@ -388,13 +449,38 @@
   function tiba(s) {
     var p = s.pemain[s.giliran], k = s.kotak[p.pos];
     if (p.pos >= s.N) { menang(s); return; }
+    var tb = tabrak(s, p);
+    if (tb.length) {
+      bunyi('turun'); perbaruiPapan(); setPesan(tb.join('<br>'));
+      s.timer = setTimeout(function () { s.timer = 0; if (P === s) tiba2(s, p, k); }, 1100);
+      return;
+    }
+    tiba2(s, p, k);
+  }
+  function tiba2(s, p, k) {
     if (k && !k.used) {
       setPesan('❓ <b>' + esc(p.n) + '</b> mendarat di kotak soal!'); bunyi('buka');
       s.timer = setTimeout(function () { s.timer = 0; if (P === s && V.v === 'main') bukaSoal(s, k, p.pos); }, 700);
     } else s.timer = setTimeout(function () { s.timer = 0; if (P === s) giliranBerikut(s); }, 450);
   }
+  /* bidak yang baru mendarat menendang bidak lain di kotak sama: turun 1 baris, kalau sudah di baris 1 kembali ke start. Berantai kalau mendarat lagi di bidak lain. */
+  function tabrak(s, p) {
+    var pesan = [], antre = [p], kol = s.g.kol;
+    while (antre.length) {
+      var x = antre.shift();
+      if (x.pos <= 0 || x.pos >= s.N) continue;
+      s.pemain.forEach(function (y) {
+        if (y === x || y.pos !== x.pos) return;
+        var q = kr(y.pos, kol);
+        y.pos = q.r <= 0 ? 0 : ik(q.r - 1, q.c, kol);
+        pesan.push('💥 <b>' + esc(y.n) + '</b> ditabrak ' + esc(x.n) + ' dan ' + (y.pos ? 'turun 1 baris ke kotak ' + y.pos : 'kembali ke Start'));
+        antre.push(y);
+      });
+    }
+    return pesan;
+  }
   function giliranBerikut(s) {
-    s.giliran = (s.giliran + 1) % s.pemain.length; s.fase = 'siap'; s.pesan = ''; s.q = null;
+    s.giliran = (s.giliran + 1) % s.pemain.length; s.fase = 'siap'; s.pesan = ''; s.q = null; s.ktPilih = -1; s.kt = acak([1, 2, 3, 4, 5, 6]);
     render();
   }
   function menang(s) {
@@ -427,10 +513,10 @@
     var o = document.createElement('div'); o.id = 'gq-ut-q'; o.className = 'gq-tampil-selalu';
     o.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:99980;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
     o.innerHTML = '<div style="background:#fff;color:#1e1b4b;width:100%;max-width:520px;max-height:94vh;overflow-y:auto;border-radius:22px;padding:16px;box-sizing:border-box;animation:ut-pop .28s ease;">' +
-      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div style="flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:' + pm.c + ';border:4px solid #fff;box-shadow:0 0 0 2px ' + pm.c + ';"></div>' +
-      '<div style="min-width:0;"><div style="font-size:15px;font-weight:900;word-break:break-word;">' + esc(pm.n) + '</div><div style="font-size:13px;font-weight:900;color:#4338ca;">' + jenis + '</div></div></div>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div class="ut-qa" style="flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:' + pm.c + ';border:4px solid #fff;box-shadow:0 0 0 2px ' + pm.c + ';"></div>' +
+      '<div style="min-width:0;"><div class="ut-qn" style="font-size:15px;font-weight:900;word-break:break-word;">' + esc(pm.n) + '</div><div class="ut-qj" style="font-size:13px;font-weight:900;color:#4338ca;">' + jenis + '</div></div></div>' +
       (s.g.waktu > 0 ? '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><div style="font-size:18px;">⏱</div><div style="flex:1;height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;"><div id="ut-fill" style="height:100%;width:100%;background:#34d399;transform-origin:left center;will-change:transform;"></div></div><b id="ut-tt" style="min-width:28px;text-align:right;">' + s.g.waktu + '</b></div>' : '') +
-      '<div style="font-size:16px;font-weight:800;line-height:1.5;margin-bottom:14px;word-break:break-word;">' + rich(q.q, s.peta) + '</div>' +
+      '<div class="ut-qt" style="font-size:16px;font-weight:800;line-height:1.5;margin-bottom:14px;word-break:break-word;">' + rich(q.q, s.peta) + '</div>' +
       '<div id="ut-opsi">' + opsiHtml(s) + '</div><div id="ut-umpan"></div></div>';
     document.body.appendChild(o);
     mulaiWaktu(s);
@@ -499,7 +585,7 @@
     var kunciTeks = !benar && kunci ? '<div style="margin-top:6px;font-size:13px;font-weight:700;">Jawaban benar: ' + esc(q.t === 'pg' ? q.a : q.t === 'pgk' ? q.c.join(' dan ') : (q.ans ? 'Benar' : 'Salah')) + '</div>' : '';
     var u = $('ut-umpan'); if (!u) return;
     u.innerHTML = '<div style="margin:6px 0 10px;padding:12px;border-radius:14px;text-align:center;font-weight:900;font-size:15px;line-height:1.4;' + (benar ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;') + '">' +
-      (benar ? '✅ Benar! ' + esc(s.pemain[s.giliran].n) + ' naik 1 baris ⬆️' : (habis ? '⏰ Waktu habis. ' : '❌ Belum tepat. ') + esc(s.pemain[s.giliran].n) + ' turun 2 baris ⬇️') + kunciTeks + '</div>' +
+      (benar ? '✅ Benar! ' + esc(s.pemain[s.giliran].n) + ' tetap di kotak ini' : (habis ? '⏰ Waktu habis. ' : '❌ Belum tepat. ') + esc(s.pemain[s.giliran].n) + ' turun 2 baris ⬇️') + kunciTeks + '</div>' +
       '<button type="button" id="gq-opt-ut-lanjut" class="ut-big" style="background:linear-gradient(135deg,#4f46e5,#4338ca);color:#fff;margin:0;" onclick="Tangga.lanjut()">' + 'Lanjut ▶' + '</button>';
     try { u.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
@@ -508,12 +594,13 @@
     var p = s.pemain[s.giliran], k = s.kotak[s.sq], ok = s.benarJwb;
     tutupSoal(); s.q = null; s.terjawab = false; s.fase = 'gerak';
     if (k) { if (s.g.ulang) { if (!s.deck.length) s.deck = acak(s.semua); k.q = s.deck.pop(); } else k.used = true; }
-    p.pos = ok ? naik(p.pos) : turun(p.pos);
+    var tb = [];
+    if (!ok) { p.pos = turun(p.pos); tb = tabrak(s, p); }
     if (ok) p.benar++; else p.salah++;
-    bunyi(ok ? 'naik' : 'turun');
-    s.pesan = (ok ? '⬆️ <b>' : '⬇️ <b>') + esc(p.n) + '</b> ' + (ok ? 'naik' : 'turun') + ' ke kotak ' + p.pos;
+    bunyi(ok ? 'benar' : 'turun');
+    s.pesan = (ok ? '✅ <b>' + esc(p.n) + '</b> tetap di kotak ' + p.pos : '⬇️ <b>' + esc(p.n) + '</b> turun ke kotak ' + p.pos) + (tb.length ? '<br>' + tb.join('<br>') : '');
     render();
-    s.timer = setTimeout(function () { s.timer = 0; if (P !== s) return; if (p.pos >= s.N) menang(s); else giliranBerikut(s); }, 1000);
+    s.timer = setTimeout(function () { s.timer = 0; if (P !== s) return; if (p.pos >= s.N) menang(s); else giliranBerikut(s); }, tb.length ? 1600 : 1000);
   }
 
   /* ---------- editor ---------- */
@@ -773,9 +860,9 @@
       V.g = g ? { id: g.id, judul: g.judul, pg: g.pg || '', pgk: g.pgk || '', bs: g.bs || '', kunci: !!g.kunci, ulang: !!g.ulang, waktu: g.waktu || 0, kol: g.kol || 8, bar: g.bar || 8, gambar: salinObj(g.gambar) } : { id: '', judul: '', pg: '', pgk: '', bs: '', kunci: false, ulang: false, waktu: 20, kol: 8, bar: 8, gambar: {} };
       V.baru = {}; V.fokus = 'ut-pg'; V.v = 'edit'; render(); info(); daftarGambar(); window.scrollTo(0, 0);
     },
-    simpan: simpanEdit, info: info, fokus: function (id) { V.fokus = id; },
+    segar: function () { render(); }, simpan: simpanEdit, info: info, fokus: function (id) { V.fokus = id; },
     unggahGambar: unggahGambar, dariBank: dariBank, sisip: sisip,
-    main: dialogMain, lempar: lempar, ulangi: ulangi, pilih: pilih, pilihBS: pilihBS, centang: centang, jawabPGK: jawabPGK, lanjut: lanjut,
+    main: dialogMain, lempar: lempar, tebak: tebak, ulangi: ulangi, pilih: pilih, pilihBS: pilihBS, centang: centang, jawabPGK: jawabPGK, lanjut: lanjut,
     ekspor: ekspor, impor: impor, hapus: hapus, dekBaru: dekBaru, menuDek: menuDek, pindahGame: pindahGame,
     prompt: function (k) { salin(PROMPTS[k] || PROMPTS.pg, '✅ Prompt disalin. Ganti [TOPIK], lalu kirim ke ChatGPT / Gemini.'); },
     keluar: function () { stop(); tutupSoal(); V.v = 'daftar'; render(); window.scrollTo(0, 0); }
@@ -794,11 +881,21 @@
     d.style.cssText = 'cursor:pointer;background:linear-gradient(135deg,#059669,#0f766e);color:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 24px rgba(15,23,42,.35);position:relative;overflow:hidden;margin-top:14px;';
     d.innerHTML = '<div style="position:absolute;right:-10px;top:-14px;font-size:92px;opacity:.16;">🪜</div><div style="font-size:30px;">🪜</div>' +
       '<div style="font-size:20px;font-weight:900;margin:4px 0;">Ular Tangga Kuis</div>' +
-      '<div style="font-size:13px;opacity:.92;line-height:1.45;">Lempar dadu bergantian (2 sampai 4 pemain). Kotak ❓ berisi soal: benar naik 1 baris, salah turun 2 baris. Siapa cepat sampai 🏁 menang.</div>' +
+      '<div style="font-size:13px;opacity:.92;line-height:1.45;">Lempar dadu bergantian (2 sampai 4 pemain). Kotak ❓ berisi soal: benar tetap di kotak, salah turun 2 baris. Kalau mendarat di kotak lawan, lawan turun 1 baris (dari baris 1 kembali ke Start). Siapa cepat sampai 🏁 menang.</div>' +
       '<div style="display:inline-block;background:#fff;color:#0f766e;border-radius:12px;padding:9px 18px;font-weight:900;font-size:13px;margin-top:12px;">Buka ▶</div>';
     susun.parentNode.insertBefore(d, susun.nextSibling);
   }
   var gm = $('gq-games'); if (gm) new MutationObserver(kartuHub).observe(gm, { childList: true });
 
+
+  /* tema terang/gelap: latar per-game (sama seperti game lain) */
+  (function () {
+    var a = '#059669', b = '#0f766e', q = 'body:has(#gq-tangga.gq-active)::before', L = 'html:not([data-theme="dark"]) ';
+    function r(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
+    var st = document.createElement('style');
+    st.textContent = 'html[data-theme="dark"] ' + q + '{background:radial-gradient(110% 60% at 50% -8%,rgba(' + r(a) + ',.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(' + r(b) + ',.5) 0,transparent 60%),#090c18 !important;}' +
+      q + '{background:linear-gradient(160deg,' + b + ' 0%,' + a + ' 70%,' + a + ' 130%);}';
+    document.head.appendChild(st);
+  })();
   muat(); pasangCss(); buatLayar(); kartuHub();
 })();

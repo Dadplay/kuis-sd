@@ -24,7 +24,7 @@
   var ui = { tipe: 'semua', cari: '', tampil: 40, cariGbr: '', folderSoal: null, folderGbr: null, folderBankId: null, grupBuka: {}, pilih: false };
   var MANUAL = '__manual__';
   var daftarFolderSoal = [], daftarFolderGbr = [], daftarGrup = [];
-  var LAYAR_LATIHAN = ['gq-latihan-pilih', 'gq-fc-dek', 'gq-fc-detail', 'gq-statistik-semua-siswa', 'gq-games'];
+  var LAYAR_LATIHAN = ['gq-latihan-pilih', 'gq-fc-dek', 'gq-fc-detail', 'gq-statistik-semua-siswa', 'gq-games', 'gq-rapor-screen', 'gq-anggota-kelas-screen'];
 
   /* ---------- util ---------- */
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

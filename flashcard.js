@@ -16,7 +16,7 @@
   var GESER_HARI = 4 * 3600000; /* hari baru dimulai pukul 04.00 */
 
   var dek = [], cat = [], kartu = [], log = [], harian = { hari: -1, baru: {}, ulang: {} };
-  var ui = { dekId: null, cari: '', tampil: 40 };
+  var ui = { dekId: null, cari: '', tampil: 40, dekAktif: null, sub: false, buka: {} };
   var S = null;       /* sesi belajar */
   var undo = null;    /* satu langkah terakhir yang bisa diurungkan */
   var sudahPeringatPenuh = false;
@@ -235,6 +235,201 @@
       '.fc-sheet{background:#fff;color:#1e1b4b;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px;box-sizing:border-box;}' +
       'body:has(#gq-nav-global[data-on="1"]) #gq-latihan-pilih, body:has(#gq-nav-global[data-on="1"]) #gq-fc-dek, body:has(#gq-nav-global[data-on="1"]) #gq-fc-detail{padding-bottom:130px !important;}';
     document.head.appendChild(st);
+    var st2 = document.createElement('style');
+    st2.id = 'fc-css2';
+    st2.textContent = [
+      '#gq-latihan-pilih,#gq-fc-dek,#gq-fc-detail,#gq-fc-belajar{width:100%;max-width:1100px;margin-left:auto;margin-right:auto;box-sizing:border-box;}',
+      '.fcx-kepala{background:linear-gradient(120deg,#0f766e 0%,#4f46e5 62%,#db2777 135%);border-radius:22px;padding:14px 18px !important;margin:0 0 12px !important;box-shadow:0 14px 30px rgba(79,70,229,.28);position:relative;overflow:hidden;}',
+      '.fcx-kepala::after{content:"";position:absolute;right:-30px;top:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none;}',
+      '.fcx-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border:none;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;transition:transform .12s;white-space:nowrap;}',
+      '.fcx-pill:active{transform:scale(.96);}',
+      '.fc-big.fcx-pill{width:auto;min-height:40px;margin:0;font-size:13px;flex:0 0 auto;}',
+      '.fcx-p1{background:linear-gradient(120deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 8px 18px rgba(234,88,12,.35);}',
+      '.fcx-p2{background:linear-gradient(120deg,#059669,#10b981 60%,#14b8a6);color:#fff;box-shadow:0 8px 18px rgba(5,150,105,.38);}',
+      '.fcx-p3{background:rgba(148,163,184,.16);color:var(--k-tx,#e2e8f0);border:1px solid var(--k-line,rgba(148,163,184,.3));}',
+      '.fcx-baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;}',
+      '.fcx-dua{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;}',
+      '.fcx-dua.lebar{grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:18px;}',
+      '.fcx-judul{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--k-mut,#94a3b8);margin:2px 4px 8px;display:flex;align-items:center;gap:8px;}',
+      '.fcx-judul::before{content:"";width:4px;height:13px;border-radius:4px;background:linear-gradient(#6366f1,#db2777);}',
+      '.fcx-dek{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;margin-bottom:8px;border-radius:18px;background:var(--k-s1,#1e293b);color:var(--k-tx,#e2e8f0);border:1.5px solid var(--k-line,rgba(148,163,184,.25));cursor:pointer;transition:transform .12s,border-color .15s,background .15s;}',
+      '.fcx-dek:active{transform:scale(.985);}',
+      '.fcx-dek.on{border-color:var(--g1,#6366f1);background:linear-gradient(120deg,color-mix(in srgb,var(--g1,#6366f1) 16%,transparent),transparent);box-shadow:0 10px 22px rgba(0,0,0,.22);}',
+      '.fcx-ikon{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,var(--g1,#6366f1),var(--g2,#8b5cf6));box-shadow:0 6px 14px rgba(0,0,0,.25);}',
+      '.fcx-nama{font-weight:900;font-size:15px;line-height:1.25;word-break:break-word;color:var(--k-strong,#fff);}',
+      '.fcx-ket{font-size:11.5px;color:var(--k-mut,#94a3b8);margin-top:2px;}',
+      '.fcx-angka{display:flex;gap:4px;flex:none;}',
+      '.fcx-angka span{min-width:26px;height:26px;padding:0 4px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:900;box-sizing:border-box;}',
+      '.fcx-menu{flex:none;width:36px;height:36px;border:none;border-radius:50%;background:rgba(148,163,184,.16);color:var(--k-tx,#e2e8f0);font-size:20px;line-height:1;cursor:pointer;}',
+      '.fcx-panel{background:var(--k-s1,#1e293b);color:var(--k-tx,#e2e8f0);border:1px solid var(--k-line,rgba(148,163,184,.25));border-radius:24px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,.25);position:relative;overflow:hidden;}',
+      '.fcx-panel::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--g1,#6366f1),var(--g2,#8b5cf6));}',
+      '.fcx-pjudul{display:flex;align-items:center;gap:10px;margin:6px 0 12px;}',
+      '.fcx-pjudul .t{flex:1;min-width:0;font-size:21px;font-weight:900;line-height:1.2;word-break:break-word;color:var(--k-strong,#fff);}',
+      '.fcx-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}',
+      '.fcx-stat div{border-radius:16px;padding:10px 6px;text-align:center;background:var(--k-s2,rgba(148,163,184,.12));border-top:4px solid var(--tc);}',
+      '.fcx-stat b{display:block;font-size:26px;line-height:1.1;color:var(--tc);}',
+      '.fcx-stat span{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--k-mut,#94a3b8);}',
+      '.fcx-subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}',
+      '.fcx-sub{position:relative;overflow:hidden;border-radius:18px;padding:16px 12px 12px;background:var(--k-s2,rgba(148,163,184,.12));border:1px solid var(--k-line,rgba(148,163,184,.25));cursor:pointer;transition:transform .12s;}',
+      '.fcx-sub:active{transform:scale(.97);}',
+      '.fcx-sub::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--g1),var(--g2));}',
+      '.fcx-sub .i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--g1),var(--g2));margin-bottom:8px;}',
+      '.fcx-sub .n{font-weight:900;font-size:14px;line-height:1.25;word-break:break-word;color:var(--k-strong,#fff);}',
+      '.fcx-sub .f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;}',
+      '.fcx-main{width:34px;height:34px;border:none;border-radius:50%;background:rgba(16,185,129,.2);color:#10b981;font-size:13px;cursor:pointer;}',
+      '.fcx-kosong{border:2px dashed var(--k-line,rgba(148,163,184,.35));border-radius:18px;padding:22px 14px;text-align:center;font-size:13px;line-height:1.5;color:var(--k-mut,#94a3b8);}',
+      '.fcx-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}',
+      '.fcx-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--k-line,rgba(148,163,184,.3));background:var(--k-s2,rgba(148,163,184,.14));color:var(--k-tx,#e2e8f0);font-size:12.5px;font-weight:800;cursor:pointer;}',
+      '.fcx-detail.lebar{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:18px;align-items:start;}',
+      '.fcx-detail.lebar .fcx-kiri{position:sticky;top:8px;}',
+      '#fc-daftar{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;}',
+      '#fc-daftar>.fc-card{margin:0;border-radius:18px;}',
+      '#fc-daftar>:not(.fc-card){grid-column:1/-1;}',
+      '.fcx-cari{width:100%;box-sizing:border-box;min-height:46px;border-radius:999px;padding:0 18px;font-size:14px;margin-bottom:8px;}',
+      /* ----- layar belajar ----- */
+      '.fcx-bel{min-height:calc(100vh - 24px);display:flex;flex-direction:column;width:100%;max-width:780px;margin:0 auto;box-sizing:border-box;}',
+      '.fcx-atas{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:2px 0 8px;color:var(--k-tx,#fff);}',
+      '.fcx-atas .tengah{text-align:center;min-width:0;}',
+      '.fcx-atas .nm{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.fcx-ibtn{width:42px;height:42px;border:none;border-radius:50%;background:rgba(148,163,184,.18);color:var(--k-tx,#fff);font-size:17px;font-weight:900;cursor:pointer;display:inline-grid;place-items:center;}',
+      '.fcx-hitung{display:flex;gap:6px;justify-content:center;margin-top:5px;}',
+      '.fcx-hitung span{min-width:34px;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:900;opacity:.75;}',
+      '.fcx-hitung span.aktif{opacity:1;box-shadow:0 0 0 2px currentColor;}',
+      '.fcx-prog{height:6px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden;margin:0 2px 6px;}',
+      '.fcx-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#6366f1,#ec4899);transition:width .4s;}',
+      '.fcx-tengah{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:6px 0;}',
+      '.fcx-arah{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--k-mut,#cbd5e1);}',
+      '.fcx-kartu{position:relative;width:100%;box-sizing:border-box;border-radius:28px;padding:34px 24px 28px;min-height:clamp(220px,36vh,380px);display:flex;flex-direction:column;justify-content:center;text-align:center;word-break:break-word;background:linear-gradient(165deg,#ffffff 0%,#eef2ff 100%);color:#1e1b4b;box-shadow:0 22px 50px rgba(0,0,0,.38);overflow:hidden;animation:fcx-masuk .35s cubic-bezier(.2,.9,.3,1.2);}',
+      '.fcx-kartu::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:var(--pita,#6366f1);}',
+      '.fcx-kartu::after{content:attr(data-wm);position:absolute;right:14px;bottom:-26px;font-size:130px;font-weight:900;color:var(--pita,#6366f1);opacity:.07;pointer-events:none;line-height:1;}',
+      '.fcx-label{position:absolute;left:18px;top:20px;padding:3px 12px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:.1em;color:#fff;background:var(--pita,#6366f1);}',
+      '.fcx-depan{font-size:clamp(22px,3.6vw,32px);font-weight:800;line-height:1.5;}',
+      '.fcx-sekat{display:flex;align-items:center;gap:10px;margin:22px 0 14px;color:#059669;font-size:10.5px;font-weight:900;letter-spacing:.14em;}',
+      '.fcx-sekat::before,.fcx-sekat::after{content:"";flex:1;border-top:2px dashed #a7f3d0;}',
+      '.fcx-belakang{font-size:clamp(20px,3.2vw,28px);font-weight:800;line-height:1.5;color:#047857;animation:fcx-turun .3s ease-out;}',
+      '.fcx-bawah{position:sticky;bottom:0;margin-top:10px;padding:10px 4px calc(12px + env(safe-area-inset-bottom));}',
+      '.fcx-tampil{background:linear-gradient(120deg,#f59e0b,#ea580c) !important;color:#fff !important;display:flex;margin:0 auto;width:100%;max-width:440px;min-height:58px;border:none;border-radius:999px;background:linear-gradient(120deg,#f59e0b,#ea580c);color:#fff;font-weight:900;font-size:16px;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 14px 28px rgba(234,88,12,.4);font-family:inherit;}',
+      '.fcx-tips{display:none;text-align:center;font-size:11px;color:var(--k-mut,#94a3b8);margin-top:8px;}',
+      '@media (hover:hover){.fcx-tips{display:block;}}',
+      '.fcx-nilai{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}',
+      '.fcx-nilai button{min-height:74px;border:none;border-radius:20px;color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;cursor:pointer;font-family:inherit;box-shadow:0 10px 20px rgba(0,0,0,.28);transition:transform .12s;}',
+      '.fcx-nilai button:active{transform:scale(.94);}',
+      '.fcx-nilai .r1{background:linear-gradient(160deg,#ef4444,#b91c1c) !important;}',
+      '.fcx-nilai .r2{background:linear-gradient(160deg,#f59e0b,#b45309) !important;}',
+      '.fcx-nilai .r3{background:linear-gradient(160deg,#22c55e,#15803d) !important;}',
+      '.fcx-nilai .r4{background:linear-gradient(160deg,#3b82f6,#1d4ed8) !important;}',
+      '.fcx-nilai button{color:#fff !important;}',
+      '.fcx-nilai .e{font-size:20px;line-height:1.1;}',
+      '.fcx-nilai .n{font-size:13.5px;}',
+      '.fcx-nilai .w{font-size:10.5px;opacity:.9;font-weight:700;}',
+      '.fcx-selesai{width:100%;box-sizing:border-box;text-align:center;border-radius:28px;padding:34px 22px;background:linear-gradient(165deg,#ffffff,#ecfdf5);color:#1e1b4b;box-shadow:0 22px 50px rgba(0,0,0,.38);animation:fcx-masuk .4s cubic-bezier(.2,.9,.3,1.3);}',
+      '@keyframes fcx-masuk{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}',
+      '@keyframes fcx-turun{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}',
+      '@media (max-width:480px){.fcx-kartu{padding:34px 16px 24px;border-radius:24px;}.fcx-nilai{gap:6px;}}',
+      '@media (prefers-reduced-motion:reduce){.fcx-kartu,.fcx-belakang,.fcx-selesai{animation:none !important;}}'
+    ].join('');
+    document.head.appendChild(st2);
+    var st3 = document.createElement('style');
+    st3.id = 'fc-css3';
+    var S1 = 'var(--k-s1,#121a33)', S2 = 'var(--k-s2,#18223f)', LN = 'var(--k-line,rgba(148,163,184,.2))', TX = 'var(--k-tx,#e8ecf8)', STR = 'var(--k-strong,#fff)', MUT = 'var(--k-mut,#97a3c4)', AC = 'var(--k-ac,#6366f1)';
+    st3.textContent = [
+      /* kepala & tombol */
+      '.fcm-top{display:flex;align-items:center;gap:10px;margin:4px 2px 16px;flex-wrap:wrap;}',
+      '.fcm-top .sp{flex:1;min-width:140px;}',
+      '.fcm-top h2{margin:0;font-size:21px;font-weight:900;color:' + STR + ';line-height:1.15;}',
+      '.fcm-top p{margin:2px 0 0;font-size:12px;color:' + MUT + ';}.fcm-top p b{color:' + AC + ';}',
+      '.fcm-logo{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899);box-shadow:0 8px 22px rgba(99,102,241,.38);transform:rotate(-6deg);}',
+      '.fcm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:11px;border:1px solid ' + LN + ';background:' + S1 + ';color:' + TX + ';font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,border-color .15s,filter .15s;}',
+      '.fcm-btn:hover{border-color:' + AC + ';}.fcm-btn:active{transform:scale(.95);}',
+      '.fcm-btn.sm{height:30px;padding:0 11px;font-size:12px;border-radius:9px;}',
+      '.fcm-btn.pri{background:' + AC + ';border-color:transparent;color:#fff;}',
+      '.fcm-btn.go{background:linear-gradient(120deg,#059669,#10b981);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(16,185,129,.32);}',
+      '.fcm-btn.pri:hover,.fcm-btn.go:hover{filter:brightness(1.08);}',
+      '.fcm-ic{flex:none;width:30px;height:30px;border:none;border-radius:9px;background:transparent;color:' + MUT + ';font-size:17px;font-weight:900;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .25s;}',
+      '.fcm-ic:hover{background:' + S2 + ';color:' + TX + ';}',
+      '.fcm-kt{font-size:11.5px;color:' + MUT + ';margin-top:1px;}',
+      '.fcm-info{flex:1;min-width:0;}',
+      '.fcm-num{display:flex;gap:3px;flex:none;}',
+      '.fcm-num span{min-width:22px;height:22px;padding:0 5px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:900;box-sizing:border-box;color:var(--nc);background:color-mix(in srgb,var(--nc) 15%,transparent);}',
+      '.fcm-num span.nol{color:' + MUT + ';background:' + S2 + ';opacity:.7;}',
+      '.fcm-ico{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 14px color-mix(in srgb,var(--g1) 38%,transparent);}',
+      /* grid dek 2 kolom + dropdown sub-dek */
+      '.fcm-grid{display:flex;flex-direction:column;gap:12px;}.fcm-kol{display:contents;}',
+      '@media (min-width:640px){.fcm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}.fcm-kol{display:flex;flex-direction:column;gap:12px;min-width:0;}}',
+      '.fcm-dek{position:relative;background:' + S1 + ';border:1px solid ' + LN + ';border-radius:18px;overflow:hidden;box-shadow:var(--k-shadow,0 6px 18px rgba(0,0,0,.2));transition:border-color .2s,box-shadow .2s,transform .2s;animation:fcm-in .35s ease both;}',
+      '.fcm-dek::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--g1),var(--g2));}',
+      '.fcm-dek:hover{transform:translateY(-2px);}',
+      '.fcm-dek.buka{border-color:color-mix(in srgb,var(--g1) 55%,transparent);box-shadow:0 12px 28px color-mix(in srgb,var(--g1) 22%,transparent);}',
+      '.fcm-row{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 16px;cursor:pointer;}',
+      '.fcm-nm{font-weight:900;font-size:14.5px;color:' + STR + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.fcm-dek.buka .fcm-chev{transform:rotate(180deg);color:var(--g1);background:color-mix(in srgb,var(--g1) 14%,transparent);}',
+      '.fcm-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;}',
+      '.fcm-dek.buka .fcm-drop{grid-template-rows:1fr;}',
+      '.fcm-drop>div{min-height:0;overflow:hidden;}',
+      '.fcm-subs{margin:0 10px 10px 16px;padding-top:8px;border-top:1px dashed ' + LN + ';display:flex;flex-direction:column;gap:2px;}',
+      '.fcm-sub{display:flex;align-items:center;gap:10px;padding:7px 6px 7px 8px;border-radius:11px;cursor:pointer;transition:background .15s;}',
+      '.fcm-sub:hover{background:' + S2 + ';}',
+      '.fcm-sub .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 0 3px color-mix(in srgb,var(--g1) 22%,transparent);}',
+      '.fcm-sub .nm{flex:1;min-width:0;font-size:13px;font-weight:800;color:' + TX + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.fcm-sub .nm small{font-weight:600;color:' + MUT + ';font-size:11px;margin-left:6px;}',
+      '.fcm-play{flex:none;width:26px;height:26px;border:none;border-radius:50%;background:rgba(16,185,129,.16);color:#10b981;font-size:10px;cursor:pointer;display:grid;place-items:center;}',
+      '.fcm-play.kosong{background:none;}',
+      '.fcm-subnol{padding:4px 8px 6px;}',
+      '.fcm-dfoot{display:flex;gap:6px;justify-content:flex-end;padding-top:6px;}',
+      '.fcm-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 4px;font-size:11px;color:' + MUT + ';}',
+      '.fcm-legend i{width:8px;height:8px;border-radius:3px;background:var(--nc);margin-left:6px;}',
+      /* detail dek */
+      '.fcm-hero{position:relative;background:' + S1 + ';border:1px solid ' + LN + ';border-radius:20px;padding:14px 16px;margin-bottom:12px;overflow:hidden;box-shadow:var(--k-shadow,0 6px 18px rgba(0,0,0,.2));}',
+      '.fcm-hero::after{content:"";position:absolute;right:-60px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g1) 28%,transparent),transparent);pointer-events:none;}',
+      '.fcm-hero>*{position:relative;z-index:1;}',
+      '.fcm-hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}',
+      '.fcm-crumb{font-size:11px;font-weight:700;color:var(--g1);}',
+      '.fcm-ttl{font-size:19px;font-weight:900;color:' + STR + ';line-height:1.2;word-break:break-word;}',
+      '.fcm-hside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.fcm-stat{display:flex;gap:5px;}',
+      '.fcm-st{display:flex;align-items:baseline;gap:4px;padding:5px 9px;border-radius:10px;background:' + S2 + ';font-size:11px;font-weight:800;color:' + MUT + ';}',
+      '.fcm-st b{font-size:15px;color:var(--tc);}',
+      '.fcm-done{font-size:12px;font-weight:800;color:' + MUT + ';padding:0 6px;}',
+      '.fcm-prog{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:11px;color:' + MUT + ';}',
+      '.fcm-prog .bar{flex:1;height:6px;border-radius:9px;background:' + S2 + ';overflow:hidden;}',
+      '.fcm-prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .6s;}',
+      '.fcm-prog b{color:' + TX + ';}',
+      '.fcm-acts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;}',
+      '.fcm-acts .fcm-ic{margin-left:auto;}',
+      '.fcm-chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none;}',
+      '.fcm-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid ' + LN + ';background:' + S2 + ';color:' + TX + ';font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;}',
+      '.fcm-chip:hover{border-color:var(--g1);}',
+      '.fcm-chip b{font-size:10px;padding:1px 6px;border-radius:99px;background:var(--g1);color:#fff;}',
+      '.fcm-cari{display:flex;align-items:center;gap:10px;margin-bottom:10px;}',
+      'html body #gq-fc-detail .fcx-cari{flex:1;margin:0;min-height:0;height:38px;border-radius:12px !important;border:1px solid ' + LN + ' !important;background:' + S1 + ' !important;color:' + TX + ' !important;font-size:13px;padding:0 14px;}',
+      '.fcm-cari .fcm-kt{flex:none;}',
+      /* kartu: 3 kolom, ringkas */
+      '#fc-daftar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}',
+      '@media (min-width:860px){#fc-daftar{grid-template-columns:repeat(3,minmax(0,1fr));}}',
+      '@media (max-width:359px){#fc-daftar{grid-template-columns:minmax(0,1fr);}}',
+      '#fc-daftar>.fcm-k{position:relative;margin:0;padding:12px 11px 8px;border-radius:14px;background:' + S1 + ' !important;color:' + TX + ' !important;border:1px solid ' + LN + ';box-shadow:none !important;display:flex;flex-direction:column;gap:3px;min-height:96px;box-sizing:border-box;transition:transform .15s,border-color .15s;animation:fcm-in .3s ease both;}',
+      '#fc-daftar>.fcm-k::before{content:"";position:absolute;left:12px;right:12px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--sc);}',
+      '#fc-daftar>.fcm-k:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--sc) 60%,transparent);}',
+      '.fcm-k .q{font-size:13px;font-weight:800;color:' + STR + ';line-height:1.35;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
+      '.fcm-k .a{font-size:12px;color:' + MUT + ';line-height:1.35;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
+      '.fcm-k .ft{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px;}',
+      '.fcm-tag{flex:none;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:6px;background:var(--k-acsoft,rgba(99,102,241,.16));color:var(--k-ac2,#a5b4fc);}',
+      '.fcm-k .st{flex:1;min-width:0;font-size:10.5px;color:' + MUT + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.fcm-k .ops{display:flex;gap:1px;flex:none;opacity:.55;transition:opacity .15s;}',
+      '.fcm-k:hover .ops{opacity:1;}@media (hover:none){.fcm-k .ops{opacity:1;}}',
+      '.fcm-k .ops button{width:26px;height:26px;border:none;border-radius:8px;background:transparent;font-size:12px;cursor:pointer;display:grid;place-items:center;padding:0;}',
+      '.fcm-k .ops button:hover{background:' + S2 + ';}.fcm-k .ops .del:hover{background:rgba(239,68,68,.16);}',
+      '#fc-daftar>.fcm-lebih{grid-column:1/-1;width:100%;}',
+      '#gq-fc-belajar.gq-active{position:fixed;inset:0;z-index:9000;overflow-y:auto;padding:12px 16px !important;max-width:none !important;background:radial-gradient(900px 520px at 50% -12%,var(--k-glow,#1a2350),transparent 62%),var(--k-page,#0b1020);}',
+      '#gq-fc-belajar.gq-active{animation:none !important;}',
+      '#gq-fc-belajar .fcx-bel{min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px);}',
+      '#gq-fc-belajar *{animation:none !important;transition:none !important;}',
+      '#gq-fc-belajar .fcx-prog i{transition:width .4s ease !important;}',
+      '@keyframes fcm-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}',
+      '@media (max-width:520px){.fcm-hside{width:100%;justify-content:space-between;}.fcm-top .sp{flex:1 1 calc(100% - 64px);}.fcm-top .fcm-btn{flex:1;}}',
+      '@media (prefers-reduced-motion:reduce){.fcm-dek,.fcm-k{animation:none !important;}.fcm-drop{transition:none;}}'
+    ].join('');
+    document.head.appendChild(st3);
   }
 
   function buatKerangka() {
@@ -244,11 +439,12 @@
       var s = document.createElement('section');
       s.id = x[0]; s.className = 'gq-screen';
       s.style.cssText = 'padding:' + x[1] + ';box-sizing:border-box;max-width:100%;';
-      app.appendChild(s);
+      (x[0] === ID_BELAJAR ? document.body : app).appendChild(s); /* layar belajar di luar wadah agar selalu di tengah layar */
     });
   }
 
   function tampil(id) {
+    var bl = $(ID_BELAJAR); if (bl && id !== ID_BELAJAR) bl.classList.remove('gq-active');
     if (typeof window.sembunyikanSemuaLayar === 'function') window.sembunyikanSemuaLayar();
     else document.querySelectorAll('.gq-screen').forEach(function (el) { el.classList.remove('gq-active'); el.style.display = ''; });
     window.asalDariKuis = false;
@@ -257,7 +453,7 @@
   }
 
   function kepala(ikon, judul, ket) {
-    return '<div style="display:flex;align-items:center;gap:12px;margin:2px 4px 14px;color:#fff;">' +
+    return '<div class=\"fcx-kepala\" style="display:flex;align-items:center;gap:12px;margin:2px 4px 14px;color:#fff;">' +
       '<div style="font-size:34px;background:rgba(255,255,255,0.18);width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">' + ikon + '</div>' +
       '<div style="min-width:0;"><div style="font-size:22px;font-weight:900;line-height:1.1;">' + judul + '</div>' +
       '<div style="font-size:12px;opacity:0.88;margin-top:3px;line-height:1.3;">' + ket + '</div></div></div>';
@@ -314,6 +510,38 @@
   }
 
   /* ---------- layar: pilihan Latihan ---------- */
+
+  /* ---------- util tampilan dua tingkat: dek utama dan sub-dek ---------- */
+  var PALET = [['#6366f1', '#8b5cf6'], ['#0ea5e9', '#06b6d4'], ['#10b981', '#84cc16'], ['#f59e0b', '#f97316'], ['#ec4899', '#f43f5e'], ['#14b8a6', '#3b82f6']];
+  var IKON = ['📘', '📗', '📙', '📕', '📒', '📓'];
+  function gaya(i) { var p = PALET[i % PALET.length]; return '--g1:' + p[0] + ';--g2:' + p[1] + ';'; }
+  function utama() { return dek.filter(function (d) { return d.nama.indexOf('::') < 0; }).sort(function (a, b) { return a.nama.localeCompare(b.nama); }); }
+  function anak(d) {
+    var pre = d.nama + '::', n = d.nama.split('::').length + 1;
+    return dek.filter(function (x) { return x.nama.indexOf(pre) === 0 && x.nama.split('::').length === n; }).sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+  }
+  function teratas(d) { var t = d.nama.split('::')[0]; for (var i = 0; i < dek.length; i++) if (dek[i].nama === t) return dek[i]; return d; }
+  function indeksUtama(d) { var u = utama(); for (var i = 0; i < u.length; i++) if (u[i].id === d.id) return i; return 0; }
+  function lebarLayar() { return window.innerWidth >= 760; }
+  function angkaMini(c) {
+    var k = function (n, w) { return '<span class="' + (n > 0 ? '' : 'nol') + '" style="--nc:' + w + ';">' + n + '</span>'; };
+    return '<div class="fcm-num">' + k(c.baru, '#3b82f6') + k(c.belajar, '#ef4444') + k(c.ulang, '#22c55e') + '</div>';
+  }
+  function siapBelajar(c) { return c.baru + c.belajar + c.ulang > 0; }
+  function penguasaan(d) {
+    var set = himpunan(d), m = petaCat(), t = 0, ok = 0;
+    kartu.forEach(function (k) { var c = m[k.nid]; if (c && set[c.dek]) { t++; if (k.s === 2) ok++; } });
+    return t ? Math.round(ok * 100 / t) : 0;
+  }
+  var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  function subBaris(d) {
+    var c = hitung(d), n = anak(d).length;
+    return '<div class="fcm-sub" onclick="Flashcard.bukaDetail(\'' + d.id + '\')"><i class="dot"></i>' +
+      '<div class="nm">' + esc(namaPendek(d)) + '<small>' + jumlahKartu(d) + ' kartu' + (n ? ' • ' + n + ' sub' : '') + '</small></div>' +
+      angkaMini(c) +
+      (siapBelajar(c) ? '<button type="button" class="fcm-play" aria-label="Belajar" onclick="event.stopPropagation();Flashcard.belajar(\'' + d.id + '\')">▶</button>' : '<i class="fcm-play kosong"></i>') + '</div>';
+  }
+
   function totalJatuhTempo() {
     var t = 0;
     dek.forEach(function (d) { if (d.nama.indexOf('::') < 0) { var c = hitung(d); t += c.baru + c.belajar + c.ulang; } });
@@ -345,25 +573,35 @@
   /* ---------- layar: daftar dek flashcard ---------- */
   function renderDek() {
     var el = $(ID_DEK); if (!el) return;
-    var baris = dekUrut().map(function (d) {
-      var c = hitung(d), total = jumlahKartu(d);
-      var angka = function (n, warna) { return '<div style="min-width:30px;text-align:center;font-weight:900;font-size:16px;color:' + (n > 0 ? warna : '#cbd5e1') + ';">' + n + '</div>'; };
-      return '<div class="fc-card" onclick="Flashcard.bukaDetail(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-left:' + (kedalaman(d) * 14) + 'px;">' +
-        '<div style="font-size:24px;flex:0 0 auto;">' + (kedalaman(d) ? '📂' : '🗂️') + '</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;line-height:1.25;word-break:break-word;">' + esc(namaPendek(d)) + '</div>' +
-        '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + total + ' kartu</div></div>' +
-        '<div style="display:flex;gap:4px;flex:0 0 auto;">' + angka(c.baru, '#2563eb') + angka(c.belajar, '#dc2626') + angka(c.ulang, '#16a34a') + '</div>' +
-        '<button type="button" class="fc-ib" aria-label="Menu dek" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;flex:0 0 auto;" onclick="event.stopPropagation();Flashcard.menu(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
+    var u = utama(), tot = totalJatuhTempo();
+    var grid = u.map(function (d, i) {
+      var c = hitung(d), subs = anak(d), buka = !!ui.buka[d.id], id = '\'' + d.id + '\'';
+      return '<div class="fcm-dek' + (buka ? ' buka' : '') + '" data-dek="' + d.id + '" style="' + gaya(i) + 'order:' + i + ';">' +
+        '<div class="fcm-row" onclick="Flashcard.bukaDetail(' + id + ')">' +
+          '<div class="fcm-ico">' + IKON[i % IKON.length] + '</div>' +
+          '<div class="fcm-info"><div class="fcm-nm">' + esc(d.nama) + '</div>' +
+            '<div class="fcm-kt">' + jumlahKartu(d) + ' kartu' + (subs.length ? ' • ' + subs.length + ' sub-dek' : '') + '</div></div>' +
+          angkaMini(c) +
+          '<button type="button" class="fcm-ic" aria-label="Menu dek" onclick="event.stopPropagation();Flashcard.menu(' + id + ')">⋮</button>' +
+          '<button type="button" class="fcm-ic fcm-chev" aria-label="Sub-dek" onclick="event.stopPropagation();Flashcard.pilihDek(' + id + ')">' + CHEV + '</button></div>' +
+        '<div class="fcm-drop"><div><div class="fcm-subs">' +
+          (subs.length ? subs.map(subBaris).join('') : '<div class="fcm-kt fcm-subnol">Belum ada sub-dek — pecah dek ini per bab.</div>') +
+          '<div class="fcm-dfoot"><button type="button" class="fcm-btn sm" onclick="Flashcard.subdek(' + id + ')">➕ Sub-dek</button>' +
+            (siapBelajar(c) ? '<button type="button" class="fcm-btn sm go" onclick="Flashcard.belajar(' + id + ')">▶ Belajar semua</button>' : '') + '</div>' +
+        '</div></div></div></div>';
+    });
+    grid = '<div class="fcm-kol">' + grid.filter(function (x, i) { return i % 2 === 0; }).join('') + '</div>' +
+      '<div class="fcm-kol">' + grid.filter(function (x, i) { return i % 2 === 1; }).join('') + '</div>';
+
     el.innerHTML =
       '<button type="button" class="top-nav-home" onclick="bukaPilihanLatihan()">← Pilihan Latihan</button>' +
-      kepala('🃏', 'Flashcard', 'Latihan mengingat dengan pengulangan berjarak') +
-      '<div style="display:flex;gap:8px;">' +
-        '<button type="button" class="fc-big" style="flex:2;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;" onclick="Flashcard.dekBaru()">➕ Dek Baru</button>' +
-        '<button type="button" class="fc-big" style="flex:1;background:rgba(255,255,255,0.18);color:#fff;font-size:13px;" onclick="Flashcard.impor()">📥 Impor</button></div>' +
-      (dek.length ? '<div style="display:flex;justify-content:flex-end;gap:4px;margin:0 62px 6px 0;font-size:10.5px;font-weight:800;"><span style="min-width:30px;text-align:center;color:#93c5fd;">Baru</span><span style="min-width:30px;text-align:center;color:#fca5a5;">Belajar</span><span style="min-width:30px;text-align:center;color:#86efac;">Ulang</span></div>' : '') +
-      (dek.length ? baris : '<div style="background:rgba(255,255,255,0.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">Belum ada dek flashcard.<br>Tekan <b>➕ Dek Baru</b>, lalu tambahkan kartu depan–belakang.</div>') +
-      (dek.length ? '<div style="color:#e0e7ff;font-size:11.5px;margin:4px 6px;line-height:1.4;">Biru = kartu baru • Merah = sedang dipelajari • Hijau = waktunya diulang. Ketuk dek untuk mulai.</div>' : '');
+      '<div class="fcm-top"><div class="fcm-logo">🃏</div>' +
+        '<div class="sp"><h2>Flashcard</h2><p>' + (!u.length ? 'Buat dek pertamamu' : tot ? '<b>' + tot + ' kartu</b> menunggu hari ini' : 'Semua beres hari ini 🎉') + '</p></div>' +
+        '<button type="button" class="fcm-btn" onclick="Flashcard.impor()">📥 Impor</button>' +
+        '<button type="button" class="fcm-btn pri" onclick="Flashcard.dekBaru()">➕ Dek Baru</button></div>' +
+      (u.length
+        ? '<div class="fcm-grid">' + grid + '</div><div class="fcm-legend"><i style="--nc:#3b82f6"></i>baru <i style="--nc:#ef4444"></i>dipelajari <i style="--nc:#22c55e"></i>diulang</div>'
+        : '<div class="fcx-kosong">Belum ada dek flashcard.<br>Tekan <b>➕ Dek Baru</b>, lalu tambahkan kartu depan–belakang.</div>');
   }
 
   /* ---------- layar: detail dek ---------- */
@@ -381,20 +619,18 @@
     var item = daftar.slice(0, ui.tampil).map(function (n) {
       var ks = (perCat[n.id] || []).slice().sort(function (a, b) { return a.ord - b.ord; });
       var st = ks.map(function (k) { return (n.tipe === 'reverse' ? (k.ord === 0 ? '→ ' : '← ') : '') + statusKartu(k); }).join(' • ');
-      var d2 = dekById(n.dek);
-      return '<div class="fc-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<span style="background:#e0e7ff;color:#3730a3;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;">' + (n.tipe === 'reverse' ? '⇄ Dua arah' : 'Basic') + '</span>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="fc-ib" style="background:#f1f5f9;color:#475569;" onclick="Flashcard.edit(\'' + n.id + '\')">✏️</button>' +
-            '<button type="button" class="fc-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Flashcard.hapus(\'' + n.id + '\')">🗑️</button></div></div>' +
-        '<div style="font-weight:800;font-size:14px;margin:8px 0 3px;line-height:1.4;word-break:break-word;">' + esc(ringkas(n.d, 140)) + '</div>' +
-        '<div style="font-size:12.5px;color:#64748b;line-height:1.45;word-break:break-word;">' + esc(ringkas(n.b, 140)) + '</div>' +
-        '<div style="font-size:10.5px;color:#94a3b8;margin-top:6px;">' + esc(st) + (d2 && d2.id !== d.id ? ' • 📂 ' + esc(namaPendek(d2)) : '') + '</div></div>';
+      var d2 = dekById(n.dek), s0 = ks.length ? ks[0].s : 0;
+      return '<div class="fc-card fcm-k" style="--sc:' + (s0 === 0 ? '#3b82f6' : s0 === 2 ? '#22c55e' : '#ef4444') + ';">' +
+        '<div class="q">' + esc(ringkas(n.d, 120)) + '</div>' +
+        '<div class="a">' + esc(ringkas(n.b, 120)) + '</div>' +
+        '<div class="ft"><span class="fcm-tag">' + (n.tipe === 'reverse' ? '⇄' : 'Basic') + '</span>' +
+          '<span class="st">' + esc(st) + (d2 && d2.id !== d.id ? ' • ' + esc(namaPendek(d2)) : '') + '</span>' +
+          '<span class="ops"><button type="button" aria-label="Edit" onclick="Flashcard.edit(\'' + n.id + '\')">✏️</button>' +
+          '<button type="button" class="del" aria-label="Hapus" onclick="Flashcard.hapus(\'' + n.id + '\')">🗑️</button></span></div></div>';
     }).join('');
     var html = daftar.length
-      ? item + (daftar.length > ui.tampil ? '<button type="button" class="fc-big" style="background:rgba(255,255,255,0.18);color:#fff;" onclick="Flashcard.lebih()">Tampilkan lebih banyak (' + (daftar.length - ui.tampil) + ' lagi)</button>' : '')
-      : '<div style="background:rgba(255,255,255,0.1);border-radius:16px;padding:20px;text-align:center;color:#e2e8f0;">' + (q ? 'Tidak ada kartu yang cocok.' : 'Belum ada kartu.') + '</div>';
+      ? item + (daftar.length > ui.tampil ? '<button type="button" class="fcm-btn fcm-lebih" onclick="Flashcard.lebih()">Tampilkan ' + (daftar.length - ui.tampil) + ' kartu lagi</button>' : '')
+      : '<div class="fcx-kosong fcm-lebih">' + (q ? 'Tidak ada kartu yang cocok.' : 'Belum ada kartu. Tekan <b>➕ Kartu</b> untuk mulai.') + '</div>';
     return { html: html, info: daftar.length + ' kartu ditampilkan' };
   }
   function isiDaftarSaja() {
@@ -408,24 +644,33 @@
     var el = $(ID_DETAIL); if (!el) return;
     var d = dekById(ui.dekId);
     if (!d) { Flashcard.keFlashcard(); return; }
-    var c = hitung(d), siap = c.baru + c.belajar + c.ulang > 0;
-    var angka = function (n, warna, nama) { return '<div style="flex:1;text-align:center;"><div style="font-size:26px;font-weight:900;color:' + warna + ';">' + n + '</div><div style="font-size:11px;font-weight:800;color:#64748b;">' + nama + '</div></div>'; };
-    var h = daftarHtml(d);
+    var c = hitung(d), subs = anak(d), top = teratas(d), idx = indeksUtama(top), h = daftarHtml(d), p = penguasaan(d);
+    var jalur = d.nama.split('::'); jalur.pop();
+    var st = function (n, w, nm) { return '<span class="fcm-st" style="--tc:' + w + ';"><b>' + n + '</b>' + nm + '</span>'; };
     el.innerHTML =
-      '<button type="button" class="top-nav-home" onclick="Flashcard.keFlashcard()">← Semua Dek Flashcard</button>' +
-      '<div style="display:flex;align-items:center;gap:8px;margin:0 4px 10px;">' +
-        '<div style="flex:1;min-width:0;color:#fff;font-size:22px;font-weight:900;line-height:1.2;word-break:break-word;">🗂️ ' + esc(namaPendek(d)) + '</div>' +
-        '<button type="button" class="fc-ib" aria-label="Menu dek" style="background:rgba(255,255,255,0.18);color:#fff;font-size:22px;line-height:1;flex:0 0 auto;" onclick="Flashcard.menu(\'' + d.id + '\')">⋮</button></div>' +
-      '<div class="fc-card" style="display:flex;padding:14px 8px;">' + angka(c.baru, '#2563eb', 'Baru') + angka(c.belajar, '#dc2626', 'Belajar') + angka(c.ulang, '#16a34a', 'Ulang') + '</div>' +
-      (siap
-        ? '<button type="button" class="fc-big" style="background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:17px;min-height:58px;" onclick="Flashcard.belajar(\'' + d.id + '\')">▶ Belajar Sekarang</button>'
-        : '<div style="background:rgba(255,255,255,0.14);color:#e0e7ff;border-radius:16px;padding:14px;text-align:center;font-size:13px;line-height:1.45;margin-bottom:10px;">' + (jumlahKartu(d) ? 'Tidak ada kartu yang perlu dipelajari sekarang 🎉<br>Kembali lagi nanti ya.' : 'Dek ini masih kosong. Tambahkan kartu pertamamu!') + '</div>') +
-      '<div style="display:flex;gap:8px;">' +
-        '<button type="button" class="fc-big" style="flex:2;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;" onclick="Flashcard.kartuBaru()">➕ Tambah Kartu</button>' +
-        '<button type="button" class="fc-big" style="flex:1;background:rgba(255,255,255,0.18);color:#fff;font-size:13px;" onclick="Flashcard.banyak()">📝 Tambah Banyak</button></div>' +
-      '<button type="button" class="fc-big" style="background:rgba(255,255,255,0.14);color:#fff;font-size:13px;min-height:46px;" onclick="Flashcard.opsi()">⚙️ Opsi Dek</button>' +
-      '<input type="search" class="fc-in" style="margin-bottom:10px;" placeholder="🔍 Cari kartu..." value="' + esc(ui.cari) + '" oninput="Flashcard.cari(this.value)">' +
-      '<div id="fc-info-daftar" style="color:#e0e7ff;font-size:12px;margin:0 4px 8px;">' + h.info + '</div>' +
+      '<button type="button" class="top-nav-home" onclick="Flashcard.keDek()">← Semua Dek</button>' +
+      '<div class="fcm-hero" style="' + gaya(idx) + '">' +
+        '<div class="fcm-hrow"><div class="fcm-ico">' + IKON[idx % IKON.length] + '</div>' +
+          '<div class="fcm-info">' + (jalur.length ? '<div class="fcm-crumb">' + esc(jalur.join(' › ')) + ' ›</div>' : '') +
+            '<div class="fcm-ttl">' + esc(namaPendek(d)) + '</div>' +
+            '<div class="fcm-kt">' + jumlahKartu(d) + ' kartu' + (subs.length ? ' • ' + subs.length + ' sub-dek' : '') + '</div></div>' +
+          '<div class="fcm-hside"><div class="fcm-stat">' + st(c.baru, '#3b82f6', 'baru') + st(c.belajar, '#ef4444', 'belajar') + st(c.ulang, '#22c55e', 'ulang') + '</div>' +
+            (siapBelajar(c) ? '<button type="button" class="fcm-btn go" onclick="Flashcard.belajar(\'' + d.id + '\')">▶ Belajar</button>'
+              : '<span class="fcm-done">' + (jumlahKartu(d) ? '🎉 Beres' : 'Kosong') + '</span>') + '</div></div>' +
+        '<div class="fcm-prog"><div class="bar"><i style="width:' + p + '%"></i></div><span>Dikuasai <b>' + p + '%</b></span></div>' +
+        '<div class="fcm-acts">' +
+          '<button type="button" class="fcm-btn sm pri" onclick="Flashcard.kartuBaru()">➕ Kartu</button>' +
+          '<button type="button" class="fcm-btn sm" onclick="Flashcard.banyak()">📝 Banyak</button>' +
+          '<button type="button" class="fcm-btn sm" onclick="Flashcard.subdek(\'' + d.id + '\')">📂 Sub-dek</button>' +
+          '<button type="button" class="fcm-btn sm" onclick="Flashcard.opsi()">⚙️ Opsi</button>' +
+          '<button type="button" class="fcm-ic" aria-label="Menu dek" onclick="Flashcard.menu(\'' + d.id + '\')">⋮</button></div>' +
+        (subs.length ? '<div class="fcm-chips">' + subs.map(function (x) {
+          var cx = hitung(x), n = cx.baru + cx.belajar + cx.ulang;
+          return '<button type="button" class="fcm-chip" onclick="Flashcard.bukaDetail(\'' + x.id + '\')">📂 ' + esc(namaPendek(x)) + (n ? '<b>' + n + '</b>' : '') + '</button>';
+        }).join('') + '</div>' : '') +
+      '</div>' +
+      '<div class="fcm-cari"><input type="search" class="fc-in fcx-cari" placeholder="🔍 Cari kartu..." value="' + esc(ui.cari) + '" oninput="Flashcard.cari(this.value)">' +
+        '<span id="fc-info-daftar" class="fcm-kt">' + h.info + '</span></div>' +
       '<div id="fc-daftar">' + h.html + '</div>';
   }
 
@@ -1013,55 +1258,62 @@
     var k = S.cur ? kartu[idxKartu(S.cur)] : null, n = k ? catById(k.nid) : null;
     if (k && !n) { selanjutnya(); return; }
     var aktif = k ? (k.s === 0 ? 'b' : (k.s === 2 ? 'u' : 'l')) : '';
-    var hitungan = function (kode, jml, warna) {
-      return '<span style="font-weight:900;font-size:15px;color:' + warna + ';' + (aktif === kode ? 'text-decoration:underline;text-underline-offset:4px;' : 'opacity:.85;') + '">' + jml + '</span>';
-    };
-    var atas =
-      '<div style="display:flex;align-items:center;gap:8px;color:#fff;margin:2px 0 10px;">' +
-        '<button type="button" onclick="Flashcard.keluarBelajar()" style="min-width:44px;min-height:44px;border:none;border-radius:14px;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:900;">←</button>' +
-        '<div style="flex:1;min-width:0;text-align:center;">' +
-          '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(namaPendek(d)) + '</div>' +
-          '<div style="display:flex;gap:14px;justify-content:center;margin-top:2px;">' + hitungan('b', c.baru, '#93c5fd') + hitungan('l', c.belajar, '#fca5a5') + hitungan('u', c.ulang, '#86efac') + '</div></div>' +
-        '<button type="button" onclick="Flashcard.urungkan()" style="min-width:44px;min-height:44px;border:none;border-radius:14px;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:900;' + (undo ? '' : 'opacity:.35;') + '">↩</button>' +
-        (k ? '<button type="button" onclick="Flashcard.editSaatBelajar()" style="min-width:44px;min-height:44px;border:none;border-radius:14px;background:rgba(255,255,255,0.16);color:#fff;font-size:17px;">✏️</button>' : '') +
-      '</div>';
+    var hit = function (kode, jml, warna, bg) { return '<span class="' + (aktif === kode ? 'aktif' : '') + '" style="color:' + warna + ';background:' + bg + ';">' + jml + '</span>'; };
+    var sisa = c.baru + c.belajar + c.ulang, selesai = S.jumlah || 0, persen = (selesai + sisa) ? Math.round(selesai * 100 / (selesai + sisa)) : 100;
+    var tengah = '<div class="nm">' + esc(namaPendek(d)) + '</div>' +
+      '<div class="fcx-hitung">' + hit('b', c.baru, '#60a5fa', 'rgba(59,130,246,.18)') + hit('l', c.belajar, '#f87171', 'rgba(239,68,68,.18)') + hit('u', c.ulang, '#4ade80', 'rgba(34,197,94,.18)') + '</div>';
     var isi, bawah;
     if (!k) {
-      var t = dueBelajarTerdekat(d), sisa = t ? Math.max(1, Math.round((t - Date.now()) / 60000)) : null;
-      isi = '<div style="flex:1;display:flex;align-items:center;justify-content:center;"><div class="fc-card" style="text-align:center;padding:28px 20px;width:100%;box-sizing:border-box;">' +
-        '<div style="font-size:54px;">🎉</div><div style="font-size:20px;font-weight:900;color:#312e81;margin:6px 0;">Hebat! Selesai untuk sekarang</div>' +
-        '<div style="font-size:13px;color:#64748b;line-height:1.5;">' + (S.jumlah ? 'Kamu sudah menjawab <b>' + S.jumlah + '</b> kartu di sesi ini.<br>' : '') +
-        (sisa ? 'Kartu berikutnya muncul sekitar ' + fmtMenit(sisa) + ' lagi.' : 'Tidak ada kartu lagi hari ini. Sampai jumpa besok!') + '</div></div></div>';
-      bawah = '<button type="button" class="fc-big" style="background:#fff;color:#312e81;margin:0;" onclick="Flashcard.keluarBelajar()">Kembali ke Dek</button>';
+      var t = dueBelajarTerdekat(d), mnt = t ? Math.max(1, Math.round((t - Date.now()) / 60000)) : null;
+      isi = '<div class="fcx-tengah"><div class="fcx-selesai">' +
+        '<div style="font-size:60px;line-height:1;">🎉</div><div style="font-size:22px;font-weight:900;color:#312e81;margin:8px 0 6px;">Hebat! Selesai untuk sekarang</div>' +
+        '<div style="font-size:13.5px;color:#64748b;line-height:1.55;">' + (S.jumlah ? 'Kamu sudah menjawab <b>' + S.jumlah + '</b> kartu di sesi ini.<br>' : '') +
+        (mnt ? 'Kartu berikutnya muncul sekitar ' + fmtMenit(mnt) + ' lagi.' : 'Tidak ada kartu lagi hari ini. Sampai jumpa besok!') + '</div></div></div>';
+      bawah = '<button type="button" class="fcx-tampil" style="background:linear-gradient(120deg,#4f46e5,#7c3aed);box-shadow:0 14px 28px rgba(79,70,229,.4);" onclick="Flashcard.keluarBelajar()">Kembali ke Dek</button>';
     } else {
       var balik = n.tipe === 'reverse' && k.ord === 1;
       var depan = balik ? n.b : n.d, belakang = balik ? n.d : n.b;
-      isi = '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;">' +
-        '<div style="text-align:center;color:#e0e7ff;font-size:11px;font-weight:800;margin-bottom:6px;">' + (n.tipe === 'reverse' ? (balik ? '← Belakang → Depan' : '→ Depan → Belakang') : 'Depan → Belakang') + '</div>' +
-        '<div class="fc-card" style="padding:22px 18px;min-height:170px;font-size:20px;line-height:1.55;text-align:center;word-break:break-word;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;">' +
-          '<div style="font-weight:800;">' + rich(depan) + '</div>' +
-          (S.tampilJawab ? '<hr style="border:none;border-top:2px dashed #c7d2fe;margin:18px 0;"><div style="color:#047857;font-weight:800;">' + rich(belakang) + '</div>' : '') +
+      var pita = k.s === 0 ? '#3b82f6' : (k.s === 2 ? '#22c55e' : '#ef4444');
+      var nama = k.s === 0 ? 'BARU' : (k.s === 2 ? 'ULANG' : 'BELAJAR');
+      isi = '<div class="fcx-tengah">' +
+        '<div class="fcx-arah">' + (n.tipe === 'reverse' ? (balik ? '← Belakang → Depan' : '→ Depan → Belakang') : 'Depan → Belakang') + '</div>' +
+        '<div class="fcx-kartu" style="--pita:' + pita + ';" data-wm="' + (S.tampilJawab ? '✓' : '?') + '">' +
+          '<span class="fcx-label">' + nama + '</span>' +
+          '<div class="fcx-depan">' + rich(depan) + '</div>' +
+          (S.tampilJawab ? '<div class="fcx-sekat">JAWABAN</div><div class="fcx-belakang">' + rich(belakang) + '</div>' : '') +
         '</div></div>';
       if (!S.tampilJawab) {
-        bawah = '<button type="button" class="fc-big" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;margin:0;min-height:60px;font-size:17px;" onclick="Flashcard.tampilJawab()">Tampilkan Jawaban</button>';
+        bawah = '<button type="button" class="fcx-tampil" onclick="Flashcard.tampilJawab()">👀 Tampilkan Jawaban</button><div class="fcx-tips">Tekan Spasi atau Enter</div>';
       } else {
-        var tmb = function (r, nama, warna) {
-          return '<button type="button" onclick="Flashcard.nilai(' + r + ')" style="flex:1;min-height:64px;border:none;border-radius:14px;background:' + warna + ';color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;">' +
-            '<span style="font-size:11px;opacity:.92;font-weight:700;">' + labelTombol(k, r) + '</span><span style="font-size:14px;">' + nama + '</span></button>';
+        var tmb = function (r, em, nm, warna) {
+          return '<button type="button" class="r' + r + '" onclick="Flashcard.nilai(' + r + ')"><span class="w">' + labelTombol(k, r) + '</span><span class="e">' + em + '</span><span class="n">' + nm + '</span></button>';
         };
-        bawah = '<div style="display:flex;gap:6px;">' + tmb(1, 'Lagi', '#dc2626') + tmb(2, 'Sulit', '#d97706') + tmb(3, 'Baik', '#16a34a') + tmb(4, 'Mudah', '#2563eb') + '</div>';
+        bawah = '<div class="fcx-nilai">' + tmb(1, '🔁', 'Lagi', 'linear-gradient(160deg,#ef4444,#b91c1c)') + tmb(2, '😅', 'Sulit', 'linear-gradient(160deg,#f59e0b,#b45309)') + tmb(3, '🙂', 'Baik', 'linear-gradient(160deg,#22c55e,#15803d)') + tmb(4, '🚀', 'Mudah', 'linear-gradient(160deg,#3b82f6,#1d4ed8)') + '</div><div class="fcx-tips">Tombol keyboard 1 • 2 • 3 • 4</div>';
       }
     }
-    el.innerHTML = '<div style="min-height:calc(100vh - 24px);display:flex;flex-direction:column;">' + atas + isi +
-      '<div style="position:sticky;bottom:0;margin-top:12px;padding:10px 8px calc(12px + env(safe-area-inset-bottom));background:rgba(30,27,75,0.96);border-radius:20px 20px 0 0;">' + bawah + '</div></div>';
+    /* perbarui hanya bagian yang berubah agar layar tidak berkedip */
+    if (!el.querySelector('.fcx-bel')) el.innerHTML = '<div class="fcx-bel"><div class="fcx-atas">' +
+      '<button type="button" class="fcx-ibtn" aria-label="Keluar" onclick="Flashcard.keluarBelajar()">←</button>' +
+      '<div class="tengah" data-p="t"></div><div style="display:flex;gap:6px;">' +
+      '<button type="button" class="fcx-ibtn" data-p="u" aria-label="Urungkan" onclick="Flashcard.urungkan()">↩</button>' +
+      '<button type="button" class="fcx-ibtn" data-p="e" aria-label="Edit kartu" onclick="Flashcard.editSaatBelajar()">✏️</button></div></div>' +
+      '<div class="fcx-prog"><i></i></div><div data-p="i" class="fcx-tengah"></div><div data-p="b" class="fcx-bawah"></div></div>';
+    el.querySelector('[data-p="u"]').style.opacity = undo ? '' : '.35';
+    el.querySelector('[data-p="e"]').style.visibility = k ? '' : 'hidden';
+    el.querySelector('.fcx-prog i').style.width = persen + '%';
+    [['t', tengah], ['i', isi.replace(/^<div class="fcx-tengah">|<\/div>$/g, '')], ['b', bawah]].forEach(function (x) {
+      var box = el.querySelector('[data-p="' + x[0] + '"]');
+      if (box._h !== x[1]) { box.innerHTML = x[1]; box._h = x[1]; }
+    });
   }
 
   function selanjutnya() {
     var d = dekById(S.dekId);
     var k = d ? pilihBerikut(d, S.lastNid) : null;
-    S.cur = k ? k.id : null; S.tampilJawab = false; S.tMulai = Date.now();
+    if (!S) return;
+    S.cur = k ? k.id : null; S.tampilJawab = false; S.tMulai = Date.now(); S.sibuk = false;
     renderBelajar();
-    window.scrollTo(0, 0);
+    var b = $(ID_BELAJAR); if (b) b.scrollTop = 0;
   }
 
   function mulaiBelajar(id) {
@@ -1073,7 +1325,7 @@
   }
 
   function nilaiKartu(r) {
-    if (!S || !S.cur || !S.tampilJawab) return;
+    if (!S || !S.cur || !S.tampilJawab || S.sibuk) return;
     var i = idxKartu(S.cur); if (i < 0) return;
     var k = kartu[i], n = catById(k.nid); if (!n) return;
     cekHari();
@@ -1104,7 +1356,18 @@
   /* ---------- API ---------- */
   var Flashcard = {
     keKuis: function () { if (typeof window.masukModeKuis === 'function') window.masukModeKuis(); pasangTombolKembali(); },
-    keFlashcard: function () { tampil(ID_DEK); renderDek(); },
+    keFlashcard: function () { ui.sub = false; tampil(ID_DEK); renderDek(); },
+    keDaftar: function () { renderDek(); window.scrollTo(0, 0); },
+    keDek: function () {
+      var d = dekById(ui.dekId);
+      if (d && kedalaman(d)) ui.buka[teratas(d).id] = true;
+      tampil(ID_DEK); renderDek();
+    },
+    pilihDek: function (id) {
+      ui.buka[id] = !ui.buka[id];
+      var b = document.querySelector('.fcm-dek[data-dek="' + id + '"]');
+      if (b) b.classList.toggle('buka', ui.buka[id]); else renderDek();
+    },
     dekBaru: dialogDekBaru,
     bukaDetail: function (id) { ui.dekId = id; ui.cari = ''; ui.tampil = 40; tampil(ID_DETAIL); renderDetail(); },
     kartuBaru: function () { dialogKartu(null, renderDetail); },
@@ -1151,8 +1414,32 @@
     h.insertBefore(b, h.firstChild);
   }
 
+
+  /* pintasan keyboard saat belajar + susun ulang saat lebar layar berubah */
+  function pasangPintasan() {
+    document.addEventListener('keydown', function (e) {
+      var b = $(ID_BELAJAR);
+      if (!b || !b.classList.contains('gq-active') || !S || !S.cur || $('gq-fc-dlg')) return;
+      var tg = (e.target && e.target.tagName) || '';
+      if (/INPUT|TEXTAREA|SELECT/.test(tg)) return;
+      if (!S.tampilJawab) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); Flashcard.tampilJawab(); } return; }
+      if (e.key >= '1' && e.key <= '4') { e.preventDefault(); Flashcard.nilai(parseInt(e.key, 10)); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); Flashcard.nilai(3); }
+    });
+    var lebarLama = lebarLayar(), tunda = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(tunda);
+      tunda = setTimeout(function () {
+        var sekarang = lebarLayar(); if (sekarang === lebarLama) return; lebarLama = sekarang;
+        var a = $(ID_DEK), d = $(ID_DETAIL);
+        if (a && a.classList.contains('gq-active')) renderDek(); else if (d && d.classList.contains('gq-active')) renderDetail();
+      }, 200);
+    });
+  }
+
   function mulai() {
     muat();
+    pasangPintasan();
     pasangCss();
     buatKerangka();
     pasangTombolKembali();

@@ -1097,7 +1097,7 @@ window.addEventListener('DOMContentLoaded', function() {
   var unitTotal = 0;
   var skipped = 0;
   var hasLevel = false;
-  var S = { count: 10, time: 20, level: 'all', kilat: false, kTime: 60 };
+  var S = { count: 10, time: 20, level: 'all', kilat: false, cbt: false, kTime: 60 };
   var G = null;
   var R = null;
   var endArmed = false;
@@ -1109,6 +1109,7 @@ window.addEventListener('DOMContentLoaded', function() {
   var fixedTime = 0;
   var fixedAuto = false;
   var kilatLock = 'none';
+  var cbtLock = false;
   var examMode = false;
   var giftText = '';
   var fontLevel = 0;
@@ -1578,22 +1579,24 @@ window.addEventListener('DOMContentLoaded', function() {
   function renderKilat() {
     var box = $('gq-kilat-box');
     if (!box) { return; }
-    if (kilatLock === 'off') {
-      box.style.display = 'none';
-      S.kilat = false;
+    if (kilatLock === 'off') { S.kilat = false; }
+    if (cbtLock) {
+      S.cbt = true; S.kilat = false;
+      $('gq-mode-chips').innerHTML = '<b>Mode CBT</b>';
+    } else if (kilatLock === 'on') {
+      S.cbt = false;
+      $('gq-mode-chips').innerHTML = '<b>⚡ Mode Kilat</b>';
+      $('gq-ktime-chips').innerHTML = '<b>' + S.kTime + ' detik</b>';
     } else {
-      box.style.display = '';
-      if (kilatLock === 'on') {
-        $('gq-mode-chips').innerHTML = '<b>⚡ Mode Kilat</b>';
-        $('gq-ktime-chips').innerHTML = '<b>' + S.kTime + ' detik</b>';
-      } else {
-        chips('gq-mode-chips', [{ v: 'normal', l: 'Normal' }, { v: 'kilat', l: '⚡ Kilat' }],
-          S.kilat ? 'kilat' : 'normal', function (v) { S.kilat = (v === 'kilat'); refreshSettings(); });
-        chips('gq-ktime-chips', [{ v: 30, l: '30 dtk' }, { v: 60, l: '60 dtk' }, { v: 90, l: '90 dtk' }, { v: 120, l: '120 dtk' }],
-          S.kTime, function (v) { S.kTime = v; refreshSettings(); });
-      }
-      $('gq-ktime-row').style.display = S.kilat ? '' : 'none';
+      var md = [{ v: 'normal', l: 'Normal' }];
+      if (kilatLock !== 'off') { md.push({ v: 'kilat', l: '⚡ Kilat' }); }
+      md.push({ v: 'cbt', l: 'CBT' });
+      chips('gq-mode-chips', md, S.kilat ? 'kilat' : (S.cbt ? 'cbt' : 'normal'),
+        function (v) { S.kilat = (v === 'kilat'); S.cbt = (v === 'cbt'); refreshSettings(); });
+      chips('gq-ktime-chips', [{ v: 30, l: '30 dtk' }, { v: 60, l: '60 dtk' }, { v: 90, l: '90 dtk' }, { v: 120, l: '120 dtk' }],
+        S.kTime, function (v) { S.kTime = v; refreshSettings(); });
     }
+    $('gq-ktime-row').style.display = S.kilat ? '' : 'none';
     hideBlock('gq-count-chips', S.kilat);
     hideBlock('gq-time-chips', S.kilat);
   }
@@ -1638,7 +1641,9 @@ window.addEventListener('DOMContentLoaded', function() {
       $('gq-time-chips').innerHTML = '<b>' + S.time + ' detik</b>';
       lockMsg += ' Waktu ditetapkan guru.';
     }
-    if (S.kilat) {
+    if (S.cbt) {
+      lockMsg += ' Mode CBT: bebas pindah soal, bisa tandai ragu-ragu. Waktu total = jumlah soal × waktu tiap soal.';
+    } else if (S.kilat) {
       lockMsg += ' ⚡ Mode kilat: jawab sebanyak mungkin dalam ' + S.kTime + ' detik. Jawaban salah mengurangi ' + KILAT_PENALTI + ' detik.';
     } else if (S.time === 'auto') {
       lockMsg += ' Waktu otomatis: tergantung panjang soal dan pilihan.';
@@ -1701,12 +1706,13 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 
   function timerUI(left) {
-    var tot = G.kilat ? G.kTotal : G.qt;
+    var tot = (G.kilat || G.cbt) ? G.kTotal : G.qt;
     var pct = Math.max(0, Math.min(100, left / tot * 100));
     var f = $('gq-timer-fill');
     f.style.width = pct + '%';
     f.className = 'gq-timer-fill' + (pct <= 25 ? ' gq-danger-t' : (pct <= 50 ? ' gq-warn-t' : ''));
-    setText('gq-timer-text', String(Math.ceil(Math.max(0, left))));
+    var s = Math.ceil(Math.max(0, left));
+    setText('gq-timer-text', G.cbt ? Math.floor(s / 60) + ':' + pad(s % 60) : String(s));
   }
 
   function kilatLeft() {
@@ -1715,12 +1721,12 @@ window.addEventListener('DOMContentLoaded', function() {
 
   function tick() {
     if (!G) { return; }
-    if (G.kilat) {
+    if (G.kilat || G.cbt) {
       if (G.done) { return; }
       var kl = (G.kEnd - Date.now()) / 1000;
       if (kl <= 0) {
         timerUI(0);
-        endKilat();
+        if (G.cbt) { cbtSubmit(); } else { endKilat(); }
         return;
       }
       timerUI(kl);
@@ -1739,7 +1745,7 @@ window.addEventListener('DOMContentLoaded', function() {
   function startTimer() {
     if (G.timerId) { clearInterval(G.timerId); }
     G.t0 = Date.now();
-    timerUI(G.kilat ? kilatLeft() : G.qt);
+    timerUI((G.kilat || G.cbt) ? kilatLeft() : G.qt);
     G.timerId = setInterval(tick, 100);
   }
 
@@ -1982,21 +1988,33 @@ setInterval(function () {
     G.ct = q.t;
     G.sel = [];
     G.qt = (G.time === 'auto') ? autoTime(q) : G.time;
-    var opts;
-    if (q.t === 'bs') {
-      opts = [{ h: 'BENAR', ok: q.ans === true }, { h: 'SALAH', ok: q.ans === false }];
-    } else if (q.t === 'kx') {
-      opts = [{ h: q.c[0], ok: true }, { h: q.c[1], ok: true }, { h: q.w[0], ok: false }, { h: q.w[1], ok: false }];
-      shuffle(opts);
-    } else {
-      opts = [{ h: q.a, ok: true }, { h: q.w[0], ok: false }, { h: q.w[1], ok: false }, { h: q.w[2], ok: false }];
-      shuffle(opts);
-    }
+    var opts = optsOf(q);
     G.cur = opts;
     if (rem) { setText('gq-qno', '🔁 ' + (G.remIdx + 1) + '/' + G.remList.length); }
     else if (G.kilat) { setText('gq-qno', '⚡ ' + (G.idx + 1)); }
     else { setText('gq-qno', (G.idx + 1) + '/' + G.total); }
     progress(curNo());
+    drawQ(q, opts, rem);
+    var ok = $('gq-btn-ok');
+    if (ok) {
+      ok.style.display = (q.t === 'kx') ? 'block' : 'none';
+      ok.disabled = true;
+      ok.textContent = 'Pilih 2 jawaban (0/2)';
+    }
+    $('gq-fb-text').textContent = '';
+    $('gq-fb-text').className = 'gq-fb-text';
+    setText('gq-breakdown', '');
+    $('gq-banner').classList.remove('gq-show');
+    startTimer();
+  }
+
+  function optsOf(q) {
+    if (q.t === 'bs') { return [{ h: 'BENAR', ok: q.ans === true }, { h: 'SALAH', ok: q.ans === false }]; }
+    if (q.t === 'kx') { return shuffle([{ h: q.c[0], ok: true }, { h: q.c[1], ok: true }, { h: q.w[0], ok: false }, { h: q.w[1], ok: false }]); }
+    return shuffle([{ h: q.a, ok: true }, { h: q.w[0], ok: false }, { h: q.w[1], ok: false }, { h: q.w[2], ok: false }]);
+  }
+
+  function drawQ(q, opts, rem) {
     var qtEl = $('gq-qtext');
     qtEl.innerHTML = q.q;
     if (q.img) { addImg(qtEl, q.img); }
@@ -2017,17 +2035,6 @@ setInterval(function () {
       b.querySelector('.gq-letter').textContent = (q.t === 'bs') ? (i === 0 ? '✔' : '✖') : 'ABCD'.charAt(i);
       b.querySelector('.gq-otext').innerHTML = (i < opts.length) ? opts[i].h : '';
     }
-    var ok = $('gq-btn-ok');
-    if (ok) {
-      ok.style.display = (q.t === 'kx') ? 'block' : 'none';
-      ok.disabled = true;
-      ok.textContent = 'Pilih 2 jawaban (0/2)';
-    }
-    $('gq-fb-text').textContent = '';
-    $('gq-fb-text').className = 'gq-fb-text';
-    setText('gq-breakdown', '');
-    $('gq-banner').classList.remove('gq-show');
-    startTimer();
   }
 
   function lockOptions(list, cls) {
@@ -2065,6 +2072,7 @@ setInterval(function () {
 
   function choose(i) {
     if (!G || G.done || G.locked) { return; }
+    if (G.cbt) { cbtPick(i); return; }
     if (G.ct === 'kx') { toggleSel(i); return; }
     resolve(G.cur[i].ok, [i]);
   }
@@ -2213,6 +2221,97 @@ setInterval(function () {
     scheduleNext(1300);
   }
 
+  /* ---------- Mode CBT: grid nomor, sebelumnya/berikutnya, ragu-ragu, satu waktu total ---------- */
+  function cbtBuild() {
+    var play = $('gq-play'), nav = $('gq-cbt-nav');
+    if (!nav) {
+      nav = document.createElement('div');
+      nav.id = 'gq-cbt-nav';
+      nav.innerHTML = '<div class="cbt-in"><div class="cbt-head"><b>Nomor Soal</b><button type="button" class="cbt-x">Tutup</button></div>' +
+        '<div id="cbt-grid" class="cbt-grid"></div>' +
+        '<div class="cbt-leg"><span><i class="cbt-k-a"></i>Dijawab</span><span><i class="cbt-k-r"></i>Ragu</span><span><i></i>Kosong</span></div></div>';
+      play.appendChild(nav);
+      var bar = document.createElement('div');
+      bar.id = 'gq-cbt-bar';
+      bar.innerHTML = '<button type="button" id="cbt-prev">‹ Sebelumnya</button><button type="button" id="cbt-ragu">Ragu-ragu</button>' +
+        '<button type="button" id="cbt-list">Nomor <span id="cbt-list-n"></span></button><button type="button" id="cbt-next">Berikutnya ›</button>';
+      play.insertBefore(bar, $('gq-fb'));
+      $('cbt-prev').onclick = function () { cbtGo(G.idx - 1); };
+      $('cbt-next').onclick = function () { if (G.idx < G.total - 1) { cbtGo(G.idx + 1); } else { onEnd(); } };
+      $('cbt-ragu').onclick = function () { G.ans[G.idx].r = !G.ans[G.idx].r; cbtPaint(); };
+      $('cbt-list').onclick = function () { nav.classList.add('cbt-open'); };
+      nav.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-i]');
+        if (b) { cbtGo(+b.dataset.i); }
+        if (b || e.target === nav || e.target.className === 'cbt-x') { nav.classList.remove('cbt-open'); }
+      });
+    }
+    var h = '';
+    for (var i = 0; i < G.total; i++) { h += '<button type="button" data-i="' + i + '">' + (i + 1) + '</button>'; }
+    $('cbt-grid').innerHTML = h;
+  }
+
+  function cbtGo(i) {
+    if (!G || G.done || i < 0 || i >= G.total) { return; }
+    G.idx = i;
+    G.ct = G.list[i].t;
+    G.cur = G.ans[i].o;
+    G.locked = false;
+    disarmEnd();
+    setText('gq-qno', (i + 1) + '/' + G.total);
+    drawQ(G.list[i], G.cur, false);
+    cbtPaint();
+  }
+
+  function cbtDone(i) { return G.ans[i].s.length >= (G.list[i].t === 'kx' ? 2 : 1); }
+
+  function cbtPaint() {
+    var a = G.ans[G.idx], n = 0, bs = $('cbt-grid').children, i;
+    for (i = 0; i < 4; i++) { $('gq-opt-' + i).classList.toggle('gq-picked', a.s.indexOf(i) >= 0); }
+    for (i = 0; i < G.total; i++) {
+      if (cbtDone(i)) { n++; }
+      bs[i].className = (cbtDone(i) ? 'cbt-a' : '') + (G.ans[i].r ? ' cbt-r' : '') + (i === G.idx ? ' cbt-cur' : '');
+    }
+    $('cbt-ragu').classList.toggle('on', a.r);
+    $('cbt-prev').disabled = (G.idx === 0);
+    setText('cbt-next', G.idx === G.total - 1 ? 'Selesai' : 'Berikutnya ›');
+    setText('cbt-list-n', n + '/' + G.total);
+  }
+
+  function cbtPick(i) {
+    var a = G.ans[G.idx], k = a.s.indexOf(i);
+    if (G.ct === 'kx') {
+      if (k >= 0) { a.s.splice(k, 1); } else { if (a.s.length >= 2) { a.s.shift(); } a.s.push(i); }
+    } else { a.s = (k >= 0) ? [] : [i]; }
+    sfx('pick');
+    cbtPaint();
+  }
+
+  function cbtSubmit() {
+    if (!G || G.done) { return; }
+    stopTimer();
+    G.locked = true;
+    var el = (Math.min(Date.now(), G.kEnd) - G.kStart) / 1000, fr = Math.min(1, el / G.kTotal);
+    for (var i = 0; i < G.total; i++) {
+      var q = G.list[i], a = G.ans[i];
+      if (!cbtDone(i)) {
+        G.un++; G.res[q.u] = 'T';
+        G.miss.push({ n: i + 1, u: q.u, gn: q.gn || '', why: 'tidak terjawab', ref: q });
+      } else if (a.s.every(function (k) { return a.o[k].ok; })) {
+        G.correct++; G.score += 100; G.res[q.u] = 'B';
+      } else {
+        G.wrong++; G.res[q.u] = 'S';
+        G.miss.push({ n: i + 1, u: q.u, gn: q.gn || '', why: 'salah', ref: q });
+      }
+    }
+    G.answered = G.correct + G.wrong;
+    G.tAns = G.tAll = el;
+    G.rAll = G.answered * fr;
+    G.rCor = G.correct * fr;
+    $('gq-play').classList.remove('gq-cbt');
+    finish(false);
+  }
+
   /* ---------- Mulai ---------- */
   function startGame() {
     var name = trim($('gq-name').value);
@@ -2270,7 +2369,7 @@ setInterval(function () {
     G = {
       title: judul, name: name, kelas: kelas, list: list, idx: 0, total: n,
       time: S.kilat ? 'auto' : S.time, qt: 20, ct: 'pg', sel: [],
-      exam: examMode, kilat: S.kilat, kTotal: S.kTime, kStart: 0, kEnd: 0,
+      exam: examMode, kilat: S.kilat, cbt: S.cbt && !S.kilat, ans: [], kTotal: S.kTime, kStart: 0, kEnd: 0,
       score: 0, correct: 0, wrong: 0, un: 0, answered: 0, streak: 0, maxStreak: 0,
       spd: 0, stk: 0, cmb: 0, tAns: 0, tAll: 0, tCor: 0, rCor: 0, rAll: 0, fast: 0, miss: [], res: {},
       guess: 0, guessU: [],
@@ -2282,12 +2381,22 @@ setInterval(function () {
       G.kStart = Date.now();
       G.kEnd = G.kStart + G.kTotal * 1000;
     }
+    if (G.cbt) {
+      G.kTotal = 0;
+      for (var k = 0; k < n; k++) {
+        G.ans.push({ o: optsOf(list[k]), s: [], r: false });
+        G.kTotal += (G.time === 'auto') ? autoTime(list[k]) : G.time;
+      }
+      G.kStart = Date.now();
+      G.kEnd = G.kStart + G.kTotal * 1000;
+    }
+    $('gq-play').classList.toggle('gq-cbt', G.cbt);
     hiddenAt = 0;
     setText('gq-score', '0');
     hud(0, 1);
     disarmEnd();
     show('gq-play');
-    showQuestion();
+    if (G.cbt) { cbtBuild(); cbtGo(0); startTimer(); } else { showQuestion(); }
   }
 
   /* ---------- Analisis kemampuan ---------- */
@@ -2426,7 +2535,7 @@ setInterval(function () {
     var avg = G.answered ? G.tAns / G.answered : 0;
     var ratioC = G.correct ? G.rCor / G.correct : 1;
     var key = titleKey();
-    var bkey = key + (G.kilat ? '_bestk' : '_best');
+    var bkey = key + (G.kilat ? '_bestk' : (G.cbt ? '_bestc' : '_best'));
     var best = parseInt(sget(bkey), 10) || 0;
     var record = !G.exam && G.score > best && G.score > 0;
     if (record) { sset(bkey, String(G.score)); }
@@ -2542,7 +2651,7 @@ setInterval(function () {
       /* Kuis campuran: setelah bagian PG masih ada game Non-PG. Nilai akhir (PG + Non-PG) dicatat
          oleh pencatat Non-PG saat layar hasil akhir muncul, jadi di sini jangan dicatat dulu. */
       var campuran = !!(typeof _G4 !== 'undefined' && _G4 && _G4.paket && Array.isArray(_G4.antrean) && _G4.antrean.length > 0 && _G4.idx < _G4.antrean.length);
-      return { campuran: campuran, nama: nama, kelas: kelas, mapel: (pkg && pkg.mapel) || CFG.mapel || 'Umum', subdek: (pkg && pkg.subdek) || '', judul: G.title || (pkg && pkg.judul) || 'Kuis', mode: G.exam ? 'Ujian' : (G.kilat ? 'Kilat' : 'Latihan') };
+      return { campuran: campuran, nama: nama, kelas: kelas, mapel: (pkg && pkg.mapel) || CFG.mapel || 'Umum', subdek: (pkg && pkg.subdek) || '', judul: G.title || (pkg && pkg.judul) || 'Kuis', mode: G.exam ? 'Ujian' : (G.kilat ? 'Kilat' : (G.cbt ? 'CBT' : 'Latihan')) };
     })());
     R.an = buildAnalysis();
     try { if (window.kirimKeAnalisis) { window.kirimKeAnalisis({ nama: R.name, kelas: R.kelas, judul: R.title, tgl: R.date, skor: R.score, acc: R.acc, h: rekapHeader(), l: rekapLine(), t: reportText() }); } } catch (e) { }
@@ -2947,19 +3056,27 @@ confetti();
   function disarmEnd() {
     endArmed = false;
     clearTimeout(endTimer);
-    setText('gq-btn-end', 'LIHAT JAWABAN');
+    setText('gq-btn-end', G && G.cbt ? 'SELESAI' : 'LIHAT JAWABAN');
+    if (G && G.cbt && G.idx === G.total - 1) { setText('cbt-next', 'Selesai'); }
   }
 
   function onEnd() {
     if (!G || G.done) { return; }
     if (!endArmed) {
       endArmed = true;
-      setText('gq-btn-end', 'YAKIN? KETUK LAGI');
+      var t = 'YAKIN? KETUK LAGI';
+      if (G.cbt) {
+        var kosong = 0, ragu = 0;
+        for (var i = 0; i < G.total; i++) { if (!cbtDone(i)) { kosong++; } if (G.ans[i].r) { ragu++; } }
+        t = (kosong ? kosong + ' kosong · ' : '') + (ragu ? ragu + ' ragu · ' : '') + 'KETUK LAGI';
+        if (G.idx === G.total - 1) { setText('cbt-next', 'Yakin? Ketuk lagi'); }
+      }
+      setText('gq-btn-end', t);
       endTimer = setTimeout(disarmEnd, 3000);
       return;
     }
     disarmEnd();
-    finish(true);
+    if (G.cbt) { cbtSubmit(); } else { finish(true); }
   }
 
   function toStart() {
@@ -3113,6 +3230,7 @@ confetti();
   function init() {
     if (!$('gq-app')) { return; }
     examMode = (CFG.mode === 'ujian');
+    cbtLock = (CFG.mode === 'cbt');
     giftText = CFG.hadiah;
     if (examMode) { $('gq-app').classList.add('gq-exam'); }
     var kv = CFG.kilat;
@@ -3141,7 +3259,7 @@ confetti();
     if (fixedCount > 0) { S.count = fixedCount; }
     parseBank();
     refreshSettings();
-        window.muatPaketBaruKeMesin = function(p) { CFG.judul = p.judul; CFG.mapel = p.mapel; CFG.tugas = p.tugas; CFG.target = p.target || 500; CFG.hadiah = p.hadiah || ''; CFG.jumlah = parseInt(p.jumlah, 10) || 0; CFG.waktu = str(p.waktu).toLowerCase(); CFG.mode = str(p.mode).toLowerCase(); CFG.gambar = p.gambar || {}; CFG.bank = p.bank || ''; CFG.kompleks = p.kompleks || ''; CFG.bs = p.bs || ''; fixedCount = CFG.jumlah > 0 ? CFG.jumlah : 0; fixedAuto = CFG.waktu === 'auto'; fixedTime = (!fixedAuto && parseInt(CFG.waktu, 10) > 0) ? parseInt(CFG.waktu, 10) : 0; examMode = CFG.mode === 'ujian'; setText('gq-title', CFG.judul); setText('gq-mapel', CFG.mapel); setText('gq-task', CFG.tugas); parseBank(); refreshSettings(); show('gq-start'); };
+        window.muatPaketBaruKeMesin = function(p) { CFG.judul = p.judul; CFG.mapel = p.mapel; CFG.tugas = p.tugas; CFG.target = p.target || 500; CFG.hadiah = p.hadiah || ''; CFG.jumlah = parseInt(p.jumlah, 10) || 0; CFG.waktu = str(p.waktu).toLowerCase(); CFG.mode = str(p.mode).toLowerCase(); CFG.gambar = p.gambar || {}; CFG.bank = p.bank || ''; CFG.kompleks = p.kompleks || ''; CFG.bs = p.bs || ''; fixedCount = CFG.jumlah > 0 ? CFG.jumlah : 0; fixedAuto = CFG.waktu === 'auto'; fixedTime = (!fixedAuto && parseInt(CFG.waktu, 10) > 0) ? parseInt(CFG.waktu, 10) : 0; examMode = CFG.mode === 'ujian'; cbtLock = CFG.mode === 'cbt'; setText('gq-title', CFG.judul); setText('gq-mapel', CFG.mapel); setText('gq-task', CFG.tugas); parseBank(); refreshSettings(); show('gq-start'); };
     $('gq-btn-start').addEventListener('click', startGame);
     $('gq-btn-end').addEventListener('click', onEnd);
     for (var i = 0; i < 4; i++) {
@@ -8019,39 +8137,28 @@ window.bukaLayarAnggotaKelas = function () {
 function renderLayarAnggotaKelas() {
   var sec = document.getElementById('gq-anggota-kelas-screen');
   if (!sec) return;
-  var db = bacaAnggota();
-
+  var db = bacaAnggota(), total = 0;
+  db.kelas.forEach(function (k) { total += (k.siswa || []).length; });
   var kelasHtml = db.kelas.length === 0
-    ? '<div style="background:rgba(255,255,255,.12);border-radius:16px;padding:22px;text-align:center;color:#e0e7ff;font-size:13px;">Belum ada kelas terdaftar. Tekan <b>➕ Tambah Kelas & Anggota</b> untuk mulai.</div>'
-    : db.kelas.map(function (k, kIdx) {
-        var anggotaHtml = (k.siswa || []).map(function (s, sIdx) {
-          return '<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-top:1px solid #f1f5f9;">' +
-            '<div onclick="bukaRaporAnggotaSiswa(\'' + escU(s.nama) + '\',\'' + escU(k.nama) + '\')" style="flex:1;cursor:pointer;">' +
-              '<div style="font-weight:800;font-size:14px;color:#1e1b4b;">🧑‍🎓 ' + escU(s.nama) + '</div>' +
-              '<div style="font-size:11px;color:#0d9488;font-weight:700;">Ketuk untuk lihat Rapor Kuis & Flashcard ›</div>' +
-            '</div>' +
-            '<button type="button" onclick="hapusAnggotaSiswa(' + kIdx + ',' + sIdx + ')" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;padding:6px 9px;font-weight:800;">🗑️</button>' +
-          '</div>';
-        }).join('');
-
-        return '<div class="gq-panel" style="padding:14px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-            '<div><div style="font-size:16px;font-weight:900;color:#312e81;">🏫 ' + escU(k.nama) + '</div>' +
-            '<div style="font-size:11.5px;color:#64748b;">' + (k.siswa || []).length + ' Anggota Kelas</div></div>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button type="button" onclick="bukaLeaderboardKelas(' + kIdx + ')" class="up-btn" style="padding:7px 10px;font-size:12px;background:#f59e0b;color:#451a03;">🏆 Peringkat</button>' +
-              '<button type="button" onclick="tambahSiswaKeKelas(' + kIdx + ')" class="up-btn" style="padding:7px 11px;font-size:12px;background:#4f46e5;color:#fff;">+ Siswa</button>' +
-              '<button type="button" onclick="hapusKelasAnggota(' + kIdx + ')" class="up-btn" style="padding:7px 10px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️</button>' +
-            '</div>' +
-          '</div>' +
-          (anggotaHtml || '<div style="font-size:12px;color:#94a3b8;padding:6px 0;">Belum ada siswa.</div>') +
-        '</div>';
-      }).join('');
-
+    ? '<div class="gq-panel ak-nol">Belum ada kelas terdaftar. Tekan <b>Tambah Kelas</b> untuk mulai.</div>'
+    : '<div class="ak-grid">' + db.kelas.map(function (k, kIdx) {
+        var sis = k.siswa || [];
+        return '<div class="gq-panel ak-kelas"><div class="ak-head"><div><b>🏫 ' + escU(k.nama) + '</b><span>' + sis.length + ' siswa</span></div>' +
+          '<div class="ak-aksi"><button type="button" onclick="bukaLeaderboardKelas(' + kIdx + ')">🏆 Peringkat</button>' +
+          '<button type="button" class="pri" onclick="tambahSiswaKeKelas(' + kIdx + ')">+ Siswa</button>' +
+          '<button type="button" class="del" title="Hapus kelas" onclick="hapusKelasAnggota(' + kIdx + ')">🗑️</button></div></div>' +
+          (sis.length ? sis.map(function (s, sIdx) {
+            return '<div class="ak-siswa"><i>' + escU(String(s.nama).charAt(0).toUpperCase()) + '</i>' +
+              '<div onclick="bukaRaporAnggotaSiswa(\'' + escU(s.nama) + '\',\'' + escU(k.nama) + '\')" class="ak-buka"><b>' + escU(s.nama) + '</b><span>Lihat rapor kuis &amp; flashcard ›</span></div>' +
+              '<button type="button" class="del" title="Hapus siswa" onclick="hapusAnggotaSiswa(' + kIdx + ',' + sIdx + ')">🗑️</button></div>';
+          }).join('') : '<div class="ak-kosong">Belum ada siswa.</div>') + '</div>';
+      }).join('') + '</div>';
   sec.innerHTML =
     '<button type="button" class="top-nav-home" onclick="bukaBeranda()">← Kembali ke Kuis</button>' +
-    '<div class="gq-hero" style="padding-top:4px;"><div class="gq-logo">👨‍👩‍👧‍👦</div><h1 class="gq-h1">Anggota Kelas</h1><div class="gq-sub">Rapor terpadu Kuis & Flashcard per siswa</div></div>' +
-    '<button type="button" onclick="tambahKelasAnggotaBaru()" class="gq-btn gq-btn-main" style="margin-bottom:12px;">➕ TAMBAH KELAS & ANGGOTA</button>' + kelasHtml;
+    '<div class="ak-top"><div class="ak-ico">👨‍👩‍👧‍👦</div><div class="ak-judul"><b>Anggota Kelas</b><span>Rapor terpadu Kuis &amp; Flashcard per siswa</span></div>' +
+    '<button type="button" class="ak-tambah" onclick="tambahKelasAnggotaBaru()">➕ Tambah Kelas</button></div>' +
+    '<div class="ak-stat"><div><b>' + db.kelas.length + '</b><span>Kelas</span></div><div><b>' + total + '</b><span>Siswa</span></div></div>' +
+    kelasHtml;
 }
 
 window.tambahKelasAnggotaBaru = function () {

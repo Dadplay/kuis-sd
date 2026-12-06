@@ -1273,16 +1273,36 @@
             });
           }).join('');
 
+      const nBab = (mapel.bab || []).length, nBag = (mapel.bab || []).reduce(function (a, b) { return a + (b.bagian || []).length; }, 0), nKunci = (mapel.bab || []).filter(function (b) { return mapel.pin || b.pin; }).length;
+      const css = '<style>#gq-materi-hub .mh-info{position:relative;overflow:hidden;margin-bottom:12px;padding:16px;border-radius:24px;background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 14px 28px -14px #0d9488}' +
+        '#gq-materi-hub .mh-info::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14)}' +
+        '#gq-materi-hub .mh-info,#gq-materi-hub .mh-info *{color:#fff !important}#gq-materi-hub .mh-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}' +
+        '#gq-materi-hub .mh-ik{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.2)}' +
+        '#gq-materi-hub .mh-t{font-size:20px;font-weight:900;line-height:1.15;word-break:break-word}#gq-materi-hub .mh-s{font-size:12px;opacity:.9;margin-top:3px}' +
+        '#gq-materi-hub .mh-st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;position:relative;z-index:1}' +
+        '#gq-materi-hub .mh-st div{padding:9px 4px;border-radius:14px;text-align:center;background:rgba(255,255,255,.18)}#gq-materi-hub .mh-st b{display:block;font-size:22px;font-weight:900}#gq-materi-hub .mh-st span{font-size:10.5px;font-weight:700;opacity:.9}' +
+        '#gq-materi-hub .mh-act{display:grid;gap:8px;margin-top:14px;position:relative;z-index:1}' +
+        '#gq-materi-hub .mh-act button{min-height:48px;border:0;border-radius:14px;font:800 13.5px inherit;cursor:pointer;background:#fff !important;color:#0f766e !important;box-shadow:none !important}' +
+        '#gq-materi-hub .mh-act button.s{background:rgba(255,255,255,.2) !important;color:#fff !important}' +
+        '#gq-materi-hub .mh-list{counter-reset:b;display:grid;gap:10px}#gq-materi-hub .mh-list>.beranda-card{counter-increment:b;position:relative;display:flex;flex-direction:column;align-items:flex-start !important;margin:0 !important;padding:14px !important;min-height:120px;border-left:4px solid #0d9488 !important;min-width:0}' +
+        '#gq-materi-hub .mh-list>.beranda-card::before{content:counter(b);display:grid;place-items:center;width:32px;height:32px;margin-bottom:8px;border-radius:11px;font-weight:900;font-size:15px;background:var(--k-acsoft);color:var(--k-ac2)}' +
+        '#gq-materi-hub .mh-list>.beranda-card>button[data-mk]{position:absolute;top:8px;right:8px;width:36px;height:36px}' +
+        '#gq-materi-hub .mh-list .beranda-title{white-space:normal !important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}' +
+        '#gq-materi-hub .mh-list>div:not(.beranda-card){grid-column:1/-1}' +
+        '@media(min-width:480px){#gq-materi-hub .mh-list{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+        '@media(min-width:720px){#gq-materi-hub .mh-bab{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:20px;align-items:start}#gq-materi-hub .mh-info{position:sticky;top:12px;margin:0}}' +
+        '@media(min-width:1000px){#gq-materi-hub .mh-list{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>';
+      const aksi = modePilihBab ? '' : '<div class="mh-act"><button type="button" onclick="tambahBabBaru()">➕ Tambah Bab</button>' +
+        (nBab ? '<button type="button" class="s" onclick="dokMulaiPilih()">📄 Buat Dokumen</button>' : '') + '</div>';
       hub.innerHTML = [
+        css,
         barNavigasi('Mata Pelajaran', 'kembaliKeDaftarMapel()'),
         jejakHtml(kelasAktif, mapel, null, false),
         dokBarPilih(mapel),
-        headerRingkas('📘', gqEsc(mapel.nama), (mapel.pin ? '🔒 Mapel ini dilindungi PIN Guru' : 'Pilih Bab untuk membaca atau menyusun materi')),
-        (modePilihBab ? '' : barisAtas([
-          tombolAtas('➕ Tambah Bab', 'tambahBabBaru()', 'background:linear-gradient(135deg,#0d9488,#0f766e);'),
-          (mapel.bab && mapel.bab.length) ? tombolAtas('📄 Buat Dokumen', 'dokMulaiPilih()', GAYA_SEKUNDER) : ''
-        ])),
-        babHtml
+        '<div class="mh-bab"><div class="mh-info"><div class="mh-top"><div class="mh-ik">📘</div><div style="min-width:0;"><div class="mh-t">' + gqEsc(mapel.nama) + '</div>' +
+        '<div class="mh-s">' + (mapel.pin ? '🔒 Mapel ini dilindungi PIN Guru' : 'Pilih Bab untuk membaca atau menyusun materi') + '</div></div></div>' +
+        '<div class="mh-st"><div><b>' + nBab + '</b><span>Bab</span></div><div><b>' + nBag + '</b><span>Bagian</span></div><div><b>' + nKunci + '</b><span>Terkunci</span></div></div>' + aksi + '</div>',
+        '<div class="mh-list">' + babHtml + '</div></div>'
       ].join('');
       return;
     }

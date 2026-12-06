@@ -1,0 +1,386 @@
+/* =====================================================================
+   theme.css : satu tema untuk seluruh aplikasi (dimuat PALING AKHIR)
+   - Layar belajar (beranda, latihan, materi, bank, flashcard, editor): netral, aksen indigo
+   - Layar game: ikut tema yang sama, diatur di bagian TEMA GAME paling bawah
+   Warna inline dari JS ditimpa lewat selektor atribut, jadi logika JS tidak berubah.
+   ===================================================================== */
+:root {
+  --k-page: #eef1f9; --k-glow: #dbe2ff;
+  --k-s1: #ffffff; --k-s2: #f1f4fb; --k-line: rgba(30, 41, 90, .14);
+  --k-tx: #1e1b4b; --k-strong: #0f172a; --k-mut: #5b6488; --k-ac: #4f46e5; --k-ac2: #4338ca; --k-acsoft: rgba(79, 70, 229, .10);
+  --k-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 6px 18px rgba(15, 23, 42, .06);
+}
+html[data-theme="dark"] {
+  --k-page: #0b1020; --k-glow: #1a2350;
+  --k-s1: #121a33; --k-s2: #18223f; --k-line: rgba(148, 163, 184, .20);
+  --k-tx: #e8ecf8; --k-strong: #ffffff; --k-mut: #97a3c4; --k-ac: #6366f1; --k-ac2: #a5b4fc; --k-acsoft: rgba(99, 102, 241, .16);
+  --k-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 22px rgba(0, 0, 0, .25);
+}
+
+/* ---------- Latar halaman: netral, kecuali saat game aktif ---------- */
+html, html[data-theme="dark"] { background: var(--k-page) !important; scrollbar-color: var(--k-line) transparent; }
+html body:not(:has(:is(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles).gq-active))::before {
+  background: radial-gradient(900px 520px at 12% -8%, var(--k-glow) 0, transparent 62%), var(--k-page) !important;
+}
+
+/* ---------- Layar belajar (semua .gq-screen selain game & kuis) ---------- */
+/* judul halaman & teks putih -> teks gelap */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is([style*="color:#fff"], [style*="color: #fff"], [style*="color: rgb(255, 255, 255)"], [style*="color:white"])
+  :not([style*="background:#"], [style*="background: rgb("], [style*="background-color:"], [style*="background: #"]) { color: var(--k-strong) !important; }
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is([style*="color:rgba(255,255,255"], [style*="color: rgba(255, 255, 255"], [style*="color:#e0e7ff"], [style*="color: rgb(224, 231, 255)"]) { color: var(--k-mut) !important; }
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is([style*="rgba(15,23,42,0.2"], [style*="rgba(15, 23, 42, 0.2"]) { background: var(--k-s2) !important; border: 1px solid var(--k-line); }
+
+/* kartu bergradasi -> kartu polos */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is(div, span, section, label)[style*="gradient"][style*="padding"] {
+  background: var(--k-s1) !important; color: var(--k-tx) !important;
+  border: 1px solid var(--k-line) !important; box-shadow: var(--k-shadow) !important;
+}
+/* tombol bergradasi & tombol putih di dalam kartu -> tombol aksen */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is(button[style*="gradient"], [style*="gradient"][style*="padding"] :is([style*="background:#fff"], [style*="background: rgb(255, 255, 255)"])) {
+  background: var(--k-ac) !important; color: #fff !important; border-color: var(--k-ac) !important; box-shadow: none !important;
+}
+
+/* elemen "kaca" transparan (ikon, pil, chip) -> latar aksen lembut */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is([style*="rgba(255,255,255,0.1"], [style*="rgba(255,255,255,.1"], [style*="rgba(255,255,255,0.2"], [style*="rgba(255,255,255,.2"],
+      [style*="rgba(255, 255, 255, 0.1"], [style*="rgba(255, 255, 255, 0.2"]) {
+  background: var(--k-acsoft) !important; color: var(--k-ac2) !important; border-color: var(--k-line) !important;
+}
+/* kotak putih semi-transparan di dalam kartu -> permukaan kedua */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  :is([style*="rgba(255,255,255,0.9"], [style*="rgba(255,255,255,.9"], [style*="rgba(255, 255, 255, 0.9"]) {
+  background: var(--k-s2) !important; color: var(--k-tx) !important;
+}
+
+/* panel & kartu bawaan */
+.gq-panel, .beranda-card { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line); box-shadow: var(--k-shadow) !important; }
+.gq-label, .beranda-title { color: var(--k-ac2) !important; }
+
+/* tombol kembali (semua layar, termasuk game) */
+html body .gq-screen .top-nav-home, html body .top-nav-home {
+  background: var(--k-s1) !important; color: var(--k-tx) !important;
+  border: 1px solid var(--k-line) !important; box-shadow: var(--k-shadow);
+}
+
+/* ---------- Kartu profil Bank Kuis (gayanya disuntik script.js, jadi perlu selektor lebih kuat) ---------- */
+html body #gq-home #pf-card, html[data-theme="dark"] body #gq-home #pf-card {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; box-shadow: var(--k-shadow) !important;
+}
+html body #gq-home #pf-card :is(div, input), html body #gq-home #pf-top > div { color: var(--k-strong) !important; }
+html body #gq-home #pf-card div:has(> input), html[data-theme="dark"] body #gq-home #pf-card div:has(> input) { background: var(--k-s2) !important; border: 1px solid var(--k-line) !important; }
+html body #gq-home #pf-card input::placeholder { color: var(--k-mut); }
+html body #gq-home #pf-top #gq-btn-rapor-top, html body #gq-home #pf-aksi > *, html[data-theme="dark"] body #gq-home #pf-aksi > *, html[data-theme="dark"] body #gq-home #pf-top #gq-btn-rapor-top {
+  background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important;
+}
+
+/* =====================================================================
+   SERAGAM DENGAN BERANDA (Materi, Latihan, Flashcard, Bank)
+   ===================================================================== */
+/* kotak "kaca" besar (info kosong, pilih siswa, tahukah kamu) -> kartu putih seperti beranda */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles, #gq-play, #gq-start, #gq-result, #gq-report)
+  div:is([style*="rgba(255,255,255,0.1"], [style*="rgba(255, 255, 255, 0.1"], [style*="rgba(255,255,255,0.0"], [style*="rgba(255, 255, 255, 0.0"])[style*="padding"] {
+  background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important; box-shadow: var(--k-shadow) !important;
+}
+/* sorotan kuning (menu aktif, chip aktif) -> indigo */
+#gq-nav-global > button[style*="fbbf24"], #gq-nav-global > button[style*="251, 191, 36"],
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles) :is(button, span)[style*="fbbf24"]:not(#up-btn-anggota-home) {
+  background: var(--k-ac) !important; color: #fff !important;
+}
+
+@media (min-width: 720px) {
+  /* lebar semua layar belajar = lebar beranda */
+  .gq-app:has(:is(#gq-materi-hub, #gq-latihan-pilih, #gq-bank-soal, #gq-bank-gambar, #gq-fc-dek, #gq-fc-detail, #gq-home).gq-active) { max-width: 1040px; }
+  :is(#gq-materi-hub, #gq-latihan-pilih, #gq-bank-soal, #gq-bank-gambar, #gq-fc-dek, #gq-fc-detail).gq-active { padding-left: 0 !important; padding-right: 0 !important; }
+}
+@media (min-width: 1400px) and (min-height: 780px) {
+  .gq-app:has(:is(#gq-materi-hub, #gq-latihan-pilih, #gq-bank-soal, #gq-bank-gambar, #gq-fc-dek, #gq-fc-detail, #gq-home).gq-active) { max-width: calc(1040px * var(--zs)); }
+}
+
+/* Latihan: tiga kartu berjajar seperti dasbor beranda */
+@media (min-width: 1000px), (min-width: 720px) and (max-height: 520px) {
+  #gq-latihan-pilih.gq-active { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  #gq-latihan-pilih > * { grid-column: 1 / -1; margin: 0 !important; }
+  #gq-latihan-pilih > :is([onclick*="Flashcard.ke"], #gq-card-games) { grid-column: auto; display: flex; flex-direction: column; align-items: flex-start; }
+  #gq-latihan-pilih > :is([onclick*="Flashcard.ke"], #gq-card-games) > :last-child { margin-top: auto !important; }
+  #gq-latihan-pilih > :is([onclick*="Flashcard.ke"], #gq-card-games) > :nth-last-child(2) { margin-bottom: 12px; }
+}
+
+/* Bar bawah Bank Kuis (Subdek / + / Impor): di layar lebar melayang di tengah area konten, bukan menempel kiri */
+@media (min-width: 720px) {
+  html body .gq-dock-asli {
+    left: 0 !important; right: 0 !important; margin: 0 auto !important; bottom: 12px !important;
+    width: auto !important; max-width: 496px !important; border-radius: 22px !important;
+    border: 1px solid rgba(255, 255, 255, .15) !important; padding-bottom: 8px !important;
+  }
+  html body:has(#gq-nav-global[data-on="1"]) .gq-dock-asli { left: calc(var(--rail) * var(--zs, 1)) !important; }
+}
+
+/* =====================================================================
+   BANK SOAL / GAMBAR, KARTU DEK, TOMBOL +, BERANDA SEIMBANG
+   ===================================================================== */
+/* chip filter & tombol naik folder Bank */
+html body .bk-chip { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important; }
+html body .bk-chip.on, html body .bk-ov [style*="fbbf24"], html body .bk-sheet [style*="fbbf24"] { background: var(--k-ac) !important; color: #fff !important; border-color: var(--k-ac) !important; }
+html body .bk-bc-up { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important; }
+
+/* tombol + (Bank & Bank Kuis) -> indigo */
+html body .bk-fab-btn, html body .gq-dock-asli .btn-plus-asli {
+  background: var(--k-ac) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(79, 70, 229, .45) !important;
+}
+
+/* kartu dek/subdek: garis ungu -> indigo aksen */
+html body #gq-home .beranda-card, html[data-theme="dark"] body #gq-home .beranda-card {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-left: 4px solid var(--k-ac) !important;
+}
+html body .beranda-title, html[data-theme="dark"] body .beranda-title { color: var(--k-ac2) !important; }
+
+/* beranda: Fakta Harian & Fitur Guru setinggi dan seukuran */
+html body #gq-gateway :is([onclick="gqFkToggle()"], [onclick="gqGuruToggle()"]) {
+  padding: 14px 16px !important; min-height: 68px; box-sizing: border-box; border-radius: 20px !important;
+}
+html body #gq-gateway [onclick="gqGuruToggle()"] > div > div:first-child { font-size: 16px !important; }
+html body #gq-gateway [onclick="gqGuruToggle()"] > div > div:nth-child(2) { font-size: 12px !important; margin-top: 2px !important; }
+/* tombol + melayang lainnya (Latihan/Bank Kuis, dll), kecuali saat game aktif */
+html body:not(:has(:is(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles).gq-active)) [id^="gq-fab"] > button:is([style*="#f59e0b"], [style*="#ea580c"], [style*="245, 158, 11"]) {
+  background: var(--k-ac) !important; box-shadow: 0 6px 18px rgba(79, 70, 229, .45) !important;
+}
+
+/* =====================================================================
+   GRID DAFTAR: Materi 2 kolom, Bank (dek/folder) 3 kolom — layar lebar saja
+   ===================================================================== */
+@media (min-width: 720px) {
+  /* Materi: kelas / mapel / bab */
+  #gq-materi-hub.gq-active { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: start; }
+  #gq-materi-hub > * { grid-column: 1 / -1; }
+  #gq-materi-hub > .beranda-card[onclick] { grid-column: auto; margin-bottom: 12px !important; min-width: 0; }
+
+  /* Bank Soal & Bank Gambar: kartu dek/folder */
+  :is(#bk-daftar-soal, #bk-daftar-gambar) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: stretch; }
+  :is(#bk-daftar-soal, #bk-daftar-gambar) > * { grid-column: 1 / -1; }
+  :is(#bk-daftar-soal, #bk-daftar-gambar) > .bk-card:is([onclick*="bukaFolder"], [onclick*="bukaDek"]) { grid-column: auto; min-width: 0; }
+}
+@media (min-width: 1000px) {
+  :is(#bk-daftar-soal, #bk-daftar-gambar) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =====================================================================
+   ANGGOTA KELAS & RAPOR
+   ===================================================================== */
+/* lebar sama dengan halaman lain */
+@media (min-width: 720px) {
+  .gq-app:has(:is(#gq-anggota-kelas-screen, #gq-rapor-screen, #gq-statistik-semua-siswa).gq-active) { max-width: 1040px; }
+  :is(#gq-anggota-kelas-screen, #gq-rapor-screen).gq-active { padding-left: 0 !important; padding-right: 0 !important; }
+}
+@media (min-width: 1400px) and (min-height: 780px) {
+  .gq-app:has(:is(#gq-anggota-kelas-screen, #gq-rapor-screen, #gq-statistik-semua-siswa).gq-active) { max-width: calc(1040px * var(--zs)); }
+}
+
+/* --- Anggota Kelas --- */
+.ak-top { display: flex; align-items: center; gap: 12px; margin: 4px 2px 14px; }
+.ak-ico { flex: none; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; background: var(--k-acsoft); }
+.ak-judul { flex: 1; min-width: 0; }
+.ak-judul b { display: block; font-size: 22px; font-weight: 900; color: var(--k-strong); line-height: 1.15; }
+.ak-judul span { display: block; font-size: 12px; color: var(--k-mut); margin-top: 3px; }
+.ak-tambah { flex: none; border: none; border-radius: 14px; padding: 12px 18px; font: inherit; font-weight: 800; font-size: 14px; background: var(--k-ac); color: #fff; cursor: pointer; }
+.ak-stat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.ak-stat > div { background: var(--k-s1); border: 1px solid var(--k-line); border-radius: 18px; padding: 14px 16px; box-shadow: var(--k-shadow); display: flex; align-items: baseline; gap: 8px; }
+.ak-stat b { font-size: 26px; font-weight: 900; color: var(--k-strong); }
+.ak-stat span { font-size: 13px; color: var(--k-mut); font-weight: 700; }
+.ak-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+.gq-panel.ak-kelas { padding: 0 !important; overflow: hidden; margin: 0 !important; }
+.ak-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--k-line); }
+.ak-head b { display: block; font-size: 16px; font-weight: 900; color: var(--k-strong); }
+.ak-head span { font-size: 12px; color: var(--k-mut); }
+.ak-aksi { display: flex; gap: 6px; flex: none; }
+.ak-aksi button, .ak-siswa .del {
+  border: 1px solid var(--k-line); border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 12px; font-weight: 800;
+  background: var(--k-s2); color: var(--k-tx); cursor: pointer;
+}
+.ak-aksi .pri { background: var(--k-ac); border-color: var(--k-ac); color: #fff; }
+.ak-aksi .del, .ak-siswa .del { color: var(--k-bad, #dc2626); }
+.ak-siswa { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--k-line); }
+.ak-siswa:first-of-type { border-top: none; }
+.ak-siswa i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 15px; background: var(--k-acsoft); color: var(--k-ac2); }
+.ak-buka { flex: 1; min-width: 0; cursor: pointer; }
+.ak-buka b { display: block; font-size: 14px; font-weight: 800; color: var(--k-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ak-buka span { font-size: 11.5px; color: var(--k-ac2); font-weight: 700; }
+@media (hover: hover) { .ak-siswa:hover { background: var(--k-s2); } }
+.ak-siswa .del { opacity: .55; padding: 6px 9px; }
+.ak-siswa:hover .del { opacity: 1; }
+.ak-kosong { padding: 14px 16px; font-size: 13px; color: var(--k-mut); }
+.gq-panel.ak-nol { text-align: center; color: var(--k-mut) !important; padding: 22px !important; }
+@media (min-width: 720px) { .ak-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+  .ak-top { flex-wrap: wrap; } .ak-tambah { width: 100%; }
+  .ak-head { flex-wrap: wrap; } .ak-aksi { width: 100%; } .ak-aksi button { flex: 1; } .ak-aksi .del { flex: 0 0 auto; }
+}
+
+/* --- Rapor: judul seperti halaman lain --- */
+#gq-rapor-screen .gq-hero { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; align-items: center; text-align: left; padding: 4px 2px 14px !important; color: var(--k-strong); }
+#gq-rapor-screen .gq-hero .gq-logo { display: grid !important; place-items: center; grid-row: span 2; width: 56px; height: 56px; border-radius: 16px; font-size: 30px; background: var(--k-acsoft); animation: none; }
+#gq-rapor-screen .gq-hero .gq-h1 { margin: 0; font-size: 22px; font-weight: 900; color: var(--k-strong) !important; align-self: end; }
+#gq-rapor-screen .gq-hero .gq-sub { margin: 2px 0 0; font-size: 13px; color: var(--k-mut) !important; opacity: 1; align-self: start; }
+/* kotak ringkasan seperti statistik beranda */
+#gq-rapor-screen .gq-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+#gq-rapor-screen .gq-tile {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; box-shadow: var(--k-shadow) !important; border-radius: 18px !important;
+  display: flex !important; flex-direction: column; align-items: flex-start !important; padding: 14px 16px !important; text-align: left !important;
+}
+#gq-rapor-screen .gq-tile-v { color: var(--k-strong) !important; font-size: 24px !important; font-weight: 900 !important; text-shadow: none !important; }
+#gq-rapor-screen .gq-tile-k { color: var(--k-mut) !important; font-size: 12px !important; font-weight: 700 !important; opacity: 1 !important; }
+#gq-rapor-screen .gq-tile { border-top: 4px solid var(--k-ac) !important; }
+#gq-rapor-screen .gq-t-green { border-top-color: var(--k-ok, #16a34a) !important; }
+#gq-rapor-screen .gq-t-teal { border-top-color: #0d9488 !important; }
+#gq-rapor-screen .gq-t-purple { border-top-color: var(--k-warn, #d97706) !important; }
+/* tombol bawah: indigo & merah lembut */
+#gq-rapor-screen .gq-btn-main { background: var(--k-ac) !important; color: #fff !important; box-shadow: none !important; }
+#gq-rapor-screen .gq-btn-sec, #gq-rapor-screen button[style*="fee2e2"] { box-shadow: none !important; }
+@media (min-width: 720px) {
+  #gq-rapor-screen .gq-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  #rapor-body-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #rapor-body-detail > * { grid-column: 1 / -1; }
+  #rapor-body-detail > .gq-panel { grid-column: auto; margin: 0 !important; }
+}
+/* garis pelangi di atas panel -> dihilangkan agar seragam (panel kuis & game tidak terpengaruh karena tanpa garis ini tetap rapi) */
+.gq-screen:not(#gq-games, #gq-memori, #gq-spinner, #gq-susun, #gq-tembak, #gq-tembaksalah, #gq-tiles) .gq-panel::before { display: none !important; }
+
+/* =====================================================================
+   TEMA GAME : semua game (Random Card, Spinner, Piano, Tembak, Tembak Salah,
+   Susun Kalimat, Memory, Kata Acak, Ular Tangga) ikut tema web ini, terang & gelap.
+   Warna inline dari JS ditimpa di sini, jadi logika game tidak berubah.
+   ===================================================================== */
+:root {
+  --g-ok: #15803d; --g-okbg: rgba(22, 163, 74, .14); --g-bad: #dc2626; --g-badbg: rgba(220, 38, 38, .10);
+  --g-warn: #b45309; --g-warnbg: rgba(217, 119, 6, .14); --g-track: rgba(30, 41, 90, .14);
+}
+html[data-theme="dark"] {
+  --g-ok: #4ade80; --g-okbg: rgba(74, 222, 128, .16); --g-bad: #f87171; --g-badbg: rgba(248, 113, 113, .16);
+  --g-warn: #fbbf24; --g-warnbg: rgba(251, 191, 36, .16); --g-track: rgba(255, 255, 255, .14);
+}
+/* latar halaman & arena */
+html body:has(:is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga).gq-active)::before { background: radial-gradient(900px 520px at 12% -8%, var(--k-glow) 0, transparent 62%), var(--k-page) !important; }
+html:has(:is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga).gq-active) { background: var(--k-page) !important; }
+html:root body :is(#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) { background: radial-gradient(800px 460px at 12% -8%, var(--k-glow) 0, transparent 62%), var(--k-page) !important; }
+/* teks putih -> mengikuti tema */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) [style*="color:#fff"]:not([style*="background"]), html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) [style*="color: rgb(255, 255, 255)"]:not([style*="background"]) { color: var(--k-strong) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#e2e8f0"], [style*="color:#e0e7ff"], [style*="color:#c7d2fe"], [style*="color:#cbd5e1"]):not([style*="background"]) { color: var(--k-mut) !important; }
+/* elemen "kaca" (ikon, tombol suara, tombol sekunder, kotak statistik) */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="rgba(255,255,255,.1"], [style*="rgba(255,255,255,.2"], [style*="rgba(255, 255, 255, 0.1"]):not([style*="gradient"]) {
+  background: var(--k-acsoft) !important; color: var(--k-ac2) !important; border: 1px solid var(--k-line) !important; box-shadow: none !important;
+}
+html:root body :is(#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) [style*="height:12px"][style*="rgba(255,255,255"] { background: var(--g-track) !important; border: none !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov) [style*="padding:24px"][style*="rgba(255,255,255"] { background: var(--k-s1) !important; color: var(--k-mut) !important; border: 1px solid var(--k-line) !important; }
+/* tombol aksi -> aksen indigo */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(button, label):is([style*="gradient"], [style*="background:#4f46e5"], [style*="background:#0d9488"], [style*="background:#d97706"], [style*="background:#059669"], [style*="background:#10b981"], [style*="background:#16a34a"]):not([id$="-fire"]) {
+  background: var(--k-ac) !important; color: #fff !important; box-shadow: none !important; border: none !important;
+}
+/* kartu, kolom isian, pilihan jawaban */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-card,.sp-card,.tl-card,.tk-card,.ts-card,.sn-card,.mm-card,.kt-card,.ut-card,.kt-box) { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line); box-shadow: var(--k-shadow) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-in,.sp-in,.tl-in,.tk-in,.ts-in,.sn-in,.mm-in,.kt-in,.ut-in) { background: var(--k-s2) !important; color: var(--k-tx) !important; border: 2px solid var(--k-line) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-in,.sp-in,.tl-in,.tk-in,.ts-in,.sn-in,.mm-in,.kt-in,.ut-in):focus { border-color: var(--k-ac) !important; outline: none; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-in,.sp-in,.tl-in,.tk-in,.ts-in,.sn-in,.mm-in,.kt-in,.ut-in)::placeholder { color: var(--k-mut); }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-lbl,.sp-lbl,.tl-lbl,.tk-lbl,.ts-lbl,.sn-lbl,.mm-lbl,.kt-lbl,.ut-lbl) { color: var(--k-mut) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-op, .sp-op, .ut-op, .tl-kc, .tk-kc, .sn-kc) { background: var(--k-s1) !important; color: var(--k-tx) !important; border-color: var(--k-line) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(.rc-op, .sp-op, .ut-op, .tl-kc, .tk-kc, .sn-kc).on { background: var(--k-acsoft) !important; border-color: var(--k-ac) !important; color: var(--k-ac2) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov) :is([style*="rgb(187, 247, 208)"], [style*="rgb(220, 252, 231)"]) { background: var(--g-okbg) !important; border-color: var(--g-ok) !important; color: var(--k-strong) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov) :is([style*="rgb(254, 202, 202)"], [style*="rgb(254, 226, 226)"]) { background: var(--g-badbg) !important; border-color: var(--g-bad) !important; color: var(--k-strong) !important; }
+/* chip / kotak pucat dan teks berwarna */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="background:#fff;"], [style*="background:#fff\""]):not(button):not([style*="gradient"]) { background: var(--k-s1) !important; color: var(--k-tx) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="background:#f1f5f9"], [style*="background:#f8fafc"]) { background: var(--k-s2) !important; color: var(--k-tx) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="background:#eef2ff"], [style*="background:#e0e7ff"], [style*="background:#c7d2fe"], [style*="background:#ccfbf1"]) { background: var(--k-acsoft) !important; color: var(--k-ac2) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="background:#fee2e2"], [style*="background:#fecaca"]) { background: var(--g-badbg) !important; color: var(--g-bad) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="background:#fef3c7"], [style*="background:#fef9c3"], [style*="background:#fffbeb"], [style*="background:#fde68a"]) { background: var(--g-warnbg) !important; color: var(--g-warn) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="background:#dcfce7"], [style*="background:#d1fae5"], [style*="background:#bbf7d0"]) { background: var(--g-okbg) !important; color: var(--g-ok) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#1e1b4b"], [style*="color:#134e4a"]):not([style*="background"]) { color: var(--k-tx) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#312e81"]):not([style*="background"]) { color: var(--k-strong) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#3730a3"], [style*="color:#4338ca"], [style*="color:#4f46e5"], [style*="color:#0f766e"], [style*="color:#115e59"], [style*="color:#0d9488"]):not([style*="background"]) { color: var(--k-ac2) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#475569"], [style*="color:#64748b"], [style*="color:#94a3b8"], [style*="color:#6b7280"]):not([style*="background"]) { color: var(--k-mut) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#b91c1c"], [style*="color:#dc2626"], [style*="color:#9f1239"], [style*="color:#be123c"]):not([style*="background"]) { color: var(--g-bad) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#059669"], [style*="color:#047857"], [style*="color:#16a34a"], [style*="color:#15803d"]):not([style*="background"]) { color: var(--g-ok) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is([style*="color:#b45309"], [style*="color:#d97706"], [style*="color:#92400e"], [style*="color:#78350f"]):not([style*="background"]) { color: var(--g-warn) !important; }
+/* kartu menu Games: kartu polos seperti beranda */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga) div[style*="gradient"][style*="22px"] {
+  background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important;
+  border-left: 4px solid var(--k-ac) !important; box-shadow: var(--k-shadow) !important;
+}
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga) div[style*="gradient"][style*="22px"] [style*="background:#fff"] { background: var(--k-ac) !important; color: #fff !important; }
+/* Kata Acak */
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) :is(.kt-hd, .kt-tm) { color: var(--k-strong) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) :is(.kt-rb, .kt-act) { background: var(--k-acsoft) !important; color: var(--k-ac2) !important; border: 1px solid var(--k-line) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-tb { background: var(--g-track) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) #kt-q { background: var(--k-s1) !important; color: var(--k-tx) !important; box-shadow: inset 6px 0 0 var(--k-ac), var(--k-shadow) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-ans { background: var(--k-s2) !important; border: 1px solid var(--k-line); }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-s { background: var(--k-acsoft) !important; border: 2px dashed var(--k-ac) !important; color: var(--k-strong) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-s.f { background: var(--k-ac) !important; color: #fff !important; border: none !important; box-shadow: 0 4px 0 #3730a3 !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-s.lk { background: var(--k-s1) !important; color: var(--k-ac2) !important; border: 2px solid var(--k-ac) !important; box-shadow: 0 4px 0 var(--k-line) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-ans.ok .kt-s { background: #16a34a !important; color: #fff !important; border: none !important; box-shadow: 0 4px 0 #166534 !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-ans.no .kt-s { background: #dc2626 !important; color: #fff !important; border: none !important; box-shadow: 0 4px 0 #991b1b !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-k { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important; box-shadow: 0 5px 0 var(--k-line) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-k:active { box-shadow: 0 2px 0 var(--k-line) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) #kt-fb { color: var(--k-mut) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) :is(.kt-kb) { background: var(--k-s2) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-kl { color: var(--k-ac2) !important; }
+html:root body :is(#gq-kata,#gq-kt-dlg,#gq-kt-play) .kt-kv { color: var(--k-strong) !important; }
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov) [style*="rgb(224, 231, 255)"] { background: var(--k-acsoft) !important; color: var(--k-ac2) !important; }
+/* layar Riwayat game */
+html:root body #rg-ov { background: radial-gradient(800px 460px at 12% -8%, var(--k-glow) 0, transparent 62%), var(--k-page) !important; }
+html:root body #rg-ov .rg-c { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line); box-shadow: var(--k-shadow) !important; }
+html:root body #rg-ov select { background: var(--k-s2) !important; color: var(--k-tx) !important; border-color: var(--k-line) !important; }
+html:root body #rg-ov .rg-b { background: var(--k-acsoft) !important; color: var(--k-ac2) !important; }
+html:root body #rg-ov :is(.rg-r, .rg-k) { border-bottom-color: var(--k-line) !important; }
+html:root body #rg-ov .rg-r small { color: var(--k-mut) !important; }
+html:root body #rg-ov .rg-s { color: var(--k-ac2) !important; }
+/* Susun Kalimat & Memory */
+html:root body :is(#gq-sn-play, #gq-susun) .sn-bub { background: var(--k-s1) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important; box-shadow: 0 3px 0 var(--k-line) !important; }
+html:root body :is(#gq-sn-play, #gq-susun) .sn-bub.sel { background: var(--k-acsoft) !important; border-color: var(--k-ac) !important; color: var(--k-ac2) !important; }
+html:root body :is(#gq-mm-play, #gq-memori) .mm-bk { background: linear-gradient(145deg, var(--k-ac), #7c3aed) !important; border-color: rgba(255, 255, 255, .5) !important; box-shadow: 0 5px 0 rgba(30, 27, 75, .35) !important; }
+html:root body :is(#gq-mm-play, #gq-memori) .mm-fr { background: var(--k-s1) !important; color: var(--k-tx) !important; border-color: var(--k-ac) !important; box-shadow: 0 5px 0 var(--k-line) !important; }
+html:root body :is(#gq-mm-play, #gq-memori) .mm-fr.b { border-color: var(--g-warn) !important; }
+html:root body :is(#gq-mm-play, #gq-memori) .mm-k.ok .mm-fr { background: var(--g-okbg) !important; border-color: var(--g-ok) !important; }
+html:root body :is(#gq-mm-play, #gq-memori) .mm-k.bad .mm-fr { background: var(--g-badbg) !important; border-color: var(--g-bad) !important; }
+html:root body :is(#gq-mm-play, #gq-memori) .mm-k.miss .mm-fr { background: var(--k-s2) !important; border-color: var(--k-line) !important; color: var(--k-mut) !important; }
+html:root body :is(#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) [style*="dashed"] { border-color: var(--k-ac) !important; background: var(--k-acsoft) !important; }
+html:root body :is(#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) [style*="dashed"] [style*="color"], html:root body :is(#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) [style*="dashed"][style*="color"] { color: var(--k-mut) !important; }
+/* daftar game: 2 kolom di layar lebar */
+@media (min-width: 720px) {
+  #gq-games.gq-active { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  #gq-games.gq-active > * { grid-column: 1 / -1; }
+  #gq-games.gq-active > .top-nav-home { justify-self: start; }
+  #gq-games.gq-active > div[style*="gradient"] { grid-column: auto; margin: 0 !important; min-width: 0; }
+}
+
+/* =====================================================================
+   Tombol Batal / Kembali / Tutup di semua game & dialog "Pisahkan Soal":
+   kontras jelas di mode terang maupun gelap.
+   ===================================================================== */
+:root { --k-btl-bg: #ffffff; --k-btl-tx: #3730a3; --k-btl-bd: #6366f1; --k-sek-bg: #e2e8f0; --k-sek-tx: #0f172a; --k-sek-bd: #64748b; }
+html[data-theme="dark"] { --k-btl-bg: #232f55; --k-btl-tx: #eef2ff; --k-btl-bd: #a5b4fc; --k-sek-bg: #2b3a58; --k-sek-tx: #f8fafc; --k-sek-bd: #9fb0d0; }
+
+/* tombol kembali / batal di atas layar */
+html body .top-nav-home, html body .gq-screen .top-nav-home, html body #gq-start .top-nav-home, html body #gq-editor .top-nav-home {
+  background: var(--k-btl-bg) !important; color: var(--k-btl-tx) !important;
+  border: 2px solid var(--k-btl-bd) !important; font-weight: 800 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, .18) !important;
+}
+html body .top-nav-home:active { filter: brightness(.94); }
+
+/* tombol tutup / batal di dialog game (termasuk Pisahkan Soal dari AI) */
+html:root body :is(#gq-games,#gq-spinner,#gq-tiles,#gq-tembak,#gq-tembaksalah,#gq-susun,#gq-memori,#gq-kata,#gq-tangga,#gq-rc-dlg,#gq-sp-dlg,#gq-tl-dlg,#gq-tk-dlg,#gq-ts-dlg,#gq-sn-dlg,#gq-mm-dlg,#gq-kt-dlg,#gq-ut-dlg,#gq-sp-q,#gq-ut-q,#pmg-page,#rg-tanya,#rg-ov,#gq-tl-play,#gq-tk-play,#gq-ts-play,#gq-sn-play,#gq-mm-play,#gq-kt-play) :is(button[data-k="x"], button[data-k="batal"], button[data-k="tutup"], button[style*="#f1f5f9"], button[style*="rgb(241, 245, 249)"]) {
+  background: var(--k-sek-bg) !important; color: var(--k-sek-tx) !important;
+  border: 2px solid var(--k-sek-bd) !important; font-weight: 800 !important; box-shadow: none !important;
+}
+
+/* Halaman Pemisah & Pemilih Soal AI: tombol di banner ("← Kembali") dibuat solid supaya jelas
+   di atas banner apa pun (gelap/terang) dan di kedua tema. */
+html:root body #pmg-page > :first-child button:not([style*="gradient"]),
+html:root body #pmg-page button[style*="rgba(255,255,255,.1"][style],
+html:root body #pmg-page button[style*="rgba(255,255,255,.2"][style],
+html:root body #pmg-page button[style*="rgba(255, 255, 255"][style] {
+  background: #ffffff !important; color: #312e81 !important;
+  border: 2px solid #818cf8 !important; font-weight: 800 !important; opacity: 1 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28) !important;
+}

@@ -98,32 +98,58 @@
   function tombolSuara() {
     var el = $(ID); if (!el) return;
     var b = $('gq-opt-rc-suara');
-    if (!b) { b = document.createElement('button'); b.id = 'gq-opt-rc-suara'; b.type = 'button'; b.setAttribute('aria-label', 'Suara'); b.onclick = function () { suaraOn = !suaraOn; try { localStorage.setItem('gq_rc_suara', suaraOn ? '1' : '0'); } catch (e) {} tombolSuara(); }; b.style.cssText = 'position:absolute;top:12px;right:12px;width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer;z-index:2;'; }
+    if (!b) { b = document.createElement('button'); b.id = 'gq-opt-rc-suara'; b.type = 'button'; b.setAttribute('aria-label', 'Suara'); b.onclick = function () { suaraOn = !suaraOn; try { localStorage.setItem('gq_rc_suara', suaraOn ? '1' : '0'); } catch (e) {} tombolSuara(); }; b.style.cssText = 'position:absolute;top:12px;right:12px;width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;z-index:2;'; }
     b.textContent = suaraOn ? '🔊' : '🔇';
     el.style.position = 'relative'; if (b.parentNode !== el) el.appendChild(b);
   }
   /* suara klik tombol Games. Id tombol diawali "gq-opt-" (lihat render) agar suara tap bawaan kuis tidak ikut bunyi */
   function klik(e) {
     var t = e.target.closest ? e.target.closest('button,[onclick],label') : null;
-    if (t && !t.closest('.rc-k,.rc-op')) bunyi('klik');
+    if (t && !t.closest('.kb-k,.kb-op')) bunyi('klik');
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#gq-rc-dlg')) klik(e); });
+  document.addEventListener('keydown', function (e) {
+    if (!P || V.v !== 'main' || P.q == null || !$('gq-rc-play')) return;
+    var i = '1234'.indexOf(e.key); if (i < 0) i = 'abcd'.indexOf(String(e.key).toLowerCase());
+    if (i >= 0 && P.opts[i]) jawab(i);
+  });
 
   /* ---------- tampilan ---------- */
   function pasangCss() {
     var st = document.createElement('style');
     st.textContent =
-      '.rc-card{background:#fff;color:#1e1b4b;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.15);}' +
       '.rc-big{width:100%;min-height:50px;border:none;border-radius:16px;font-weight:900;font-size:15px;margin-bottom:10px;cursor:pointer;}' +
       '.rc-ib{min-width:44px;min-height:44px;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;}' +
       '.rc-in{width:100%;box-sizing:border-box;padding:11px;border:2px solid #c7d2fe;border-radius:12px;font-size:14px;font-family:inherit;background:#fff;color:#1e1b4b;}' +
       '.rc-lbl{display:block;font-size:12px;font-weight:800;color:#475569;margin:10px 0 4px;}' +
-      '.rc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}' +
-      '.rc-k{aspect-ratio:1/1.1;border:none;border-radius:12px;font-size:22px;padding:0;font-weight:900;color:#fff;background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:pointer;}' +
-      '.rc-k.ok{background:linear-gradient(135deg,#10b981,#059669);}' +
-      '.rc-k.boom{background:linear-gradient(135deg,#ef4444,#b91c1c);animation:rcboom .5s;}.rc-k.sisa{background:#64748b;opacity:.75;}' +
-      '.rc-op{width:100%;text-align:left;min-height:52px;border:2px solid #c7d2fe;border-radius:14px;background:#fff;color:#1e1b4b;font-size:14px;font-weight:700;padding:10px 12px;margin-bottom:8px;}' +
-      '@keyframes rcboom{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}';
+      'html body:has(#gq-games.rc-sub.gq-active) #gq-nav-global{display:none !important;}html body:has(#gq-games.rc-sub.gq-active){padding-left:0 !important;}' +
+      '#gq-rc-play{position:fixed;inset:0;z-index:99970;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;display:flex;flex-direction:column;padding:12px 14px calc(26px + env(safe-area-inset-bottom,0px));color:#fff;font-family:inherit;background:radial-gradient(110% 60% at 50% -8%,#5b1230 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,#2e1065 0,transparent 60%),#090c18;}' +
+      '.kb-w{display:flex;flex-direction:column;flex:1 0 auto;width:100%;max-width:1400px;margin:0 auto;}.kb-st{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 0;}.kb-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;}.kb-bar{display:flex;flex:1 1 240px;min-width:0;align-items:center;gap:10px;color:#fff;}' +
+      '.kb-x{flex:none;width:46px;height:46px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:18px;font-weight:900;cursor:pointer;}' +
+      '.kb-ttl{min-width:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.kb-ttl small{display:block;font-size:11.5px;font-weight:700;opacity:.7;}' +
+      '.kb-hud{display:flex;flex:1 1 260px;gap:8px;}.kb-hud .kb-ch{flex:1;}.kb-ch{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:8px 4px;text-align:center;color:#fff;}' +
+      '.kb-ch small{display:block;font-size:11px;opacity:.7;font-weight:700;}.kb-ch b{font-size:20px;font-weight:900;}' +
+      '.kb-pg{margin-top:12px;height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;}.kb-pg i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#fbbf24);border-radius:9px;transition:width .4s;}' +
+      '.kb-hint{text-align:center;color:rgba(255,255,255,.7);font-size:13px;font-weight:700;margin:10px 0 14px;}' +
+      '.kb-grid{--cw:clamp(92px,min(13vw,24vh),210px);display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--cw),var(--cw)));justify-content:center;gap:clamp(12px,1.6vw,26px);width:100%;}.kb-mini{--cw:clamp(52px,6vw,84px);gap:8px;}' +
+      '.kb-k{position:relative;width:100%;min-width:0;aspect-ratio:3/4;border:2px solid rgba(251,191,36,.55);border-radius:16px;padding:0;font-size:calc(var(--cw)*.36);font-weight:900;color:#fde68a;background:linear-gradient(160deg,#2a1b5e,#14102e);box-shadow:0 6px 0 #0a0720,0 12px 22px rgba(0,0,0,.4);cursor:pointer;animation:rcdeal .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--d,0)*45ms);}' +
+      '.kb-k:not(.ok):not(.boom):not(.sisa)::before{content:"?";position:absolute;top:5px;left:9px;font-size:13px;opacity:.55;}.kb-k:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #0a0720;}' +
+      '.kb-k.ok{background:linear-gradient(160deg,#10b981,#047857);border-color:#6ee7b7;color:#fff;box-shadow:0 6px 0 #064e3b;}.kb-k.boom{background:linear-gradient(160deg,#ef4444,#991b1b);border-color:#fca5a5;color:#fff;box-shadow:0 6px 0 #450a0a;animation:rcboom .5s;}' +
+      '.kb-k.sisa{opacity:.45;filter:grayscale(.6);box-shadow:none;}.kb-k:disabled{cursor:default;}.kb-mini .kb-k{font-size:20px;border-radius:12px;box-shadow:none;animation:none;}' +
+      '.kb-qw{position:fixed;inset:0;z-index:5;background:rgba(4,6,14,.72);display:flex;align-items:flex-end;justify-content:center;animation:rcfade .2s;}' +
+      '.kb-sh{width:100%;max-width:clamp(720px,62vw,1100px);max-height:92vh;overflow:auto;box-sizing:border-box;border-radius:28px 28px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#2a1857,#12102b);border:1px solid rgba(255,255,255,.14);border-bottom:0;color:#fff;animation:rcup .3s cubic-bezier(.2,.9,.3,1);}' +
+      '.kb-grip{display:block;width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 12px;}.kb-tm{display:flex;align-items:center;gap:10px;margin-bottom:14px;}.kb-bar2{flex:1;height:14px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;}' +
+      '.kb-tm b{min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:18px;font-weight:900;}.kb-qt{font-size:clamp(18px,2.2vw,32px);font-weight:800;line-height:1.5;margin-bottom:16px;word-break:break-word;}' +
+      '@media(min-width:900px){.kb-qw{align-items:center;}.kb-sh{border-radius:28px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:20px;}}.kb-ops{display:grid;grid-template-columns:1fr;gap:10px;}@media(min-width:600px){.kb-ops{grid-template-columns:1fr 1fr;}}' +
+      '.kb-op{display:flex;align-items:center;gap:12px;width:100%;min-height:clamp(64px,9vh,110px);text-align:left;border:2px solid rgba(255,255,255,.15);border-radius:18px;background:rgba(255,255,255,.07);color:#fff;font-size:clamp(16px,1.6vw,26px);font-weight:700;padding:10px 14px;cursor:pointer;font-family:inherit;}' +
+      '.kb-op b{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#ef4444);}.kb-op:active{transform:scale(.98);}.kb-op.ok{background:#065f46;border-color:#34d399;}.kb-op.no{background:#7f1d1d;border-color:#f87171;}' +
+      '.kb-res{text-align:center;color:#fff;margin:20px 0 10px;}.kb-em{font-size:76px;line-height:1.1;filter:drop-shadow(0 0 24px rgba(251,191,36,.6));animation:rcpop .6s cubic-bezier(.2,.9,.3,1.4);}' +
+      '.kb-cf{position:fixed;top:-30px;font-style:normal;font-size:24px;pointer-events:none;z-index:6;animation:rcfall linear forwards;}.kb-shake{animation:rcshake .6s;}' +
+      '.rc-card{background:#fff;color:#1e1b4b;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.15);}' +
+      '@keyframes rcboom{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}' +
+      '@keyframes rcdeal{from{opacity:0;transform:translateY(20px) rotate(-8deg) scale(.8)}to{opacity:1;transform:none}}@keyframes rcfade{from{opacity:0}to{opacity:1}}@keyframes rcup{from{transform:translateY(70px);opacity:.4}to{transform:none;opacity:1}}' +
+      '@keyframes rcpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@keyframes rcfall{to{transform:translateY(112vh) rotate(540deg)}}@keyframes rcshake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}' +
+      '@media (prefers-reduced-motion:reduce){.kb-k,.kb-sh,.kb-qw,.kb-em,.kb-shake{animation:none}}';
     document.head.appendChild(st);
   }
   function buatLayar() {
@@ -140,12 +166,21 @@
     $(ID).classList.add('gq-active'); window.scrollTo(0, 0);
   }
   function kepala(ikon, judul, ket) {
-    return '<div style="display:flex;align-items:center;gap:12px;margin:2px 4px 14px;color:#fff;"><div style="font-size:34px;background:rgba(255,255,255,.18);width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">' + ikon + '</div><div style="min-width:0;"><div style="font-size:22px;font-weight:900;line-height:1.1;">' + judul + '</div><div style="font-size:12px;opacity:.88;margin-top:3px;">' + ket + '</div></div></div>';
+    return '<div style="display:flex;align-items:center;gap:12px;margin:2px 4px 14px;padding-right:48px;color:#fff;"><div style="font-size:34px;background:rgba(255,255,255,.18);width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">' + ikon + '</div><div style="min-width:0;"><div style="font-size:22px;font-weight:900;line-height:1.1;">' + judul + '</div><div style="font-size:12px;opacity:.88;margin-top:3px;">' + ket + '</div></div></div>';
   }
   function back(fn, teks) { return '<button type="button" class="top-nav-home" onclick="' + fn + '">' + teks + '</button>'; }
+  var lv = '';
   function render() {
     var el = $(ID); if (!el) return;
-    el.innerHTML = ({ menu: rMenu, daftar: rDaftar, edit: rEdit, main: rMain, hasil: rHasil }[V.v])(); tombolSuara(); el.querySelectorAll('button').forEach(function (b, i) { if (!b.id) b.id = 'gq-opt-rc' + i; });
+    var ov = $('gq-rc-play'), play = V.v === 'main' || V.v === 'hasil', box = el;
+    if (play) {
+      if (!ov) { ov = document.createElement('div'); ov.id = 'gq-rc-play'; ov.className = 'gq-tampil-selalu'; ov.addEventListener('click', klik); document.body.appendChild(ov); }
+      box = ov;
+    } else { if (ov) ov.remove(); el.classList.toggle('rc-sub', V.v !== 'menu'); }
+    if (lv !== V.v) box.scrollTop = 0; lv = V.v;
+    box.innerHTML = ({ menu: rMenu, daftar: rDaftar, edit: rEdit, main: rMain, hasil: rHasil }[V.v])();
+    if (!play) tombolSuara();
+    box.querySelectorAll('button').forEach(function (b, i) { if (!b.id) b.id = 'gq-opt-rc' + (play ? 'p' : '') + i; });
     if (V.v === 'main' && P && P.q != null) { stop(); var s = P; s.raf = requestAnimationFrame(function () { tick(s); }); }
   }
   function rMenu() {
@@ -188,30 +223,22 @@
   }
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="rc-card" onclick="RandomCard.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="rc-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();RandomCard.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      return '<div class="rc-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">💣 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + g.kartu + ' kartu • ' + g.bom + ' bom • ' + g.waktu + ' dtk • ' + parseSoal(g.soal).length + ' soal' + (g.best ? ' • 🏆 ' + g.best : '') + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="rc-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="RandomCard.main(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="rc-ib" style="background:#f1f5f9;" onclick="RandomCard.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="rc-ib" style="background:#f1f5f9;" onclick="RandomCard.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="rc-ib" style="background:#f1f5f9;" onclick="RandomCard.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="rc-ib" style="background:#fee2e2;color:#b91c1c;" onclick="RandomCard.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('RandomCard.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('RandomCard.ke(\'menu\')', '← Games')) +
-      kepala(cur ? '📂' : '💣', cur ? esc(pendek(cur)) : 'Random Card', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game kartu bom') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="rc-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="RandomCard.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="rc-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#059669);color:#fff;font-size:14px;" onclick="RandomCard.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="rc-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RandomCard.impor()">📥 Impor</button>' +
-      '<button type="button" class="rc-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'rc\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="rc-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RandomCard.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var n = parseSoal(g.soal).length; soal += n;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.best || 0, badge: g.best ? '🏆 ' + g.best : '', meta: g.kartu + ' kartu • ' + g.bom + ' bom • ' + g.waktu + ' dtk • ' + n + ' soal' };
+    });
+    return GameShell.daftar({
+      ns: 'RandomCard', kode: 'rc', ikon: '💣', c: ['#dc2626', '#9f1239'], rekor: true, inDek: !!cur, play: 'main',
+      judul: cur ? pendek(cur) : 'Random Card', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Pilih kartu, hindari bom',
+      crumb: 'Games › Random Card' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "RandomCard.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
+
   function rEdit() {
     var g = V.g;
     return back('RandomCard.ke(\'daftar\')', '← Batal') + kepala('✏️', g.id ? 'Edit Game' : 'Game Baru', 'Atur kartu, bom, waktu, dan soal') +
@@ -227,38 +254,35 @@
       '<div id="rc-info" style="font-size:12px;font-weight:800;margin-top:6px;"></div></div>' +
       '<button type="button" class="rc-big" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;" onclick="RandomCard.simpan()">💾 SIMPAN GAME</button>';
   }
-  function rHud() {
-    var aman = P.kartu.filter(function (k) { return !k.bomb; }).length;
-    return '<div style="display:flex;gap:8px;margin-bottom:12px;color:#fff;text-align:center;">' +
-      [['Aman', P.benar + '/' + aman], ['Skor', P.skor], ['Bom', P.g.bom]].map(function (x) { return '<div style="flex:1;background:rgba(255,255,255,.15);border-radius:12px;padding:8px;"><div style="font-size:11px;opacity:.85;">' + x[0] + '</div><div style="font-size:18px;font-weight:900;">' + x[1] + '</div></div>'; }).join('') + '</div>';
-  }
-  function gridHtml(buka) {
-    return '<div class="rc-grid">' + P.kartu.map(function (k, i) {
+  function chip(x) { return '<div class="kb-ch"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }
+  function bar(ikon, judul, ket, fn, lbl) { return '<div class="kb-bar"><button type="button" class="kb-x" aria-label="' + lbl + '" onclick="' + fn + '">' + ikon + '</button><div class="kb-ttl">' + judul + '<small>' + ket + '</small></div><button type="button" class="kb-x" aria-label="Suara" onclick="RandomCard.suara()">' + (suaraOn ? '🔊' : '🔇') + '</button></div>'; }
+  function gridHtml(buka, baru) {
+    return '<div class="kb-grid' + (buka ? ' kb-mini' : '') + '">' + P.kartu.map(function (k, i) {
       var c = k.st === 1 ? 'ok' : k.st === 2 ? 'boom' : (buka && k.bomb ? 'boom' : buka ? 'sisa' : '');
       var isi = c === 'ok' ? '✅' : c === 'boom' ? '💥' : buka ? '❔' : (i + 1);
-      return '<button type="button" class="rc-k ' + c + '"' + (buka || k.st ? ' disabled' : ' onclick="RandomCard.buka(' + i + ')"') + '>' + isi + '</button>';
+      return '<button type="button" class="kb-k ' + c + '" style="' + (baru ? '--d:' + i : 'animation:none') + '"' + (buka || k.st || P.kunci ? ' disabled' : ' onclick="RandomCard.buka(' + i + ')"') + '>' + isi + '</button>';
     }).join('') + '</div>';
   }
   function rMain() {
-    var h = back('RandomCard.keluar()', '← Keluar Game') + kepala('💣', esc(P.g.judul), 'Pilih kartu. Jawab benar atau bom meledak!') + rHud();
-    if (P.q == null) return h + gridHtml(false);
-    var s = P.kartu[P.q].soal;
-    return h + '<div class="rc-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="font-size:20px;">⏱</div>' +
-      '<div style="flex:1;height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;"><div id="rc-fill" style="height:100%;width:100%;background:#34d399;transform-origin:left center;will-change:transform;transition:background .3s;"></div></div>' +
-      '<b id="rc-tt" style="min-width:28px;text-align:right;">' + P.g.waktu + '</b></div>' +
-      '<div style="font-size:16px;font-weight:800;line-height:1.45;">' + rich(s.q) + '</div></div>' +
-      P.opts.map(function (o, i) { return '<button type="button" class="rc-op" onclick="RandomCard.jawab(' + i + ')"><b>' + 'ABCD'[i] + '.</b> ' + rich(o.t) + '</button>'; }).join('');
+    var aman = P.kartu.filter(function (k) { return !k.bomb; }).length, baru = P.fresh; P.fresh = false;
+    var h = '<div class="kb-w"><div class="kb-top">' + bar('✕', '💣 ' + esc(P.g.judul), 'Buka kartu, hindari bom!', 'RandomCard.keluar()', 'Keluar') +
+      '<div class="kb-hud">' + [['✅ Aman', P.benar + '/' + aman], ['⭐ Skor', P.skor], ['💣 Bom', P.g.bom]].map(chip).join('') + '</div></div>' +
+      '<div class="kb-pg"><i style="width:' + Math.round(P.benar / aman * 100) + '%"></i></div><div class="kb-st"><div class="kb-hint">👇 Pilih satu kartu</div>' + gridHtml(false, baru) + '</div></div>';
+    if (P.q == null) return h;
+    return h + '<div class="kb-qw"><div class="kb-sh"><i class="kb-grip"></i><div class="kb-tm"><span style="font-size:20px;">⏱</span>' +
+      '<div class="kb-bar2"><div id="rc-fill" style="height:100%;width:100%;background:#34d399;transform-origin:left center;will-change:transform;transition:background .3s;"></div></div><b id="rc-tt">' + P.g.waktu + '</b></div>' +
+      '<div class="kb-qt">' + rich(P.kartu[P.q].soal.q) + '</div><div class="kb-ops">' +
+      P.opts.map(function (o, i) { return '<button type="button" class="kb-op" onclick="RandomCard.jawab(' + i + ')"><b>' + 'ABCD'[i] + '</b><span>' + rich(o.t) + '</span></button>'; }).join('') + '</div></div></div>';
   }
   function rHasil() {
-    var menang = P.menang;
-    return back('RandomCard.ke(\'daftar\')', '← Daftar Game') +
-      '<div style="text-align:center;color:#fff;margin:6px 0 14px;"><div style="font-size:64px;">' + (menang ? '🏆' : '💥') + '</div>' +
-      '<div style="font-size:24px;font-weight:900;">' + (menang ? 'Semua Kartu Aman!' : 'BOOM!') + '</div>' +
-      '<div style="font-size:13px;opacity:.9;margin-top:4px;">' + esc(P.alasan) + '</div></div>' +
-      '<div style="display:flex;gap:8px;margin-bottom:14px;color:#fff;text-align:center;">' +
-      [['Kartu Aman', P.benar], ['Skor', P.skor], ['Rekor', P.g.best]].map(function (x) { return '<div style="flex:1;background:rgba(255,255,255,.15);border-radius:12px;padding:10px;"><div style="font-size:11px;opacity:.85;">' + x[0] + '</div><div style="font-size:20px;font-weight:900;">' + x[1] + '</div></div>'; }).join('') + '</div>' +
-      gridHtml(true) +
-      '<button type="button" class="rc-big" style="margin-top:14px;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;" onclick="RandomCard.main(\'' + P.g.id + '\')">🔄 MAIN LAGI</button>';
+    var m = P.menang, cf = '', E = ['🎉', '⭐', '✨', '🎊'];
+    if (m) for (var i = 0; i < 18; i++) cf += '<i class="kb-cf" style="left:' + Math.round(Math.random() * 96) + '%;animation-duration:' + (2.2 + Math.random() * 2).toFixed(1) + 's;animation-delay:' + (Math.random() * 1.2).toFixed(1) + 's">' + E[i % 4] + '</i>';
+    return '<div class="kb-w">' + cf + '<div class="kb-top">' + bar('✕', 'Hasil Permainan', esc(P.g.judul), "RandomCard.ke('daftar')", 'Daftar game') + '</div>' +
+      '<div class="kb-st"><div class="kb-res"><div class="kb-em">' + (m ? '🏆' : '💥') + '</div><div style="font-size:26px;font-weight:900;margin-top:6px;">' + (m ? 'Semua Kartu Aman!' : 'BOOM!') + '</div>' +
+      '<div style="font-size:13px;opacity:.85;margin-top:4px;">' + esc(P.alasan) + '</div></div>' +
+      '<div class="kb-hud" style="margin:0 0 16px;">' + [['✅ Aman', P.benar], ['⭐ Skor', P.skor], ['🏆 Rekor', P.g.best]].map(chip).join('') + '</div>' + gridHtml(true) +
+      '<div style="display:grid;gap:10px;margin-top:18px;"><button type="button" class="rc-big" style="margin:0;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;" onclick="RandomCard.main(\'' + P.g.id + '\')">🔄 MAIN LAGI</button>' +
+      '<button type="button" class="rc-big" style="margin:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);" onclick="RandomCard.ke(\'daftar\')">☰ Daftar Game</button></div></div></div>';
   }
 
   /* ---------- permainan ---------- */
@@ -269,13 +293,12 @@
     var deck = acak(soal).slice(0, perlu).map(function (s) { return { bomb: false, soal: s, st: 0 }; });
     for (var i = 0; i < g.bom; i++) deck.push({ bomb: true, soal: null, st: 0 });
     stop();
-    P = { g: g, kartu: acak(deck), q: null, opts: [], benar: 0, skor: 0, kunci: false, menang: false, alasan: '', raf: 0, t0: 0, warna: '', tt: -1 };
+    P = { g: g, kartu: acak(deck), q: null, opts: [], benar: 0, skor: 0, kunci: false, menang: false, alasan: '', raf: 0, t0: 0, warna: '', tt: -1, fresh: true };
     V.v = 'main'; bunyi('mulai'); tampil(); render();
   }
   function stop() { if (P && P.raf) { cancelAnimationFrame(P.raf); P.raf = 0; } }
   function tick(s) {
-    var el = $(ID);
-    if (P !== s || s.kunci || !el || !el.classList.contains('gq-active')) return;
+    if (P !== s || s.kunci || !$('gq-rc-play')) return;
     var sisa = s.g.waktu - (performance.now() - s.t0) / 1000, f = $('rc-fill'), t = $('rc-tt');
     if (sisa <= 0) { ledak('⏰ Waktu habis, bom meledak!', s.q); return; }
     var w = sisa <= 3 ? '#f43f5e' : sisa <= s.g.waktu / 2 ? '#fb923c' : '#34d399';
@@ -285,9 +308,12 @@
   }
   function ledak(alasan, idx) {
     if (!P) return;
-    stop(); P.kunci = true; bunyi('boom');
-    if (idx != null) P.kartu[idx].st = 2;
-    P.alasan = alasan; P.menang = false; selesai();
+    var s = P, o; stop(); s.kunci = true; s.q = null; bunyi('boom');
+    if (idx != null) s.kartu[idx].st = 2;
+    s.alasan = alasan; s.menang = false;
+    try { navigator.vibrate && navigator.vibrate([120, 60, 200]); } catch (e) {}
+    render(); o = $('gq-rc-play'); if (o) o.classList.add('kb-shake');
+    setTimeout(function () { if (o) o.classList.remove('kb-shake'); if (P === s) selesai(); }, 800);
   }
   function selesai() {
     if (P.menang) bunyi('menang');
@@ -297,7 +323,7 @@
     V.v = 'hasil'; render(); window.scrollTo(0, 0);
   }
   function bukaKartu(i) {
-    if (!P || P.q != null || P.kartu[i].st) return;
+    if (!P || P.q != null || P.kunci || P.kartu[i].st) return;
     if (P.kartu[i].bomb) { P.kartu[i].st = 2; ledak('Kamu membuka kartu bom!'); return; }
     var s = P.kartu[i].soal;
     P.q = i; P.kunci = false; P.t0 = performance.now(); P.warna = ''; P.tt = -1; bunyi('buka');
@@ -308,10 +334,7 @@
     if (!P || P.kunci || P.q == null) return;
     P.kunci = true; stop(); bunyi(P.opts[i].ok ? 'benar' : 'salah');
     var sisa = Math.max(0, P.g.waktu - (performance.now() - P.t0) / 1000), s = P, idx = P.q, benar = P.opts[i].ok;
-    document.querySelectorAll('#' + ID + ' .rc-op').forEach(function (b, n) {
-      if (s.opts[n].ok) { b.style.background = '#bbf7d0'; b.style.borderColor = '#16a34a'; }
-      else if (n === i) { b.style.background = '#fecaca'; b.style.borderColor = '#dc2626'; }
-    });
+    document.querySelectorAll('#gq-rc-play .kb-op').forEach(function (b, n) { if (s.opts[n].ok) b.classList.add('ok'); else if (n === i) b.classList.add('no'); });
     setTimeout(function () {
       if (P !== s) return;
       if (!benar) { ledak('Jawaban salah, bom meledak!', idx); return; }
@@ -483,12 +506,16 @@
 
   /* ---------- API & kaitan ke menu Latihan ---------- */
   window.RandomCard = {
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('rc'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.best = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     ke: function (v) { stop(); if (v === 'menu') V.dek = null; V.v = v; render(); window.scrollTo(0, 0); },
     edit: function (id) { var g = id && cari(id); V.g = g ? { id: g.id, judul: g.judul, kartu: g.kartu, bom: g.bom, waktu: g.waktu, soal: g.soal } : { id: '', judul: '', kartu: 9, bom: 2, waktu: 15, soal: '' }; V.v = 'edit'; render(); info(); window.scrollTo(0, 0); },
     simpan: simpanEdit, info: info, main: mulai, buka: bukaKartu, jawab: jawab, ekspor: ekspor, impor: impor, hapus: hapus,
     bukaDek: function (id) { stop(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
     dekBaru: dekBaru, menuDek: menuDek, pindahGame: pindahGame,
     prompt: function () { if (window.PromptAI) PromptAI.buka('game_rc', 'Game Random Card', PROMPT); else salin(PROMPT, '✅ Prompt disalin. Ganti [TOPIK], lalu kirim ke ChatGPT / Gemini.'); },
+    suara: function () { suaraOn = !suaraOn; try { localStorage.setItem('gq_rc_suara', suaraOn ? '1' : '0'); } catch (e) {} render(); },
     keluar: function () { stop(); V.v = 'daftar'; render(); }
   };
   window.bukaGames = function () { stop(); V.dek = null; V.v = 'menu'; tampil(); render(); };
@@ -503,7 +530,7 @@
     el.appendChild(d);
   }
   var asli = window.bukaPilihanLatihan;
-  window.bukaPilihanLatihan = function () { stop(); if (asli) asli.apply(this, arguments); kartuMenu(); };
+  window.bukaPilihanLatihan = function () { stop(); var o = $('gq-rc-play'); if (o) o.remove(); if (asli) asli.apply(this, arguments); kartuMenu(); };
 
   muat(); pasangCss(); buatLayar(); setTimeout(kartuMenu, 400);
 })();
@@ -692,30 +719,21 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="sp-card" onclick="Spinner.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="sp-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();Spinner.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      var S = semuaSoal(g);
-      return '<div class="sp-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🎡 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + S.list.length + ' soal (PG ' + S.n[0] + ' • Kompleks ' + S.n[1] + ' • B/S ' + S.n[2] + ')' + (g.waktu ? ' • ' + g.waktu + ' dtk' : '') + (g.best ? ' • 🏆 ' + g.best + ' putaran' : '') + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="sp-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="Spinner.main(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="sp-ib" style="background:#f1f5f9;" onclick="Spinner.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="sp-ib" style="background:#f1f5f9;" onclick="Spinner.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="sp-ib" style="background:#f1f5f9;" onclick="Spinner.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="sp-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Spinner.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('Spinner.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🎡', cur ? esc(pendek(cur)) : 'Spinner', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game roda soal') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="sp-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="Spinner.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="sp-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#059669);color:#fff;font-size:14px;" onclick="Spinner.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="sp-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Spinner.impor()">📥 Impor</button>' +
-      '<button type="button" class="sp-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'sp\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="sp-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Spinner.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var S = semuaSoal(g); soal += S.list.length;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.best ? 1000 - g.best : 0, badge: g.best ? '🏆 ' + g.best + ' putaran' : '',
+        meta: S.list.length + ' soal (PG ' + S.n[0] + ' • Kompleks ' + S.n[1] + ' • B/S ' + S.n[2] + ')' + (g.waktu ? ' • ' + g.waktu + ' dtk' : '') };
+    });
+    return GameShell.daftar({
+      ns: 'Spinner', kode: 'sp', ikon: '🎡', c: ['#7c3aed', '#4338ca'], rekor: true, inDek: !!cur,
+      judul: cur ? pendek(cur) : 'Spinner', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Putar roda, jawab nomor yang terpilih',
+      crumb: 'Games › Spinner' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "Spinner.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
 
   function kartuJenis(id, judul, ket, kunci, contoh, isi) {
@@ -1209,6 +1227,9 @@
     simpan: simpanEdit, info: info, fokus: function (id) { V.fokus = id; },
     unggahGambar: unggahGambar, dariBank: dariBank, sisip: sisip,
     main: mulai, putar: putar, pilih: pilih, pilihBS: pilihBS, centang: centang, jawabPGK: jawabPGK, lanjut: lanjut,
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('sp'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.best = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     ekspor: ekspor, impor: impor, hapus: hapus, dekBaru: dekBaru, menuDek: menuDek, pindahGame: pindahGame,
     prompt: function (k) { var t = PROMPTS[k] || PROMPTS.pg; if (window.PromptAI) PromptAI.buka('game_sp_' + (PROMPTS[k] ? k : 'pg'), 'Game Spinner (' + (PROMPTS[k] ? k.toUpperCase() : 'PG') + ')', t); else salin(t, '✅ Prompt disalin. Ganti [TOPIK], lalu kirim ke ChatGPT / Gemini.'); },
     keluar: function () { stop(); tutupSoal(); V.v = 'daftar'; render(); window.scrollTo(0, 0); }
@@ -1376,30 +1397,20 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="tl-card" onclick="Tiles.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="tl-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();Tiles.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      var n = parsePG(g.pg).ok.length;
-      return '<div class="tl-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🎹 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + n + ' soal pilihan ganda</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="tl-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="Tiles.siap(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="tl-ib" style="background:#f1f5f9;" onclick="Tiles.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="tl-ib" style="background:#f1f5f9;" onclick="Tiles.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="tl-ib" style="background:#f1f5f9;" onclick="Tiles.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="tl-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Tiles.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('Tiles.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🎹', cur ? esc(pendek(cur)) : 'Piano Kuis', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game kotak jawaban') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="tl-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#047857);color:#fff;font-size:14px;" onclick="Tiles.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="tl-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="Tiles.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="tl-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Tiles.impor()">📥 Impor</button>' +
-      '<button type="button" class="tl-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'tl\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="tl-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Tiles.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var n = parsePG(g.pg).ok.length, b = g.best && typeof g.best === 'object' ? Math.max.apply(null, [0].concat(Object.keys(g.best).map(function (k) { return g.best[k] || 0; }))) : 0; soal += n;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: b, badge: b ? '🏆 Skor ' + b : '', meta: n + ' soal pilihan ganda' };
+    });
+    return GameShell.daftar({
+      ns: 'Tiles', kode: 'tl', ikon: '🎹', c: ['#0d9488', '#047857'], rekor: true, inDek: !!cur, play: 'siap',
+      judul: cur ? pendek(cur) : 'Piano Kuis', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Ketuk kotak jawaban yang benar',
+      crumb: 'Games › Piano Kuis' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "Tiles.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
 
   function rEdit() {
@@ -1452,12 +1463,12 @@
     var kec = KEC[g.kec] ? g.kec : 'sedang';
     var s = S = { g: g, kec: kec, t: KEC[kec].t, list: acak(list), idx: 0, skor: 0, st: 'hitung', tiles: [], raf: 0, timers: [], last: 0, peta: petaGambar(g), fh: 0, H: 100, q: null };
     var o = document.createElement('div'); o.id = 'gq-tl-play'; o.className = 'gq-tampil-selalu';
-    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:linear-gradient(180deg,#0f172a,#1e1b4b);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(13,148,136,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(4,120,87,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;color:#fff;">' +
-      '<button type="button" id="gq-opt-tl-x" data-hening="1" onclick="Tiles.keluarMain()" style="width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
-      '<div style="flex:1;font-weight:900;font-size:17px;">Skor <span id="tl-skor">0</span></div><div id="tl-no" style="font-size:12px;opacity:.85;">Soal 1/' + s.list.length + '</div></div>' +
-      '<div id="tl-q" style="margin:0 10px;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;line-height:1.4;max-height:30vh;overflow-y:auto;text-align:center;word-break:break-word;"></div>' +
+      '<button type="button" id="gq-opt-tl-x" data-hening="1" onclick="Tiles.keluarMain()" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
+      '<div style="flex:1;font-weight:900;font-size:clamp(17px,2vw,30px);">Skor <span id="tl-skor">0</span></div><div id="tl-no" style="font-size:clamp(12px,1.3vw,20px);opacity:.85;">Soal 1/' + s.list.length + '</div></div>' +
+      '<div id="tl-q" style="margin:0 10px;background:#fff;color:#1e1b4b;border-radius:14px;padding:clamp(10px,1.2vw,20px) clamp(12px,1.6vw,26px);font-weight:800;font-size:clamp(15px,2vw,30px);line-height:1.4;max-height:30vh;overflow-y:auto;text-align:center;word-break:break-word;"></div>' +
       '<div id="tl-field" style="position:relative;flex:1;min-height:0;margin:10px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.06);">' +
       '<div style="position:absolute;top:0;bottom:0;left:25%;width:1px;background:rgba(255,255,255,.12);"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,.12);"></div><div style="position:absolute;top:0;bottom:0;left:75%;width:1px;background:rgba(255,255,255,.12);"></div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(to top,rgba(244,63,94,.85),rgba(244,63,94,0));z-index:2;pointer-events:none;"></div></div>';
@@ -1490,7 +1501,7 @@
     s.tiles = opts.map(function (o, i) {
       var el = document.createElement('div'); el.className = 'tl-tile'; el.setAttribute('data-i', i);
       el.style.cssText = 'position:absolute;left:' + (i * 25) + '%;top:0;width:25%;height:' + s.H + 'px;box-sizing:border-box;padding:3px;will-change:transform;transform:translate3d(0,' + (-s.H) + 'px,0);cursor:pointer;';
-      el.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:' + WARNA[i] + ';color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;font-weight:800;line-height:1.25;overflow:hidden;word-break:break-word;font-size:' + fsz(o.t) + 'px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);pointer-events:none;"><div style="max-width:100%;">' + rich(o.t, s.peta, 50) + '</div></div>';
+      el.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:' + WARNA[i] + ';color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;font-weight:800;line-height:1.25;overflow:hidden;word-break:break-word;font-size:' + Math.round(fsz(o.t) * window.GQ_KF()) + 'px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);pointer-events:none;"><div style="max-width:100%;">' + rich(o.t, s.peta, 50) + '</div></div>';
       f.appendChild(el);
       return { el: el, box: el.firstChild, y: -s.H, ok: o.ok };
     });
@@ -1810,6 +1821,9 @@
     },
     simpan: simpanEdit, info: info, fokus: function () {},
     unggahGambar: unggahGambar, dariBank: dariBank, sisip: sisip,
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('tl'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.best = {}; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     ekspor: ekspor, impor: impor, hapus: hapus, dekBaru: dekBaru, menuDek: menuDek, pindahGame: pindahGame,
     prompt: function () { if (window.PromptAI) PromptAI.buka('game_tl', 'Game Piano Kuis', PROMPT); else salin(PROMPT, '✅ Prompt disalin. Ganti [TOPIK], lalu kirim ke ChatGPT / Gemini.'); }
   };
@@ -1977,30 +1991,20 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="tk-card" onclick="Tembak.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="tk-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();Tembak.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      var n = parsePG(g.pg).ok.length;
-      return '<div class="tk-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🎯 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + n + ' soal • ' + Math.max(n, parseInt(g.peluru, 10) || n) + ' peluru • ' + (parseInt(g.waktu, 10) || Math.max(60, n * 20)) + ' dtk' + (g.bestSkor ? ' • 🏆 ' + g.bestSkor : '') + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="tk-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="Tembak.siap(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="tk-ib" style="background:#f1f5f9;" onclick="Tembak.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="tk-ib" style="background:#f1f5f9;" onclick="Tembak.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="tk-ib" style="background:#f1f5f9;" onclick="Tembak.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="tk-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Tembak.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('Tembak.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🎯', cur ? esc(pendek(cur)) : 'Tembak Kuis', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game kotak jawaban') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="tk-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#047857);color:#fff;font-size:14px;" onclick="Tembak.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="tk-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="Tembak.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="tk-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Tembak.impor()">📥 Impor</button>' +
-      '<button type="button" class="tk-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'tk\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="tk-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Tembak.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var n = parsePG(g.pg).ok.length; soal += n;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.bestSkor || 0, badge: g.bestSkor ? '🏆 Skor ' + g.bestSkor : '', meta: n + ' soal • ' + Math.max(n, parseInt(g.peluru, 10) || n) + ' peluru • ' + (parseInt(g.waktu, 10) || Math.max(60, n * 20)) + ' dtk' };
+    });
+    return GameShell.daftar({
+      ns: 'Tembak', kode: 'tk', ikon: '🎯', c: ['#ea580c', '#c2410c'], rekor: true, inDek: !!cur, play: 'siap',
+      judul: cur ? pendek(cur) : 'Tembak Kuis', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Tembak kotak jawaban yang benar',
+      crumb: 'Games › Tembak Kuis' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "Tembak.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
 
   function rEdit() {
@@ -2069,20 +2073,20 @@
     var a = atur(g);
     var s = S = { g: g, kec: a.kec, per: KEC[a.kec].p, list: acak(list), idx: 0, benar: 0, salah: 0, pel0: a.pel, peluru: a.pel, w0: a.w, sisa: a.w, st: 'hitung', raf: 0, timers: [], last: 0, peta: petaGambar(g), fw: 0, fh: 0, H: 100, yHit: 0, yShip: 0, vb: 800, q: null, qDone: false, tiles: [], b: null, ph: 0, x: 0, cx: 0, amp: 0, tt: -1 };
     var o = document.createElement('div'); o.id = 'gq-tk-play'; o.className = 'gq-tampil-selalu';
-    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:linear-gradient(180deg,#0f172a,#1e1b4b);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(234,88,12,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(194,65,12,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
-      '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:12.5px;font-weight:800;">' +
-      '<button type="button" id="gq-opt-tk-x" data-hening="1" onclick="Tembak.keluarMain()" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
-      '<div style="flex:1;text-align:center;">✅ <b id="tk-b" style="font-size:16px;">0</b>/' + s.list.length + '</div>' +
-      '<div style="flex:1;text-align:center;">❌ <b id="tk-s" style="font-size:16px;">0</b></div>' +
-      '<div style="flex:1;text-align:center;">🔹 <b id="tk-p" style="font-size:16px;">' + s.peluru + '</b></div></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:clamp(12.5px,1.4vw,20px);font-weight:800;">' +
+      '<button type="button" id="gq-opt-tk-x" data-hening="1" onclick="Tembak.keluarMain()" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
+      '<div style="flex:1;text-align:center;">✅ <b id="tk-b" style="font-size:clamp(16px,1.8vw,26px);">0</b>/' + s.list.length + '</div>' +
+      '<div style="flex:1;text-align:center;">❌ <b id="tk-s" style="font-size:clamp(16px,1.8vw,26px);">0</b></div>' +
+      '<div style="flex:1;text-align:center;">🔹 <b id="tk-p" style="font-size:clamp(16px,1.8vw,26px);">' + s.peluru + '</b></div></div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin:0 12px 8px;color:#fff;"><div style="font-size:16px;">👁️</div><div style="flex:1;height:12px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;"><div id="tk-tf" style="height:100%;width:100%;background:#34d399;transform-origin:left center;will-change:transform;"></div></div><b id="tk-tt" style="min-width:34px;text-align:right;font-size:15px;">' + s.sisa + '</b></div>' +
-      '<div id="tk-q" style="margin:0 10px;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;line-height:1.4;max-height:26vh;overflow-y:auto;text-align:center;word-break:break-word;"></div>' +
-      '<div id="tk-field" style="position:relative;flex:1;min-height:0;margin:10px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(99,102,241,.3),rgba(255,255,255,.04) 65%);">' +
+      '<div id="tk-q" style="margin:0 10px;background:#fff;color:#1e1b4b;border-radius:14px;padding:clamp(10px,1.2vw,20px) clamp(12px,1.6vw,26px);font-weight:800;font-size:clamp(15px,2vw,30px);line-height:1.4;max-height:26vh;overflow-y:auto;text-align:center;word-break:break-word;"></div>' +
+      '<div id="tk-field" style="position:relative;flex:1;min-height:0;margin:10px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(249,115,22,.3),rgba(255,255,255,.04) 65%);">' +
       '<div id="tk-ship" style="position:absolute;left:0;bottom:8px;width:' + UK + 'px;height:' + UK + 'px;will-change:transform;z-index:1;">' +
       '<div style="position:absolute;left:' + (UK / 2 - 1) + 'px;bottom:' + UK + 'px;width:2px;height:1400px;background:linear-gradient(to top,rgba(255,255,255,.4),rgba(255,255,255,0));pointer-events:none;"></div>' +
       '<svg viewBox="0 0 56 56" width="' + UK + '" height="' + UK + '" aria-hidden="true"><rect x="25" y="2" width="6" height="22" rx="3" fill="#fbbf24"/><path d="M6 54V40Q6 30 17 30H39Q50 30 50 40V54Z" fill="#6366f1"/><rect x="13" y="42" width="30" height="6" rx="3" fill="#a5b4fc"/><circle cx="28" cy="36" r="5" fill="#fde047"/></svg></div></div>' +
-      '<div style="padding:0 10px 10px;"><button type="button" id="gq-opt-tk-fire" data-hening="1" style="width:100%;min-height:62px;border:none;border-radius:18px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-size:20px;font-weight:900;cursor:pointer;">🔫 TEMBAK</button></div>';
+      '<div style="padding:0 10px 10px;"><button type="button" id="gq-opt-tk-fire" data-hening="1" style="width:100%;min-height:clamp(62px,9vh,96px);border:none;border-radius:18px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-size:clamp(20px,2.4vw,34px);font-weight:900;cursor:pointer;">🔫 TEMBAK</button></div>';
     document.body.appendChild(o);
     s.ship = $('tk-ship');
     $('tk-field').addEventListener('pointerdown', function () { if (S === s) tembak(); });
@@ -2116,7 +2120,7 @@
     s.tiles = opts.map(function (o, i) {
       var el = document.createElement('div'); el.className = 'tk-tile';
       el.style.cssText = 'position:absolute;left:' + (i * 25) + '%;top:10px;width:25%;height:' + s.H + 'px;box-sizing:border-box;padding:3px;z-index:2;animation:tk-pop .3s ease;';
-      el.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:' + WARNA[i] + ';color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;font-weight:800;line-height:1.25;overflow:hidden;word-break:break-word;font-size:' + fsz(o.t) + 'px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:background .15s;"><div style="max-width:100%;">' + rich(o.t, s.peta, 50) + '</div></div>';
+      el.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:' + WARNA[i] + ';color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;font-weight:800;line-height:1.25;overflow:hidden;word-break:break-word;font-size:' + Math.round(fsz(o.t) * window.GQ_KF()) + 'px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:background .15s;"><div style="max-width:100%;">' + rich(o.t, s.peta, 50) + '</div></div>';
       f.appendChild(el);
       return { el: el, box: el.firstChild, ok: o.ok, off: false };
     });
@@ -2462,6 +2466,9 @@
 
   /* ---------- API & kaitan ke menu Games ---------- */
   window.Tembak = {
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('tk'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     buka: function () { tutupMain(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { tutupMain(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { tutupMain(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
@@ -2650,32 +2657,21 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="ts-card" onclick="TembakSalah.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="ts-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();TembakSalah.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      var n = parseBS(g.pg).ok.length;
-      return '<div class="ts-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🛡️ ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + n + ' pernyataan • tiap ' + atur(g).it + ' dtk • boleh salah ' + atur(g).mx + 'x' + (g.bestSkor ? ' • 🏆 ' + g.bestSkor : '') + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="ts-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="TembakSalah.siap(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="ts-ib" style="background:#f1f5f9;" onclick="TembakSalah.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="ts-ib" style="background:#f1f5f9;" onclick="TembakSalah.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="ts-ib" style="background:#f1f5f9;" onclick="TembakSalah.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="ts-ib" style="background:#fee2e2;color:#b91c1c;" onclick="TembakSalah.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('TembakSalah.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🛡️', cur ? esc(pendek(cur)) : 'Tembak Salah', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game pernyataan') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="ts-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#047857);color:#fff;font-size:14px;" onclick="TembakSalah.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="ts-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="TembakSalah.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="ts-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="TembakSalah.impor()">📥 Impor</button>' +
-      '<button type="button" class="ts-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'ts\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="ts-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="TembakSalah.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var n = parseBS(g.pg).ok.length; soal += n;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.bestSkor || 0, badge: g.bestSkor ? '🏆 Skor ' + g.bestSkor : '', meta: n + ' pernyataan • tiap ' + atur(g).it + ' dtk • boleh salah ' + atur(g).mx + 'x' };
+    });
+    return GameShell.daftar({
+      ns: 'TembakSalah', kode: 'ts', ikon: '🛡️', c: ['#db2777', '#9d174d'], rekor: true, inDek: !!cur, play: 'siap',
+      judul: cur ? pendek(cur) : 'Tembak Salah', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Tembak pernyataan yang salah',
+      crumb: 'Games › Tembak Salah' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "TembakSalah.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
-
 
   function rEdit() {
     var g = V.g;
@@ -2730,19 +2726,19 @@
     var a = atur(g);
     var s = S = { g: g, list: acak(P.ok), spawn: 0, next: 0, bars: [], aktif: 0, selesaiN: 0, tepat: 0, selamat: 0, salah: 0, mx: a.mx, it: a.it, st: 'hitung', raf: 0, timers: [], last: 0, peta: petaGambar(g), fw: 0, fh: 0, yShip: 0, yLine: 0, vb: 800, vy: 100, b: null };
     var o = document.createElement('div'); o.id = 'gq-ts-play'; o.className = 'gq-tampil-selalu';
-    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:linear-gradient(180deg,#0f172a,#1e1b4b);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(219,39,119,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(157,23,77,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
-      '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:12.5px;font-weight:800;">' +
-      '<button type="button" id="gq-opt-ts-x" data-hening="1" onclick="TembakSalah.keluarMain()" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
-      '<div style="flex:1;text-align:center;">✅ <b id="ts-b" style="font-size:16px;">0</b></div>' +
-      '<div style="flex:1;text-align:center;">❌ <b id="ts-s" style="font-size:16px;">0</b>/' + s.mx + '</div>' +
-      '<div style="flex:1;text-align:center;">📄 <b id="ts-p" style="font-size:16px;">' + s.list.length + '</b></div></div>' +
-      '<div style="text-align:center;color:#cbd5e1;font-size:11.5px;margin:0 12px 2px;">Tembak yang <b style="color:#fca5a5;">SALAH</b> • biarkan yang <b style="color:#86efac;">BENAR</b> lewat</div>' +
-      '<div id="ts-field" style="position:relative;flex:1;min-height:0;margin:8px 10px 10px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(99,102,241,.3),rgba(255,255,255,.04) 65%);">' +
+      '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:clamp(12.5px,1.4vw,20px);font-weight:800;">' +
+      '<button type="button" id="gq-opt-ts-x" data-hening="1" onclick="TembakSalah.keluarMain()" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
+      '<div style="flex:1;text-align:center;">✅ <b id="ts-b" style="font-size:clamp(16px,1.8vw,26px);">0</b></div>' +
+      '<div style="flex:1;text-align:center;">❌ <b id="ts-s" style="font-size:clamp(16px,1.8vw,26px);">0</b>/' + s.mx + '</div>' +
+      '<div style="flex:1;text-align:center;">📄 <b id="ts-p" style="font-size:clamp(16px,1.8vw,26px);">' + s.list.length + '</b></div></div>' +
+      '<div style="text-align:center;color:#cbd5e1;font-size:clamp(11.5px,1.3vw,18px);margin:0 12px 2px;">Tembak yang <b style="color:#fca5a5;">SALAH</b> • biarkan yang <b style="color:#86efac;">BENAR</b> lewat</div>' +
+      '<div id="ts-field" style="position:relative;flex:1;min-height:0;margin:8px 10px 10px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(244,114,182,.3),rgba(255,255,255,.04) 65%);">' +
       '<div id="ts-ship" style="position:absolute;left:50%;bottom:8px;width:' + UK + 'px;height:' + UK + 'px;margin-left:-' + UK / 2 + 'px;z-index:1;">' +
       '<div style="position:absolute;left:' + (UK / 2 - 1) + 'px;bottom:' + UK + 'px;width:2px;height:1400px;background:linear-gradient(to top,rgba(255,255,255,.4),rgba(255,255,255,0));pointer-events:none;"></div>' +
       '<svg viewBox="0 0 56 56" width="' + UK + '" height="' + UK + '" aria-hidden="true"><rect x="25" y="2" width="6" height="22" rx="3" fill="#fbbf24"/><path d="M6 54V40Q6 30 17 30H39Q50 30 50 40V54Z" fill="#6366f1"/><rect x="13" y="42" width="30" height="6" rx="3" fill="#a5b4fc"/><circle cx="28" cy="36" r="5" fill="#fde047"/></svg></div></div>' +
-      '<div style="padding:0 10px 10px;"><button type="button" id="gq-opt-ts-fire" data-hening="1" style="width:100%;min-height:62px;border:none;border-radius:18px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-size:20px;font-weight:900;cursor:pointer;">🔫 TEMBAK</button></div>';
+      '<div style="padding:0 10px 10px;"><button type="button" id="gq-opt-ts-fire" data-hening="1" style="width:100%;min-height:clamp(62px,9vh,96px);border:none;border-radius:18px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-size:clamp(20px,2.4vw,34px);font-weight:900;cursor:pointer;">🔫 TEMBAK</button></div>';
     document.body.appendChild(o);
     $('ts-field').addEventListener('pointerdown', function () { if (S === s) tembak(); });
     $('gq-opt-ts-fire').addEventListener('pointerdown', function (e) { e.preventDefault(); if (S === s) tembak(); });
@@ -2771,7 +2767,7 @@
   function tambahBar(s) {
     var q = s.list[s.spawn++], h = tinggiBar(q.q), el = document.createElement('div');
     el.style.cssText = 'position:absolute;left:6px;right:6px;top:0;height:' + h + 'px;will-change:transform;z-index:1;transform:translate3d(0,' + (-h) + 'px,0);';
-    el.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:#f8fafc;color:#1e1b4b;border:3px solid #a5b4fc;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px;font-weight:800;line-height:1.25;overflow:hidden;word-break:break-word;font-size:' + fsz(q.q) + 'px;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:background .15s;"><div style="max-width:100%;">' + rich(q.q, s.peta, h - 22) + '</div></div>';
+    el.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:#f8fafc;color:#1e1b4b;border:3px solid #a5b4fc;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px;font-weight:800;line-height:1.25;overflow:hidden;word-break:break-word;font-size:' + Math.round(fsz(q.q) * window.GQ_KF()) + 'px;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:background .15s;"><div style="max-width:100%;">' + rich(q.q, s.peta, h - 22) + '</div></div>';
     $('ts-field').appendChild(el);
     s.bars.push({ el: el, box: el.firstChild, q: q, h: h, y: -h, done: false }); s.aktif++;
   }
@@ -3109,6 +3105,9 @@
 
   /* ---------- API & kaitan ke menu Games ---------- */
   window.TembakSalah = {
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('ts'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     buka: function () { tutupMain(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { tutupMain(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { tutupMain(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
@@ -3268,11 +3267,12 @@
       '.sn-lbl{display:block;font-size:12px;font-weight:800;color:#475569;margin:10px 0 4px;}' +
       '.sn-kc{flex:1;min-width:0;min-height:48px;border:3px solid #c7d2fe;border-radius:14px;background:#fff;color:#1e1b4b;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:6px 2px;}' +
       '.sn-kc.on{border-color:#4f46e5;background:#eef2ff;color:#3730a3;}' +
-      '.sn-bub{border:none;border-radius:99px;padding:9px 15px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;color:#1e1b4b;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25);}' +
+      '.sn-bub{border:none;border-radius:99px;padding:12px 20px;font-family:inherit;font-weight:800;font-size:17px;cursor:pointer;color:#1e1b4b;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25);}' +
       '.sn-bub.sel{background:#c7d2fe;animation:sn-pop .18s ease;}' +
       '.sn-bub.gh{visibility:hidden;}' +
       '@keyframes sn-pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}' +
-      '@keyframes sn-cd{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(.9);opacity:.9}}';
+      '@keyframes sn-cd{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(.9);opacity:.9}}' +
+      '@media (max-height:520px) and (orientation:landscape){.sn-bub{padding:7px 14px;font-size:15px;}}';
     document.head.appendChild(st);
   }
   function buatLayar() {
@@ -3301,32 +3301,21 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="sn-card" onclick="Susun.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="sn-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();Susun.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-      var n = parseSN(g.pg).ok.length;
-      return '<div class="sn-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🧩 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + n + ' kalimat • ' + esc(atur(g).A) + ' ↔ ' + esc(atur(g).B) + ' • ' + (atur(g).w ? atur(g).w + ' dtk' : 'waktu otomatis') + (g.bestSkor ? ' • 🏆 ' + g.bestSkor : '') + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="sn-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="Susun.siap(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="sn-ib" style="background:#f1f5f9;" onclick="Susun.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="sn-ib" style="background:#f1f5f9;" onclick="Susun.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="sn-ib" style="background:#f1f5f9;" onclick="Susun.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="sn-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Susun.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('Susun.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🧩', cur ? esc(pendek(cur)) : 'Susun Kalimat', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game susun kalimat') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="sn-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#047857);color:#fff;font-size:14px;" onclick="Susun.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="sn-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="Susun.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="sn-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Susun.impor()">📥 Impor</button>' +
-      '<button type="button" class="sn-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'sn\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="sn-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Susun.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var n = parseSN(g.pg).ok.length; soal += n;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.bestSkor || 0, badge: g.bestSkor ? '🏆 Skor ' + g.bestSkor : '', meta: n + ' kalimat • ' + atur(g).A + ' ↔ ' + atur(g).B + ' • ' + (atur(g).w ? atur(g).w + ' dtk' : 'waktu otomatis') };
+    });
+    return GameShell.daftar({
+      ns: 'Susun', kode: 'sn', ikon: '🧩', c: ['#d97706', '#b45309'], rekor: true, inDek: !!cur, play: 'siap',
+      judul: cur ? pendek(cur) : 'Susun Kalimat', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Susun kata jadi kalimat',
+      crumb: 'Games › Susun Kalimat' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "Susun.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
-
 
   function rEdit() {
     var g = V.g;
@@ -3384,7 +3373,7 @@
     });
     var s = S = { g: g, items: items, idx: 0, benar: 0, skor: 0, w: a.w, w0: 1, sisa: 0, st: 'hitung', sel: [], bub: [], raf: 0, timers: [], last: 0, peta: petaGambar(g), tt: -1 };
     var o = document.createElement('div'); o.id = 'gq-sn-play'; o.className = 'gq-tampil-selalu';
-    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:linear-gradient(180deg,#0f172a,#1e1b4b);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(217,119,6,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(180,83,9,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:12.5px;font-weight:800;">' +
       '<button type="button" id="gq-opt-sn-x" data-hening="1" onclick="Susun.keluarMain()" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
@@ -3392,11 +3381,12 @@
       '<div style="flex:1;text-align:center;">✅ <b id="sn-b" style="font-size:16px;">0</b></div>' +
       '<div style="flex:1;text-align:center;">⭐ <b id="sn-k" style="font-size:16px;">0</b></div></div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin:0 12px 8px;color:#fff;"><div style="font-size:16px;">⏱️</div><div style="flex:1;height:12px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;"><div id="sn-tf" style="height:100%;width:100%;background:#34d399;transform-origin:left center;will-change:transform;"></div></div><b id="sn-tt" style="min-width:34px;text-align:right;font-size:15px;">0</b></div>' +
-      '<div id="sn-q" style="margin:0 10px;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;text-align:center;max-height:24vh;overflow-y:auto;"><span style="opacity:.6;font-weight:800;">Bersiap...</span></div>' +
-      '<div id="sn-ans" style="margin:10px 10px 0;min-height:76px;max-height:28vh;overflow-y:auto;border:3px dashed rgba(255,255,255,.35);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;box-sizing:border-box;background:rgba(255,255,255,.06);"></div>' +
-      '<div id="sn-fb" style="margin:6px 12px 0;min-height:20px;text-align:center;font-size:13.5px;font-weight:800;color:#cbd5e1;line-height:1.4;word-break:break-word;"></div>' +
-      '<div id="sn-pool" style="flex:1;min-height:0;overflow-y:auto;padding:8px 10px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;justify-content:center;"></div>' +
-      '<div style="display:flex;gap:8px;padding:0 10px 10px;"><button type="button" id="gq-opt-sn-rs" data-hening="1" style="width:62px;min-height:58px;border:none;border-radius:18px;background:rgba(255,255,255,.16);color:#fff;font-size:22px;font-weight:900;cursor:pointer;">↺</button>' +
+      '<div id="sn-q" style="margin:0 auto;width:calc(100% - 20px);max-width:680px;box-sizing:border-box;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;text-align:center;max-height:24vh;overflow-y:auto;"><span style="opacity:.6;font-weight:800;">Bersiap...</span></div>' +
+      '<div id="sn-mid" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 10px;box-sizing:border-box;">' +
+      '<div id="sn-ans" style="width:100%;max-width:680px;min-height:96px;max-height:30vh;overflow-y:auto;flex:0 0 auto;border:3px dashed rgba(255,255,255,.35);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:10px;align-content:center;justify-content:center;box-sizing:border-box;background:rgba(255,255,255,.06);"></div>' +
+      '<div id="sn-fb" style="width:100%;max-width:680px;flex:0 0 auto;margin:0;min-height:20px;text-align:center;font-size:13.5px;font-weight:800;color:#cbd5e1;line-height:1.4;word-break:break-word;"></div>' +
+      '<div id="sn-pool" style="width:100%;max-width:680px;flex:0 1 auto;min-height:0;overflow-y:auto;padding:8px 6px;display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center;box-sizing:border-box;"></div></div>' +
+      '<div style="display:flex;gap:8px;padding:6px 10px 10px;width:100%;max-width:680px;margin:0 auto;box-sizing:border-box;"><button type="button" id="gq-opt-sn-rs" data-hening="1" style="width:62px;min-height:58px;border:none;border-radius:18px;background:rgba(255,255,255,.16);color:#fff;font-size:22px;font-weight:900;cursor:pointer;">↺</button>' +
       '<button type="button" id="gq-opt-sn-go" data-hening="1" style="flex:1;min-height:58px;border:none;border-radius:18px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:19px;font-weight:900;cursor:pointer;">✔ CEK</button></div>';
     document.body.appendChild(o);
     $('sn-pool').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b && S === s) pilih(s, +b.getAttribute('data-i')); });
@@ -3435,7 +3425,7 @@
     s.bub.forEach(function (b) { pool += '<button type="button" id="gq-opt-sn-p' + b.i + '" class="sn-bub' + (s.sel.indexOf(b.i) >= 0 ? ' gh' : '') + '" data-i="' + b.i + '">' + esc(b.t) + '</button>'; });
     s.sel.forEach(function (i) { ans += '<button type="button" id="gq-opt-sn-a' + i + '" class="sn-bub sel" data-i="' + i + '">' + esc(byId(s, i).t) + '</button>'; });
     $('sn-pool').innerHTML = pool;
-    $('sn-ans').innerHTML = ans || '<div style="width:100%;text-align:center;color:rgba(255,255,255,.5);font-size:12.5px;font-weight:700;align-self:center;">Ketuk kata di bawah untuk menyusun jawaban</div>';
+    $('sn-ans').innerHTML = ans || '<div style="width:100%;text-align:center;color:rgba(255,255,255,.5);font-size:14px;font-weight:700;align-self:center;">Ketuk kata di bawah untuk menyusun jawaban</div>';
   }
   function pilih(s, i) { if (s.st !== 'tanya' || s.sel.indexOf(i) >= 0) return; s.sel.push(i); bunyi('pilih'); rBub(s); }
   function batal(s, i) { if (s.st !== 'tanya') return; var k = s.sel.indexOf(i); if (k < 0) return; s.sel.splice(k, 1); bunyi('batal'); rBub(s); }
@@ -3743,6 +3733,9 @@
 
   /* ---------- API & kaitan ke menu Games ---------- */
   window.Susun = {
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('sn'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     buka: function () { tutupMain(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { tutupMain(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { tutupMain(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
@@ -3962,32 +3955,21 @@
 
   function rDaftar() {
     var cur = V.dek ? dekById(V.dek) : null; if (!cur) V.dek = null;
-    var ind = cur ? indukDari(cur) : null;
-    var sub = anak(cur).map(function (d) {
-      return '<div class="mm-card" onclick="Memori.bukaDek(\'' + d.id + '\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;"><div style="font-size:24px;">📂</div>' +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:15px;word-break:break-word;">' + esc(pendek(d)) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game</div></div>' +
-        '<button type="button" class="mm-ib" style="background:#eef2ff;color:#3730a3;font-size:22px;line-height:1;" onclick="event.stopPropagation();Memori.menuDek(\'' + d.id + '\')">⋮</button></div>';
-    }).join('');
-    var gl = gameDi(cur ? cur.id : '').map(function (g) {
-            return '<div class="mm-card"><div style="font-weight:900;font-size:15px;word-break:break-word;">🃏 ' + esc(g.judul) + '</div>' +
-        '<div style="font-size:11.5px;color:#64748b;margin:4px 0 10px;">' + atur(g).n + ' pasang • ' + atur(g).ronde + ' ronde • ' + (atur(g).w ? atur(g).w + ' dtk' : 'waktu otomatis') + (g.bestSkor ? ' • 🏆 ' + g.bestSkor : '') + '</div>' +
-        '<div style="display:flex;gap:6px;"><button type="button" class="mm-ib" style="flex:1;background:#4f46e5;color:#fff;" onclick="Memori.siap(\'' + g.id + '\')">▶ Main</button>' +
-        '<button type="button" class="mm-ib" style="background:#f1f5f9;" onclick="Memori.edit(\'' + g.id + '\')">✏️</button>' +
-        '<button type="button" class="mm-ib" style="background:#f1f5f9;" onclick="Memori.pindahGame(\'' + g.id + '\')">📂</button>' +
-        '<button type="button" class="mm-ib" style="background:#f1f5f9;" onclick="Memori.ekspor(\'' + g.id + '\')">📤</button>' +
-        '<button type="button" class="mm-ib" style="background:#fee2e2;color:#b91c1c;" onclick="Memori.hapus(\'' + g.id + '\')">🗑️</button></div></div>';
-    }).join('');
-    return (cur ? back('Memori.bukaDek(\'' + (ind ? ind.id : '') + '\')', '← ' + (ind ? esc(pendek(ind)) : 'Semua Dek')) : back('bukaGames()', '← Games')) +
-      kepala(cur ? '📂' : '🃏', cur ? esc(pendek(cur)) : 'Memory', cur ? esc(cur.nama.replace(/::/g, ' › ')) : 'Dek, subdek, dan game memory') +
-      '<div style="display:flex;gap:8px;"><button type="button" class="mm-big" style="flex:1;background:linear-gradient(135deg,#0d9488,#047857);color:#fff;font-size:14px;" onclick="Memori.edit()">➕ Game Baru</button>' +
-      '<button type="button" class="mm-big" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-size:14px;" onclick="Memori.dekBaru()">📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</button></div>' +
-      '<div style="display:flex;gap:8px;"><button type="button" class="mm-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Memori.impor()">📥 Impor</button>' +
-      '<button type="button" class="mm-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="RiwayatGame.buka(\'mm\')">📜 Riwayat</button>' +
-      (!cur && (games.length > 1 || deks.length) ? '<button type="button" class="mm-big" style="flex:1;background:rgba(255,255,255,.18);color:#fff;font-size:13px;" onclick="Memori.ekspor()">📤 Ekspor Semua</button>' : '') + '</div>' +
-      sub + gl + (sub || gl ? '' : '<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;color:#e2e8f0;line-height:1.5;">' + (cur ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan <b>➕ Game Baru</b> atau <b>📁 ' + (cur ? 'Subdek' : 'Dek') + ' Baru</b>.</div>');
+    var ind = cur ? indukDari(cur) : null, ds = anak(cur), gl = gameDi(cur ? cur.id : ''), soal = 0;
+    var gm = gl.map(function (g) {
+      var n = atur(g).n; soal += n;
+      return { id: g.id, judul: g.judul, pin: g.pin, rek: g.bestSkor || 0, badge: g.bestSkor ? '🏆 Skor ' + g.bestSkor : '', meta: n + ' pasang • ' + atur(g).ronde + ' ronde • ' + (atur(g).w ? atur(g).w + ' dtk' : 'waktu otomatis') };
+    });
+    return GameShell.daftar({
+      ns: 'Memori', kode: 'mm', ikon: '🃏', c: ['#2563eb', '#1e3a8a'], rekor: true, inDek: !!cur, play: 'siap',
+      judul: cur ? pendek(cur) : 'Memory', sub: cur ? cur.nama.replace(/::/g, ' › ') : 'Cocokkan pasangan kartu',
+      crumb: 'Games › Memory' + (cur ? ' › ' + cur.nama.replace(/::/g, ' › ') : ''),
+      back: cur ? "Memori.bukaDek('" + (ind ? ind.id : '') + "')" : 'bukaGames()',
+      stat: [[gl.length, 'Game'], [ds.length, 'Subdek'], [soal, 'Soal']],
+      dek: ds.map(function (d) { return { id: d.id, nama: pendek(d), info: (pohon(d).length - 1) + ' subdek • ' + gameDalam(d).length + ' game' }; }),
+      games: gm
+    });
   }
-
-
 
   function rEdit() {
     var g = V.g, num = function (id, lbl, v, mn, mx, ph) { return '<label class="mm-lbl">' + lbl + '</label><input id="mm-' + id + '" type="number" min="' + mn + '" max="' + mx + '" class="mm-in" value="' + esc(v) + '" placeholder="' + ph + '" oninput="Memori.info()">'; };
@@ -4034,7 +4016,7 @@
     for (var r = 0; r < a.ronde; r++) { var rd = []; while (rd.length < a.isi) { if (!bag.length) bag = acak(list); var q = bag.pop(); if (rd.indexOf(q) < 0) rd.push(q); } rounds.push(rd); }
     var s = S = { g: g, rounds: rounds, r: 0, w: a.w, w0: 1, sisa: 0, st: 'hitung', cards: [], open: [], lock: true, done: 0, benar: 0, salah: 0, skor: 0, combo: 0, maxc: 0, tuntas: 0, raf: 0, timers: [], last: 0, peta: petaGambar(g), tt: -1 };
     var o = document.createElement('div'); o.id = 'gq-mm-play'; o.className = 'gq-tampil-selalu';
-    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:linear-gradient(180deg,#0f172a,#312e81);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(37,99,235,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(30,58,138,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:12.5px;font-weight:800;">' +
       '<button type="button" id="gq-opt-mm-x" data-hening="1" onclick="Memori.keluarMain()" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
@@ -4408,6 +4390,9 @@
 
   /* ---------- API & kaitan ke menu Games ---------- */
   window.Memori = {
+    segar: function () { render(); },
+    pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
+    duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('mm'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
     buka: function () { migrasi(); tutupMain(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { tutupMain(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { tutupMain(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
@@ -4744,4 +4729,28 @@
   }
 
   window.RiwayatGame = { catat: catat, buka: buka };
+})();
+
+
+/* ===== WARNA LATAR GAMES : menimpa body::before bawaan style.css (tema gelap & terang), hanya warna ===== */
+window.GQ_KF = function () { return Math.min(1.5, Math.max(1, window.innerWidth / 800)); };
+(function () {
+  var T = { 'gq-spinner': ['#7c3aed', '#4338ca'], 'gq-tiles': ['#0d9488', '#047857'], 'gq-tembak': ['#ea580c', '#c2410c'], 'gq-tembaksalah': ['#db2777', '#9d174d'], 'gq-susun': ['#d97706', '#b45309'], 'gq-memori': ['#2563eb', '#1e3a8a'] };
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
+  var st = document.createElement('style');
+  st.textContent = Object.keys(T).map(function (k) {
+    var q = 'body:has(#' + k + '.gq-active)::before', a = T[k][0], b = T[k][1];
+    return 'html[data-theme="dark"] ' + q + '{background:radial-gradient(110% 60% at 50% -8%,rgba(' + rgb(a) + ',.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(' + rgb(b) + ',.5) 0,transparent 60%),#090c18 !important;}' +
+      q + '{background:linear-gradient(160deg,' + b + ' 0%,' + a + ' 70%,' + a + ' 130%);}';
+  }).join('') + [['gq-tiles', '#gq-tl-play'], ['gq-tembak', '#gq-tk-play'], ['gq-tembaksalah', '#gq-ts-play'], ['gq-susun', '#gq-sn-play'], ['gq-memori', '#gq-mm-play']].map(function (p) {
+    return p[1].split(',').map(function (x) { return 'html:not([data-theme="dark"]) ' + x; }).join(',') + '{background:linear-gradient(160deg,' + T[p[0]][1] + ' 0%,' + T[p[0]][0] + ' 70%,' + T[p[0]][0] + ' 130%) !important;}';
+  }).join('') + 'html:not([data-theme="dark"]) #tk-field,html:not([data-theme="dark"]) #ts-field{background:rgba(255,255,255,.1) !important;}';
+  var L = 'html:not([data-theme="dark"]) ', P = '#gq-games.kb-full.gq-active,#gq-rc-play';
+  st.textContent += P.split(',').map(function (x) { return L + x; }).join(',') + '{background:linear-gradient(160deg,#eef2ff,#f5f3ff 60%,#fdf2f8) !important;color:#1e1b4b !important;}' +
+    ['.kb-bar,.kb-ch,.kb-res,.kb-hint,.kb-ttl'].join('').split(',').map(function (x) { return L + '#gq-rc-play ' + x + ',' + L + '#gq-games.kb-full ' + x; }).join(',') + '{color:#1e1b4b !important;}' +
+    L + '.kb-x,' + L + '.kb-ch{background:#fff !important;border-color:#c7d2fe !important;color:#4338ca !important;box-shadow:0 2px 8px rgba(67,56,202,.12);}' +
+    L + '.kb-pg,' + L + '.kb-bar2{background:#c7d2fe !important;}' +
+    L + '.kb-sh{background:#fff !important;color:#1e1b4b !important;border-color:#c7d2fe !important;}' + L + '.kb-op{background:#eef2ff !important;color:#1e1b4b !important;border-color:#c7d2fe !important;}' +
+    L + '.kb-op.ok{background:#d1fae5 !important;border-color:#10b981 !important;}' + L + '.kb-op.no{background:#fee2e2 !important;border-color:#ef4444 !important;}' + L + '.kb-tm b{background:#e0e7ff !important;}';
+  document.head.appendChild(st);
 })();
