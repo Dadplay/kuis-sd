@@ -103,6 +103,19 @@
     wr(K, H); sync(); T('✅ Laporan terkirim ke Analisis');
   };
 
+  /* laporan murid dari Kode Kelas online (diambil guru lewat Discover > Kelasku) */
+  window.gqImporOnline = function (arr) {
+    var baru = 0;
+    (arr || []).forEach(function (d) {
+      if (!d || !d.id || !d.h || !d.l || H.some(function (e) { return e.id === d.id; })) return;
+      H.push({ id: d.id, nama: cl(d.nama), kelas: cl(d.kelas), judul: cl(d.judul), tgl: cl(d.tgl), skor: d.skor, acc: d.acc, h: String(d.h).split('\t'), l: String(d.l).split('\t'), t: d.t, src: 'Online', v: 'OK' });
+      baru++;
+    });
+    if (H.length > 400) H = H.slice(-400);
+    if (baru) { wr(K, H); sync(); }
+    return baru;
+  };
+
   function parse(e) {
     var h = e.h, st = h.findIndex(function (x) { return SOAL.test(x); }), en;
     if (st < 0) st = en = h.length - 3;

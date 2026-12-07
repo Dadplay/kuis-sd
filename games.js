@@ -4587,7 +4587,7 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:100070;background:rgba(15,23,42,.8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
     o.innerHTML = '<div style="background:#fff;color:#1e1b4b;width:100%;max-width:380px;max-height:92vh;overflow-y:auto;border-radius:22px;padding:18px;box-sizing:border-box;text-align:center;">' +
       '<div style="font-size:34px;">📜</div><div style="font-size:17px;font-weight:900;margin:2px 0;">Simpan skor ke Riwayat?</div>' +
-      '<div style="font-size:12.5px;color:#64748b;margin-bottom:10px;">' + GAME[rec.g][0] + ' ' + esc(GAME[rec.g][1]) + ' • Skor <b>' + rec.s + '</b></div>' +
+      '<div style="font-size:12.5px;color:#64748b;margin-bottom:10px;">' + GAME[rec.g][0] + ' ' + esc(GAME[rec.g][1]) + ' • Skor <b>' + rec.s + '</b></div>' + ((window.GQ_PAPAN_ADA && window.GQ_PAPAN_ADA(rec)) ? '<div style="font-size:12px;font-weight:800;color:#b45309;background:#fef3c7;border-radius:10px;padding:7px 10px;margin:-2px 0 10px;">🏆 Skor ini juga ikut ke Peringkat Discover</div>' : '') +
       '<input id="rg-nama" list="rg-dl" maxlength="30" autocomplete="off" placeholder="Ketik nama pemain" value="' + esc(namaAwal()) + '" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #c7d2fe;border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:#1e1b4b;">' +
       '<datalist id="rg-dl">' + saran.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
       (cepat.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;">' + cepat.map(function (n, i) { return '<button type="button" data-i="' + i + '" style="border:none;background:#eef2ff;color:#3730a3;border-radius:99px;padding:8px 12px;font-size:12.5px;font-weight:800;min-height:36px;">' + esc(n) + '</button>'; }).join('') + '</div>' : '') +
@@ -4603,6 +4603,7 @@
         var n = bersihNama(inp.value);
         if (!n) { inp.style.borderColor = '#ef4444'; inp.focus(); return; }
         rec.n = n; R.push(rec); simpan();
+        try { if (window.GQ_PAPAN_GAME) window.GQ_PAPAN_GAME(rec); } catch (x) {}
         try { localStorage.setItem(KN, n); } catch (x) {}
         o.remove();
       }
