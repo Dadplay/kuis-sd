@@ -84,6 +84,7 @@
       return r.json();
     }).then(function (d) {
       var p = JSON.parse(d.fields.data.stringValue);
+      if (p && p.tipe && Array.isArray(p.games) && window.GQ_TERIMA_GAME) { tutup(); return window.GQ_TERIMA_GAME(p, kode); }
       if (!p || !p.judul) throw new Error('data');
       p.uid = 'o_' + kode;
       if (daftarPaket.some(function (x) { return x.uid === p.uid; })) return pesan('ℹ️', 'Kuis ini sudah ada', 'Buka menu Latihan untuk memainkannya.');

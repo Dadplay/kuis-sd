@@ -1,5 +1,5 @@
 /* Selalu ambil versi terbaru dari internet; jika offline, pakai salinan terakhir. */
-const C = 'kuis-sd-v15';
+const C = 'kuis-sd-v16';
 const F = ['./', 'index.html', 'style.css', 'layout.css', 'kuis.css', 'theme.css', 'kuis-baru.css', 'kuis-baru.js', 'kuis-ui.js', 'script.js', 'materi-hub.js', 'bank.js', 'flashcard.js', 'games-shell.js', 'games.js', 'anim.js',
   'kamus-en.js', 'bahasa.js', 'ringkas.js', 'tangga.js', 'kata.js', 'backup.js', 'dek-bawaan.js', 'online.js', 'discover.js', 'manifest.json', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(

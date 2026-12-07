@@ -9,12 +9,42 @@
 (function () {
   'use strict';
 
-  var KEY_CACHE = 'gq_discover_cache', KEY_SAYA = 'gq_discover_saya', KEY_NAMA = 'gq_discover_nama';
+  var KEY_CACHE = 'gq_discover_cache', KEY_SAYA = 'gq_discover_saya', KEY_NAMA = 'gq_discover_nama', KEY_GUNDUH = 'gq_discover_game_ok';
   var GURU = window.GQ_MODE === 'guru';
   var O = window.GQ_ONLINE || null;
   var items = [], memuat = false, galat = '', offline = false, terakhir = 0;
-  var f = { q: '', kelas: '', mapel: '' };
+  var f = { q: '', kelas: '', mapel: '', jenis: '' };
   var sedangUnduh = {};
+
+  /* game yang bisa diposting: tipe -> [objek window, nama, ikon, warna 1, warna 2] */
+  var GAME = {
+    RANDOMCARD_V1: ['RandomCard', 'Random Card', '💣', '#f43f5e', '#be123c'],
+    SPINNER_V1: ['Spinner', 'Spinner', '🎡', '#8b5cf6', '#4f46e5'],
+    TILES_V1: ['Tiles', 'Piano Kuis', '🎹', '#14b8a6', '#059669'],
+    TEMBAK_V1: ['Tembak', 'Tembak Kuis', '🎯', '#f97316', '#e11d48'],
+    TEMBAKSALAH_V1: ['TembakSalah', 'Tembak Salah', '✅', '#06b6d4', '#2563eb'],
+    SUSUN_V1: ['Susun', 'Susun Kalimat', '🧩', '#ec4899', '#7c3aed'],
+    MEMORI_V1: ['Memori', 'Memory', '🃏', '#fb7185', '#f97316'],
+    KATAACAK_V1: ['KataAcak', 'Kata Acak', '🔤', '#0ea5e9', '#6366f1'],
+    TANGGA_V1: ['Tangga', 'Ular Tangga', '🪜', '#22c55e', '#ca8a04']
+  };
+  function adalahGame(x) { return /^game:/.test((x && x.jenis) || ''); }
+  function infoGame(j) { return GAME[String(j || '').replace(/^game:/, '')] || null; }
+  function sudahGame(kode) { return baca(KEY_GUNDUH, []).indexOf(kode) >= 0; }
+  function cariItem(k) { for (var i = 0; i < items.length; i++) if (items[i].kode === k) return items[i]; return null; }
+  function daftarGame() {
+    var out = [];
+    Object.keys(GAME).forEach(function (t) {
+      var api = window[GAME[t][0]];
+      if (api && api.gqDaftar) api.gqDaftar().forEach(function (g) { out.push({ tipe: t, id: g.id, judul: g.judul || 'Tanpa judul' }); });
+    });
+    return out;
+  }
+  function hitungGame(o) {
+    var n = 0, g = (o.games || [])[0] || {};
+    ['soal', 'pg', 'pgk', 'bs'].forEach(function (k) { if (typeof g[k] === 'string') n += g[k].split('\n').filter(function (l) { return l.trim(); }).length; });
+    return n;
+  }
 
   /* ---------- util ---------- */
   function $(id) { return document.getElementById(id); }
@@ -67,19 +97,19 @@
     st.id = 'gq-disc-css';
     st.textContent = `
 #gq-discover{padding:8px 4px 140px;box-sizing:border-box;color:var(--k-tx,#1e1b4b)}
-.dc-hero{position:relative;overflow:hidden;border-radius:28px;padding:20px 18px 18px;color:#fff;background:linear-gradient(135deg,#3730a3 0%,#6d28d9 52%,#c026d3 118%);box-shadow:0 16px 36px rgba(79,70,229,.34)}
+.dc-hero{position:relative;overflow:hidden;border-radius:26px;padding:16px 16px 14px;color:#fff;background:linear-gradient(135deg,#3730a3 0%,#6d28d9 52%,#c026d3 118%);box-shadow:0 16px 36px rgba(79,70,229,.34)}
 .dc-hero::before{content:"";position:absolute;width:210px;height:210px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 68%)}
 .dc-hero::after{content:"";position:absolute;width:190px;height:190px;left:-80px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.38),rgba(251,191,36,0) 66%)}
 .dc-spark{position:absolute;font-size:16px;opacity:.85;animation:dc-float 4.2s ease-in-out infinite;pointer-events:none}
 .dc-top{position:relative;z-index:1;display:flex;align-items:flex-start;gap:12px}
 .dc-ico{width:50px;height:50px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:27px;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);flex:0 0 auto}
-.dc-ttl{font-size:27px;font-weight:900;letter-spacing:-.6px;line-height:1.05}
+.dc-ttl{font-size:24px;font-weight:900;letter-spacing:-.6px;line-height:1.05}
 .dc-sub{font-size:12.5px;opacity:.92;margin-top:4px;line-height:1.4;max-width:30em}
 .dc-refresh{margin-left:auto;width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;font-size:18px;flex:0 0 auto;font-family:inherit}
 .dc-refresh.putar span{display:inline-block;animation:dc-spin .8s linear infinite}
-.dc-row{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.dc-row{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .dc-count{font-size:12px;font-weight:800;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28)}
-.dc-post{margin-left:auto;min-height:44px;padding:0 16px;border:none;border-radius:15px;background:#fff;color:#4338ca;font-weight:900;font-size:13px;font-family:inherit;box-shadow:0 8px 18px rgba(15,23,42,.25);display:flex;align-items:center;gap:7px;transition:transform .15s}
+.dc-post{margin-left:auto;min-height:42px;padding:0 16px;border:none;border-radius:15px;background:#fff;color:#4338ca;font-weight:900;font-size:13px;font-family:inherit;box-shadow:0 8px 18px rgba(15,23,42,.25);display:flex;align-items:center;gap:7px;transition:transform .15s}
 .dc-post:active{transform:scale(.96)}
 .dc-sbar{position:sticky;top:6px;z-index:6;margin:14px 0 4px;padding:2px}
 .dc-search{position:relative}
@@ -94,35 +124,47 @@
 .dc-chip.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(79,70,229,.32)}
 .dc-info{margin:8px 2px 0;padding:10px 14px;border-radius:14px;font-size:12px;font-weight:700;line-height:1.4;background:rgba(245,158,11,.14);color:#b45309;border:1px solid rgba(245,158,11,.35)}
 html[data-theme="dark"] .dc-info{color:#fcd34d}
-#dc-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
-.dc-card{--a:#6366f1;--b:#7c3aed;position:relative;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:var(--k-s1,#fff);border:1px solid var(--k-line,rgba(30,41,90,.14));box-shadow:var(--k-shadow,0 6px 18px rgba(15,23,42,.08));overflow:hidden;animation:dc-in .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0) * 55ms);transition:transform .18s,box-shadow .18s}
-.dc-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--a),var(--b))}
-.dc-card:active{transform:scale(.99)}
-.dc-main{display:flex;gap:13px;align-items:flex-start;padding-left:4px}
-.dc-cover{width:62px;height:62px;border-radius:19px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 -8px 14px rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.14)}
-.dc-body{min-width:0;flex:1}
-.dc-name{font-size:16px;font-weight:900;line-height:1.25;color:var(--k-strong,#0f172a);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.dc-by{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:var(--k-mut,#5b6488);font-weight:700;min-width:0}
-.dc-ava{width:22px;height:22px;border-radius:50%;flex:0 0 auto;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+#dc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.dc-card{--a:#6366f1;--b:#7c3aed;position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--k-s1,#fff);border:1px solid var(--k-line,rgba(30,41,90,.14));box-shadow:var(--k-shadow,0 6px 18px rgba(15,23,42,.08));overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:dc-in .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0) * 45ms);transition:transform .15s,box-shadow .2s}
+.dc-card:active{transform:scale(.975)}
+html[data-theme="dark"] .dc-card{border-color:rgba(255,255,255,.09)}
+.dc-ban{position:relative;height:74px;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 12px 7px;box-sizing:border-box;background:linear-gradient(135deg,var(--a),var(--b));overflow:hidden}
+.dc-ban::before{content:"";position:absolute;width:92px;height:92px;right:-26px;top:-44px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dc-ban::after{content:"";position:absolute;width:62px;height:62px;left:-18px;bottom:-36px;border-radius:50%;background:rgba(0,0,0,.14)}
+.dc-emo{position:relative;z-index:1;font-size:30px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.dc-type{position:absolute;z-index:1;left:8px;top:8px;max-width:calc(100% - 56px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.3);color:#fff}
+.dc-more{position:absolute;z-index:2;right:4px;top:4px;width:36px;height:36px;border:none;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;font-size:21px;font-weight:900;line-height:1;font-family:inherit;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .12s}
+.dc-more::after{content:"";position:absolute;inset:-4px}
+.dc-more:active{transform:scale(.9);background:rgba(0,0,0,.5)}
+.dc-cb{display:flex;flex-direction:column;gap:5px;padding:10px 11px 11px;flex:1;min-width:0}
+.dc-name{font-size:14px;font-weight:900;line-height:1.25;color:var(--k-strong,#0f172a);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.dc-by{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--k-mut,#5b6488);font-weight:700;min-width:0}
+.dc-ava{width:20px;height:20px;border-radius:50%;flex:0 0 auto;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .dc-by span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dc-desc{margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--k-mut,#5b6488);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.dc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.dc-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--k-acsoft,rgba(79,70,229,.10));color:var(--k-ac2,#4338ca)}
+.dc-sub2{font-size:11px;font-weight:700;color:var(--k-mut,#5b6488);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.dc-pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--k-acsoft,rgba(79,70,229,.10));color:var(--k-ac2,#4338ca)}
 .dc-pill.baru{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
 .dc-pill.aku{background:rgba(16,185,129,.16);color:#047857}
 html[data-theme="dark"] .dc-pill.aku{color:#6ee7b7}
-.dc-act{display:flex;gap:8px;padding-left:4px}
-.dc-btn{flex:1;min-height:46px;border:none;border-radius:15px;font-weight:900;font-size:13px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,opacity .15s}
-.dc-btn:active{transform:scale(.96)}
-.dc-btn[disabled]{opacity:.7}
-.dc-b1{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 8px 18px rgba(79,70,229,.34)}
-.dc-b2{background:var(--k-acsoft,rgba(79,70,229,.10));color:var(--k-ac2,#4338ca);flex:0 0 auto;padding:0 16px}
-.dc-b3{background:rgba(16,185,129,.16);color:#047857}
-html[data-theme="dark"] .dc-b3{color:#6ee7b7}
-.dc-b4{background:rgba(239,68,68,.12);color:#dc2626;flex:0 0 auto;padding:0 14px}
-html[data-theme="dark"] .dc-b4{color:#fda4af}
+.dc-go{margin-top:auto;min-height:40px;border:none;border-radius:13px;font-weight:900;font-size:12.5px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;box-shadow:0 6px 14px -6px var(--a);transition:transform .12s}
+.dc-go:active{transform:scale(.95)}
+.dc-go[disabled]{opacity:.7}
+.dc-go.ok{background:rgba(16,185,129,.16);color:#047857;box-shadow:none}
+html[data-theme="dark"] .dc-go.ok{color:#6ee7b7}
+.dc-seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--k-s2,#f1f4fb);margin-top:4px}
+.dc-seg button{flex:1;min-height:42px;border:none;border-radius:12px;background:transparent;color:var(--k-mut,#5b6488);font-weight:900;font-size:13px;font-family:inherit;transition:all .15s}
+.dc-seg button.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 6px 14px rgba(79,70,229,.35)}
+.dc-seg button[disabled]{opacity:.4}
+.dc-pop{position:fixed;z-index:100003;min-width:200px;padding:6px;border-radius:16px;background:var(--k-s1,#fff);color:var(--k-tx,#1e1b4b);border:1px solid var(--k-line,rgba(30,41,90,.18));box-shadow:0 14px 36px rgba(0,0,0,.38);animation:dc-menu .16s cubic-bezier(.2,1.2,.4,1) both;transform-origin:top right}
+.dc-pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border:none;border-radius:11px;background:transparent;color:inherit;font-weight:800;font-size:13.5px;font-family:inherit;text-align:left}
+.dc-pop button:active{background:var(--k-acsoft,rgba(79,70,229,.12))}
+.dc-pop button.d{color:#dc2626}
+html[data-theme="dark"] .dc-pop button.d{color:#fda4af}
+.dc-pop i{font-style:normal;font-size:18px;width:24px;text-align:center}
+@keyframes dc-menu{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 .dc-spin{display:inline-block;width:15px;height:15px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:dc-spin .7s linear infinite}
-.dc-sk{height:150px;border-radius:22px;background:linear-gradient(100deg,var(--k-s1,#fff) 30%,var(--k-s2,#f1f4fb) 50%,var(--k-s1,#fff) 70%);background-size:220% 100%;animation:dc-shine 1.3s linear infinite;border:1px solid var(--k-line,rgba(30,41,90,.14))}
+.dc-sk{height:190px;border-radius:22px;background:linear-gradient(100deg,var(--k-s1,#fff) 30%,var(--k-s2,#f1f4fb) 50%,var(--k-s1,#fff) 70%);background-size:220% 100%;animation:dc-shine 1.3s linear infinite;border:1px solid var(--k-line,rgba(30,41,90,.14))}
 .dc-empty{grid-column:1/-1;text-align:center;padding:38px 20px;border-radius:24px;background:var(--k-s1,#fff);border:1.5px dashed var(--k-line,rgba(30,41,90,.2));color:var(--k-mut,#5b6488)}
 .dc-empty .e{font-size:52px;animation:dc-float 3.4s ease-in-out infinite;display:inline-block}
 .dc-empty b{display:block;margin-top:8px;font-size:16px;color:var(--k-strong,#0f172a)}
@@ -166,7 +208,7 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
 }
 @media (min-width:1000px){
   .gq-app:has(#gq-discover.gq-active){max-width:1040px}
-  #dc-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #dc-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 }
 @media (prefers-reduced-motion:reduce){
   .dc-card,.dc-spark,.dc-empty .e,.dc-sk,.dc-ok,.dc-sheet,.dc-ov{animation:none !important}
@@ -191,18 +233,19 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
         '<div class="dc-top">' +
           '<div class="dc-ico">🧭</div>' +
           '<div><div class="dc-ttl">Discover</div>' +
-          '<div class="dc-sub">' + (GURU ? 'Jelajahi kuis dari guru lain, atau posting kuismu agar mudah dibagikan.' : 'Temukan kuis dari guru, lalu unduh untuk dikerjakan.') + '</div></div>' +
+          '<div class="dc-sub">' + (GURU ? 'Jelajahi kuis dan game dari guru lain, atau posting karyamu agar mudah dibagikan.' : 'Temukan kuis dan game dari guru, lalu unduh untuk dikerjakan.') + '</div></div>' +
           '<button type="button" class="dc-refresh" id="dc-refresh" aria-label="Segarkan"><span>🔄</span></button>' +
         '</div>' +
         '<div class="dc-row">' +
           '<div class="dc-count" id="dc-count">Memuat…</div>' +
-          (GURU ? '<button type="button" class="dc-post" id="dc-post"><span>📤</span> Posting Kuis</button>' : '') +
+          (GURU ? '<button type="button" class="dc-post" id="dc-post"><span>📤</span> Posting</button>' : '') +
         '</div>' +
       '</div>' +
       '<div class="dc-sbar">' +
         '<div class="dc-search"><span class="dc-si">🔎</span>' +
           '<input id="dc-q" type="search" inputmode="search" autocomplete="off" placeholder="Cari judul, mapel, atau nama guru">' +
           '<button type="button" class="dc-sx" id="dc-sx" aria-label="Hapus pencarian">✕</button></div>' +
+        '<div class="dc-chips" id="dc-chips-t"></div>' +
         '<div class="dc-chips" id="dc-chips-k"></div>' +
         '<div class="dc-chips" id="dc-chips-m"></div>' +
       '</div>' +
@@ -220,8 +263,8 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
     $('dc-refresh').onclick = function () { muat(true); };
     if (GURU) $('dc-post').onclick = bukaPosting;
     el.addEventListener('click', klikLayar);
-    var cK = $('dc-chips-k'), cM = $('dc-chips-m');
-    [cK, cM].forEach(function (c) {
+    var cT = $('dc-chips-t'), cK = $('dc-chips-k'), cM = $('dc-chips-m');
+    [cT, cK, cM].forEach(function (c) {
       c.addEventListener('click', function (e) {
         var b = e.target.closest('[data-chip]'); if (!b) return;
         var jenis = b.getAttribute('data-j'), v = b.getAttribute('data-chip');
@@ -238,7 +281,7 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
     function s(k) { return fl[k] && fl[k].stringValue != null ? fl[k].stringValue : ''; }
     return {
       kode: String(doc.name || '').split('/').pop(),
-      judul: s('judul'), penulis: s('penulis'), mapel: s('mapel'), kelas: s('kelas'), deskripsi: s('deskripsi'),
+      judul: s('judul'), jenis: s('jenis'), penulis: s('penulis'), mapel: s('mapel'), kelas: s('kelas'), deskripsi: s('deskripsi'),
       jumlah: fl.jumlah && fl.jumlah.integerValue != null ? parseInt(fl.jumlah.integerValue, 10) || 0 : 0,
       dibuat: fl.dibuat && fl.dibuat.timestampValue ? Date.parse(fl.dibuat.timestampValue) || 0 : 0
     };
@@ -259,7 +302,7 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
       body: JSON.stringify({ structuredQuery: {
         from: [{ collectionId: 'dek' }],
         where: { fieldFilter: { field: { fieldPath: 'publik' }, op: 'EQUAL', value: { booleanValue: true } } },
-        select: { fields: ['judul', 'penulis', 'mapel', 'kelas', 'deskripsi', 'jumlah', 'dibuat'].map(function (x) { return { fieldPath: x }; }) },
+        select: { fields: ['judul', 'penulis', 'mapel', 'kelas', 'deskripsi', 'jumlah', 'dibuat', 'jenis'].map(function (x) { return { fieldPath: x }; }) },
         limit: 100
       } })
     }).then(function (r) {
@@ -288,7 +331,9 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
 
   /* ---------- gambar tampilan ---------- */
   function gambarChip() {
-    var cK = $('dc-chips-k'), cM = $('dc-chips-m'); if (!cK || !cM) return;
+    var cT = $('dc-chips-t'), cK = $('dc-chips-k'), cM = $('dc-chips-m'); if (!cT || !cK || !cM) return;
+    var nG = items.filter(adalahGame).length, nK = items.length - nG;
+    cT.innerHTML = nG && nK ? [['', '✨ Semua'], ['kuis', '📝 Kuis ' + nK], ['game', '🎮 Game ' + nG]].map(function (a) { return '<button type="button" class="dc-chip' + ((f.jenis || '') === a[0] ? ' on' : '') + '" data-j="jenis" data-chip="' + a[0] + '">' + a[1] + '</button>'; }).join('') : '';
     var kel = {}, map = {};
     items.forEach(function (x) { if (x.kelas) kel[x.kelas] = 1; if (x.mapel) map[x.mapel] = (map[x.mapel] || 0) + 1; });
     var ks = Object.keys(kel).sort(function (a, b) { return a.localeCompare(b, 'id', { numeric: true }); });
@@ -300,32 +345,39 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
   }
 
   function kartu(x, i) {
-    var t = tema(x.mapel), baru = x.dibuat && (Date.now() - x.dibuat) < 3 * 86400000;
-    var aku = milikku(x.kode), ada = sudahUnduh(x.kode), unduh = !!sedangUnduh[x.kode];
+    var game = adalahGame(x), g = infoGame(x.jenis), t = tema(x.mapel);
+    var ico = game ? (g ? g[2] : '🎮') : t[1], ca = g ? g[3] : t[2], cb = g ? g[4] : t[3];
+    var baru = x.dibuat && (Date.now() - x.dibuat) < 3 * 86400000;
+    var aku = milikku(x.kode), ada = game ? sudahGame(x.kode) : sudahUnduh(x.kode), unduh = !!sedangUnduh[x.kode];
     var nama = x.penulis || 'Guru';
-    var tombol;
-    if (aku) tombol = '<button type="button" class="dc-btn dc-b1" data-act="bagi" data-k="' + x.kode + '">🚀 Bagikan ke Murid</button><button type="button" class="dc-btn dc-b4" data-act="tarik" data-k="' + x.kode + '" aria-label="Tarik dari Discover">🗑️</button>';
-    else if (ada) tombol = '<button type="button" class="dc-btn dc-b3" data-act="buka" data-k="' + x.kode + '">✅ Sudah Diunduh · Buka</button><button type="button" class="dc-btn dc-b2" data-act="bagi" data-k="' + x.kode + '" aria-label="Bagikan">↗</button>';
-    else tombol = '<button type="button" class="dc-btn dc-b1" data-act="unduh" data-k="' + x.kode + '"' + (unduh ? ' disabled' : '') + '>' + (unduh ? '<span class="dc-spin"></span> Mengunduh…' : '⬇️ Unduh') + '</button><button type="button" class="dc-btn dc-b2" data-act="bagi" data-k="' + x.kode + '" aria-label="Bagikan">↗ Bagikan</button>';
-    return '<div class="dc-card" style="--a:' + t[2] + ';--b:' + t[3] + ';--i:' + Math.min(i, 10) + '">' +
-      '<div class="dc-main"><div class="dc-cover">' + t[1] + '</div><div class="dc-body">' +
+    var go = '';
+    if (!aku) {
+      if (unduh) go = '<button type="button" class="dc-go" data-act="unduh" data-k="' + x.kode + '" disabled><span class="dc-spin"></span> Mengunduh…</button>';
+      else if (ada && !game) go = '<button type="button" class="dc-go ok" data-act="buka" data-k="' + x.kode + '">✅ Buka</button>';
+      else go = '<button type="button" class="dc-go" data-act="unduh" data-k="' + x.kode + '">⬇️ ' + (ada ? 'Unduh lagi' : 'Unduh') + '</button>';
+    }
+    var sub = [x.mapel, x.kelas].filter(Boolean).join(' · ');
+    return '<div class="dc-card" data-k="' + x.kode + '" style="--a:' + ca + ';--b:' + cb + ';--i:' + Math.min(i, 10) + '">' +
+      '<div class="dc-ban"><span class="dc-type">' + (game ? '🎮 ' + esc(g ? g[1] : 'Game') : '📝 Kuis') + '</span>' +
+        '<span class="dc-emo">' + ico + '</span>' +
+        '<button type="button" class="dc-more" data-act="menu" data-k="' + x.kode + '" aria-label="Menu">⋮</button></div>' +
+      '<div class="dc-cb">' +
         '<div class="dc-name">' + esc(x.judul) + '</div>' +
         '<div class="dc-by"><span class="dc-ava" style="background:' + warnaAva(nama) + '">' + esc(nama.trim().charAt(0).toUpperCase() || 'G') + '</span><span class="t">' + esc(nama) + (x.dibuat ? ' · ' + lalu(x.dibuat) : '') + '</span></div>' +
-        (x.deskripsi ? '<div class="dc-desc">' + esc(x.deskripsi) + '</div>' : '') +
+        (sub ? '<div class="dc-sub2">' + esc(sub) + '</div>' : '') +
         '<div class="dc-meta">' +
           (baru ? '<span class="dc-pill baru">🔥 Baru</span>' : '') +
-          (aku ? '<span class="dc-pill aku">✓ Postinganmu</span>' : '') +
-          (x.jumlah ? '<span class="dc-pill">❓ ' + x.jumlah + ' soal</span>' : '') +
-          (x.kelas ? '<span class="dc-pill">🎓 ' + esc(x.kelas) + '</span>' : '') +
-          (x.mapel ? '<span class="dc-pill">' + esc(x.mapel) + '</span>' : '') +
-        '</div>' +
-      '</div></div>' +
-      '<div class="dc-act">' + tombol + '</div></div>';
+          (aku ? '<span class="dc-pill aku">✓ Milikmu</span>' : '') +
+          (x.jumlah ? '<span class="dc-pill">❓ ' + x.jumlah + '</span>' : '') +
+        '</div>' + go +
+      '</div></div>';
   }
 
   function tersaring() {
     var q = f.q.trim().toLowerCase();
     return items.filter(function (x) {
+      if (f.jenis === 'game' && !adalahGame(x)) return false;
+      if (f.jenis === 'kuis' && adalahGame(x)) return false;
       if (f.kelas && x.kelas !== f.kelas) return false;
       if (f.mapel && x.mapel !== f.mapel) return false;
       if (!q) return true;
@@ -350,12 +402,12 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
       return;
     }
     var arr = tersaring();
-    if (cnt) cnt.textContent = '🧭 ' + (arr.length === items.length ? items.length + ' kuis' : arr.length + ' dari ' + items.length + ' kuis');
+    if (cnt) cnt.textContent = '🧭 ' + (arr.length === items.length ? items.length + ' postingan' : arr.length + ' dari ' + items.length + ' postingan');
     if (!arr.length) {
       var ada = items.length > 0;
-      box.innerHTML = '<div class="dc-empty"><span class="e">' + (ada ? '🔍' : '🌱') + '</span><b>' + (ada ? 'Tidak ditemukan' : 'Belum ada kuis di sini') + '</b><p>' +
-        (ada ? 'Coba kata kunci lain atau hapus saringan.' : (GURU ? 'Jadilah yang pertama memposting kuis untuk dibagikan.' : 'Guru belum memposting kuis. Cek lagi nanti ya.')) + '</p>' +
-        (ada ? '<button type="button" data-act="reset">Hapus Saringan</button>' : (GURU ? '<button type="button" data-act="posting">📤 Posting Kuis</button>' : '')) + '</div>';
+      box.innerHTML = '<div class="dc-empty"><span class="e">' + (ada ? '🔍' : '🌱') + '</span><b>' + (ada ? 'Tidak ditemukan' : 'Belum ada postingan di sini') + '</b><p>' +
+        (ada ? 'Coba kata kunci lain atau hapus saringan.' : (GURU ? 'Jadilah yang pertama memposting kuis atau game untuk dibagikan.' : 'Guru belum memposting apa pun. Cek lagi nanti ya.')) + '</p>' +
+        (ada ? '<button type="button" data-act="reset">Hapus Saringan</button>' : (GURU ? '<button type="button" data-act="posting">📤 Posting</button>' : '')) + '</div>';
       return;
     }
     box.innerHTML = arr.map(kartu).join('');
@@ -394,16 +446,17 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
   /* ---------- unduh ---------- */
   function unduh(kode) {
     if (sedangUnduh[kode] || !O) return;
-    if (sudahUnduh(kode)) { toast('ℹ️ Kuis ini sudah ada di menu Latihan'); return; }
+    var x = cariItem(kode), game = x && adalahGame(x);
+    if (!game && sudahUnduh(kode)) { toast('ℹ️ Kuis ini sudah ada di menu Latihan'); return; }
     sedangUnduh[kode] = 1; gambarDaftar();
-    var judul = '';
-    items.forEach(function (x) { if (x.kode === kode) judul = x.judul; });
+    var judul = x ? x.judul : '';
     fetch(O.B + '/' + kode + '?key=' + O.K).then(function (r) {
       if (r.status === 404) throw new Error('nf');
       if (!r.ok) throw new Error('galat ' + r.status);
       return r.json();
     }).then(function (d) {
       var p = JSON.parse(d.fields.data.stringValue);
+      if (p && p.tipe && Array.isArray(p.games)) { delete sedangUnduh[kode]; gambarDaftar(); terimaGame(p, kode, judul); return; }
       if (!p || !p.judul) throw new Error('data');
       p.uid = 'o_' + kode;
       if (!sudahUnduh(kode)) {
@@ -417,12 +470,35 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
       delete sedangUnduh[kode]; gambarDaftar();
       var nf = e && e.message === 'nf';
       sheet('<div class="dc-center"><div style="font-size:46px">' + (nf ? '🔎' : '📡') + '</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">' +
-        (nf ? 'Kuis sudah tidak tersedia' : 'Gagal mengunduh') + '</div><div class="dc-sh-s">' +
-        (nf ? 'Kuis ini mungkin sudah dihapus pembuatnya.' : 'Periksa internet kamu, lalu coba lagi.') + '</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+        (nf ? 'Postingan sudah tidak tersedia' : 'Gagal mengunduh') + '</div><div class="dc-sh-s">' +
+        (nf ? 'Ini mungkin sudah dihapus pembuatnya.' : 'Periksa internet kamu, lalu coba lagi.') + '</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
       $('dc-x').onclick = tutupSheet;
       if (nf) muat(true);
     });
   }
+  /* game: diserahkan ke modul game masing-masing (impor bawaan), hasilnya dibaca dari pesannya */
+  function terimaGame(o, kode, judul) {
+    var inf = GAME[o.tipe], api = inf && window[inf[0]];
+    var nama = (o.games && o.games[0] && o.games[0].judul) || judul || 'Game';
+    var msg = '', asli = window.alert;
+    if (api && api.gqTerima) {
+      window.alert = function (m) { msg = String(m); };
+      try { api.gqTerima(JSON.stringify(o)); } catch (e) { msg = ''; }
+      window.alert = asli;
+    }
+    if (msg.indexOf('✅') !== 0) {
+      sheet('<div class="dc-center"><div style="font-size:46px">⚠️</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Game belum bisa dibuka</div><div class="dc-sh-s">' +
+        (api ? 'Datanya tidak valid.' : 'Jenis game ini belum didukung. Muat ulang halaman, lalu coba lagi.') + '</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+      $('dc-x').onclick = tutupSheet; return;
+    }
+    if (kode) { var l = baca(KEY_GUNDUH, []); if (l.indexOf(kode) < 0) { l.push(kode); tulis(KEY_GUNDUH, l); } gambarDaftar(); }
+    sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Game berhasil diunduh!</div>' +
+      '<div class="dc-sh-s">“' + esc(nama) + '” sudah masuk ke Games › ' + esc(inf[1]) + ' di menu Latihan.</div></div>' +
+      '<button type="button" class="dc-sh-b p" id="dc-go">🎮 Buka Games</button><button type="button" class="dc-sh-b s" id="dc-x">Tetap di Discover</button>');
+    $('dc-x').onclick = tutupSheet;
+    $('dc-go').onclick = function () { tutupSheet(); if (typeof window.bukaGames === 'function') window.bukaGames(); else bukaLatihan(); };
+  }
+  window.GQ_TERIMA_GAME = terimaGame;
   function berhasilUnduh(judul) {
     var o = sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Berhasil diunduh!</div>' +
       '<div class="dc-sh-s">“' + esc(judul) + '” sudah masuk ke menu Latihan.</div></div>' +
@@ -439,9 +515,9 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
   /* ---------- bagikan ---------- */
   function bagi(kode) {
     var x = null; items.forEach(function (i) { if (i.kode === kode) x = i; });
-    var judul = x ? x.judul : 'kuis';
+    var judul = x ? x.judul : 'kuis', game = x && adalahGame(x);
     var tautan = (O ? O.BASE : (location.origin + location.pathname.replace(/[^\/]*$/, ''))) + '?kode=' + kode;
-    var teks = 'Kerjakan kuis "' + judul + '". Buka tautan ini: ' + tautan + ' atau masukkan kode ' + kode + ' di menu Impor Kuis.';
+    var teks = (game ? 'Mainkan game "' : 'Kerjakan kuis "') + judul + '". Buka tautan ini: ' + tautan + ' atau masukkan kode ' + kode + ' di menu Impor Kuis.';
     sheet('<div class="dc-center"><div style="font-size:40px">🚀</div><div class="dc-sh-t" style="justify-content:center">Bagikan ke murid</div>' +
       '<div class="dc-sh-s">Murid cukup membuka tautan, atau membuka tab Discover lalu menekan Unduh.</div></div>' +
       '<div class="dc-kode">' + kode + '</div>' +
@@ -458,23 +534,38 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
   /* ---------- guru: posting ---------- */
   var KELAS = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6', 'Umum'];
   function bukaPosting() {
-    var pk = paketSaya();
-    if (!pk.length) {
-      sheet('<div class="dc-center"><div style="font-size:46px">📝</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Belum ada kuis</div><div class="dc-sh-s">Buat kuis dulu di menu Latihan, lalu posting ke sini.</div></div><button type="button" class="dc-sh-b p" id="dc-go">Buka Latihan</button><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+    var pk = paketSaya(), gl = daftarGame();
+    if (!pk.length && !gl.length) {
+      sheet('<div class="dc-center"><div style="font-size:46px">📝</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Belum ada kuis atau game</div><div class="dc-sh-s">Buat dulu di menu Latihan, lalu posting ke sini.</div></div><button type="button" class="dc-sh-b p" id="dc-go">Buka Latihan</button><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
       $('dc-x').onclick = tutupSheet; $('dc-go').onclick = function () { tutupSheet(); bukaLatihan(); };
       return;
     }
-    var opsi = pk.map(function (p, i) {
-      return '<option value="' + i + '">' + esc((p.mapel ? p.mapel + ' › ' : '') + (p.judul || 'Tanpa judul')) + ' (' + jumlahSoal(p) + ' soal)</option>';
-    }).join('');
-    var kelas = '';
+    var mode = pk.length ? 'kuis' : 'game', kelas = '';
     sheet('<div class="dc-sh-t"><span>📤</span> Posting ke Discover</div>' +
-      '<div class="dc-sh-s">Kuis yang diposting bisa dilihat dan diunduh oleh semua pengguna aplikasi.</div>' +
-      '<label class="dc-lbl">Pilih kuis</label><select id="dc-pk" class="dc-in">' + opsi + '</select>' +
+      '<div class="dc-sh-s">Yang diposting bisa dilihat dan diunduh oleh semua pengguna aplikasi.</div>' +
+      '<div class="dc-seg" id="dc-md"><button type="button" data-m="kuis"' + (pk.length ? '' : ' disabled') + '>📝 Kuis</button><button type="button" data-m="game"' + (gl.length ? '' : ' disabled') + '>🎮 Game</button></div>' +
+      '<label class="dc-lbl" id="dc-pl"></label><select id="dc-pk" class="dc-in"></select>' +
+      '<div id="dc-mp"><label class="dc-lbl">Mata pelajaran (opsional)</label><input id="dc-mpi" class="dc-in" type="text" maxlength="30" placeholder="Contoh: IPAS"></div>' +
       '<label class="dc-lbl">Nama guru</label><input id="dc-nm" class="dc-in" type="text" maxlength="40" placeholder="Contoh: Bu Rina" value="' + esc(baca(KEY_NAMA, '')) + '">' +
-      '<label class="dc-lbl">Kelas (opsional)</label><div class="dc-kel" id="dc-kl">' + KELAS.map(function (k) { return '<button type="button" data-k="' + k + '">' + k.replace('Kelas ', '') + (k === 'Umum' ? '' : '') + '</button>'; }).join('') + '</div>' +
+      '<label class="dc-lbl">Kelas (opsional)</label><div class="dc-kel" id="dc-kl">' + KELAS.map(function (k) { return '<button type="button" data-k="' + k + '">' + k.replace('Kelas ', '') + '</button>'; }).join('') + '</div>' +
       '<label class="dc-lbl">Deskripsi singkat (opsional)</label><textarea id="dc-ds" class="dc-in" maxlength="140" placeholder="Contoh: Latihan bab Gaya untuk persiapan PH"></textarea>' +
       '<button type="button" class="dc-sh-b p" id="dc-ok">🚀 Posting Sekarang</button><button type="button" class="dc-sh-b s" id="dc-x">Batal</button>');
+    function isi() {
+      [].forEach.call($('dc-md').children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === mode); });
+      $('dc-pl').textContent = mode === 'kuis' ? 'Pilih kuis' : 'Pilih game';
+      $('dc-mp').style.display = mode === 'game' ? 'block' : 'none';
+      if (mode === 'kuis') {
+        $('dc-pk').innerHTML = pk.map(function (p, i) { return '<option value="' + i + '">' + esc((p.mapel ? p.mapel + ' › ' : '') + (p.judul || 'Tanpa judul')) + ' (' + jumlahSoal(p) + ' soal)</option>'; }).join('');
+      } else {
+        var grup = {};
+        gl.forEach(function (g, i) { (grup[g.tipe] = grup[g.tipe] || []).push([g, i]); });
+        $('dc-pk').innerHTML = Object.keys(grup).map(function (t) {
+          return '<optgroup label="' + esc(GAME[t][2] + ' ' + GAME[t][1]) + '">' + grup[t].map(function (a) { return '<option value="' + a[1] + '">' + esc(a[0].judul) + '</option>'; }).join('') + '</optgroup>';
+        }).join('');
+      }
+    }
+    isi();
+    $('dc-md').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b || b.disabled) return; mode = b.getAttribute('data-m'); isi(); });
     $('dc-x').onclick = tutupSheet;
     $('dc-kl').addEventListener('click', function (e) {
       var b = e.target.closest('[data-k]'); if (!b) return;
@@ -483,43 +574,48 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
       [].forEach.call($('dc-kl').children, function (c) { c.classList.toggle('on', c.getAttribute('data-k') === kelas); });
     });
     $('dc-ok').onclick = function () {
-      var p = pk[parseInt($('dc-pk').value, 10)];
-      var nama = $('dc-nm').value.trim();
-      if (!p) return;
+      var nama = $('dc-nm').value.trim(), info;
       if (!nama) { toast('✍️ Isi nama guru dulu ya'); $('dc-nm').focus(); return; }
-      var kp = kunciPaket(p);
-      var dup = daftarSaya().filter(function (s) { return s.k === kp && items.some(function (x) { return x.kode === s.kode; }); })[0];
-      if (dup) { toast('ℹ️ Kuis ini sudah diposting. Tarik dulu yang lama jika ingin menggantinya.'); return; }
+      if (mode === 'kuis') {
+        var p = pk[parseInt($('dc-pk').value, 10)]; if (!p) return;
+        var salinan = JSON.parse(JSON.stringify(p)); delete salinan.uid;
+        info = { kunci: kunciPaket(p), judul: String(p.judul || ''), mapel: String(p.mapel || ''), data: salinan, jumlah: jumlahSoal(p), jenis: '' };
+      } else {
+        var g = gl[parseInt($('dc-pk').value, 10)]; if (!g) return;
+        var api = window[GAME[g.tipe][0]], paket = api && api.gqPaket ? api.gqPaket(g.id) : null; if (!paket) return;
+        info = { kunci: 'G|' + g.tipe + '|' + g.judul, judul: g.judul, mapel: $('dc-mpi').value.trim(), data: paket, jumlah: hitungGame(paket), jenis: 'game:' + g.tipe };
+      }
+      var dup = daftarSaya().filter(function (s) { return s.k === info.kunci && items.some(function (x) { return x.kode === s.kode; }); })[0];
+      if (dup) { toast('ℹ️ Ini sudah diposting. Tarik dulu yang lama jika ingin menggantinya.'); return; }
       tulis(KEY_NAMA, nama);
-      kirimPosting(p, { penulis: nama, kelas: kelas, deskripsi: $('dc-ds').value.trim() });
+      kirimPosting(info, { penulis: nama, kelas: kelas, deskripsi: $('dc-ds').value.trim() });
     };
   }
 
-  function kirimPosting(p, m) {
+  function kirimPosting(inf, m) {
     if (!O) return;
-    var salinan = JSON.parse(JSON.stringify(p));
-    delete salinan.uid;
-    if (JSON.stringify(salinan).length > 290000) {
-      sheet('<div class="dc-center"><div style="font-size:46px">⚠️</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Kuis terlalu besar</div><div class="dc-sh-s">Kurangi gambar di kuis ini, lalu coba lagi.</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+    var teksData = JSON.stringify(inf.data);
+    if (teksData.length > 290000) {
+      sheet('<div class="dc-center"><div style="font-size:46px">⚠️</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Terlalu besar</div><div class="dc-sh-s">Kurangi gambar di dalamnya, lalu coba lagi.</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
       $('dc-x').onclick = tutupSheet; return;
     }
     sheet('<div class="dc-center" style="padding:26px 0"><div class="dc-spin" style="width:34px;height:34px;border-width:4px;border-color:rgba(79,70,229,.25);border-top-color:#4f46e5"></div><div class="dc-sh-t" style="justify-content:center;margin-top:14px">Memposting…</div></div>');
-    var n = jumlahSoal(p);
     function coba(ulang) {
       var kode = O.acak();
+      var fl = {
+        judul: { stringValue: inf.judul },
+        data: { stringValue: teksData },
+        dibuat: { timestampValue: new Date().toISOString() },
+        publik: { booleanValue: true },
+        penulis: { stringValue: m.penulis },
+        mapel: { stringValue: inf.mapel },
+        kelas: { stringValue: m.kelas },
+        deskripsi: { stringValue: m.deskripsi },
+        jumlah: { integerValue: String(inf.jumlah) }
+      };
+      if (inf.jenis) fl.jenis = { stringValue: inf.jenis };
       return fetch(O.B + '?documentId=' + kode + '&key=' + O.K, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fields: {
-          judul: { stringValue: String(p.judul || '') },
-          data: { stringValue: JSON.stringify(salinan) },
-          dibuat: { timestampValue: new Date().toISOString() },
-          publik: { booleanValue: true },
-          penulis: { stringValue: m.penulis },
-          mapel: { stringValue: String(p.mapel || '') },
-          kelas: { stringValue: m.kelas },
-          deskripsi: { stringValue: m.deskripsi },
-          jumlah: { integerValue: String(n) }
-        } })
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fl })
       }).then(function (r) {
         if (r.ok) return kode;
         if (r.status === 409 && ulang < 4) return coba(ulang + 1);
@@ -527,12 +623,12 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
       });
     }
     coba(0).then(function (kode) {
-      var saya = daftarSaya(); saya.push({ kode: kode, k: kunciPaket(p) }); tulis(KEY_SAYA, saya);
-      items.unshift({ kode: kode, judul: String(p.judul || ''), penulis: m.penulis, mapel: String(p.mapel || ''), kelas: m.kelas, deskripsi: m.deskripsi, jumlah: n, dibuat: Date.now() });
+      var saya = daftarSaya(); saya.push({ kode: kode, k: inf.kunci }); tulis(KEY_SAYA, saya);
+      items.unshift({ kode: kode, judul: inf.judul, jenis: inf.jenis, penulis: m.penulis, mapel: inf.mapel, kelas: m.kelas, deskripsi: m.deskripsi, jumlah: inf.jumlah, dibuat: Date.now() });
       tulis(KEY_CACHE, items); terakhir = Date.now();
       gambarSemua();
-      sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Kuis berhasil diposting!</div>' +
-        '<div class="dc-sh-s">Sekarang kuismu muncul di Discover. Bagikan ke murid dengan sekali tekan.</div></div>' +
+      sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Berhasil diposting!</div>' +
+        '<div class="dc-sh-s">Sekarang muncul di Discover. Bagikan ke murid dengan sekali tekan.</div></div>' +
         '<button type="button" class="dc-sh-b p" id="dc-bg">🚀 Bagikan ke Murid</button><button type="button" class="dc-sh-b s" id="dc-x">Selesai</button>');
       $('dc-x').onclick = tutupSheet;
       $('dc-bg').onclick = function () { bagi(kode); };
@@ -568,10 +664,33 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
     };
   }
 
+  /* ---------- menu titik tiga ---------- */
+  function tutupPop() {
+    var p = $('dc-pop'); if (p) p.remove();
+    document.removeEventListener('click', luarPop, true);
+    window.removeEventListener('scroll', tutupPop, true);
+  }
+  function luarPop(e) { var p = $('dc-pop'); if (p && !p.contains(e.target)) { tutupPop(); e.stopPropagation(); e.preventDefault(); } }
+  function menu(k, el) {
+    tutupPop();
+    var x = cariItem(k); if (!x) return;
+    var aku = milikku(k), game = adalahGame(x), ada = game ? false : sudahUnduh(k);
+    function it(a, ico, t, d) { return '<button type="button" data-act="' + a + '"' + (d ? ' class="d"' : '') + '><i>' + ico + '</i>' + t + '</button>'; }
+    var isi = aku ? it('bagi', '🚀', 'Bagikan ke Murid') + it('tarik', '🗑️', 'Tarik dari Discover', 1)
+      : (ada ? it('buka', '✅', 'Buka di Latihan') : it('unduh', '⬇️', 'Unduh')) + it('bagi', '↗️', 'Bagikan');
+    var p = document.createElement('div');
+    p.id = 'dc-pop'; p.className = 'dc-pop gq-tampil-selalu'; p.style.visibility = 'hidden'; p.innerHTML = isi;
+    document.body.appendChild(p);
+    var r = el.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    var l = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)), t = r.bottom + 6;
+    if (t + h > window.innerHeight - 8) t = Math.max(8, r.top - h - 6);
+    p.style.left = l + 'px'; p.style.top = t + 'px'; p.style.visibility = '';
+    p.onclick = function (e) { var b = e.target.closest('[data-act]'); tutupPop(); if (b) aksi(b.getAttribute('data-act'), k); };
+    setTimeout(function () { document.addEventListener('click', luarPop, true); window.addEventListener('scroll', tutupPop, true); }, 0);
+  }
+
   /* ---------- klik di layar ---------- */
-  function klikLayar(e) {
-    var b = e.target.closest('[data-act]'); if (!b) return;
-    var a = b.getAttribute('data-act'), k = b.getAttribute('data-k');
+  function aksi(a, k) {
     if (a === 'unduh') unduh(k);
     else if (a === 'bagi') bagi(k);
     else if (a === 'tarik') tarik(k);
@@ -579,11 +698,21 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
     else if (a === 'ulang') muat(true);
     else if (a === 'posting') bukaPosting();
     else if (a === 'reset') {
-      f = { q: '', kelas: '', mapel: '' };
+      f = { q: '', kelas: '', mapel: '', jenis: '' };
       var q = $('dc-q'); if (q) q.value = '';
       var sx = $('dc-sx'); if (sx) sx.style.display = 'none';
       gambarChip(); gambarDaftar();
     }
+  }
+  function klikLayar(e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) {
+      var c = e.target.closest('.dc-card');
+      if (c) menu(c.getAttribute('data-k'), c.querySelector('.dc-more') || c);
+      return;
+    }
+    var a = b.getAttribute('data-act'), k = b.getAttribute('data-k');
+    if (a === 'menu') menu(k, b); else aksi(a, k);
   }
 
   /* ---------- pintu masuk dari bar bawah ---------- */
