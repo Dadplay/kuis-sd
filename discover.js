@@ -1033,18 +1033,10 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       setTimeout(function () { tanyaPapan(kode, dd, e, p.judul); }, 1800);
     }
   }
-  function tanyaPapan(kode, dd, e, judul) {
-    sheet('<div class="dc-center"><div style="font-size:44px">🏆</div><div class="dc-sh-t" style="justify-content:center;margin-top:4px">Masuk Peringkat?</div>' +
-      '<div class="dc-sh-s">Skormu <b>' + e.skor + '</b> di “' + esc(judul) + '” bisa tampil di 10 besar. Pakai nama panggilan saja ya.</div></div>' +
-      '<label class="dc-lbl">Tampil sebagai</label><input id="dc-pn" class="dc-in" type="text" maxlength="30" autocomplete="off" value="' + esc(e.nama) + '">' +
-      '<button type="button" class="dc-sh-b p" id="dc-pk-ok">🏆 Kirim ke Peringkat</button><button type="button" class="dc-sh-b s" id="dc-x">Lewati</button>');
-    $('dc-x').onclick = tutupSheet;
-    $('dc-pk-ok').onclick = function () {
-      var nm = bersihNama($('dc-pn').value);
-      if (!nm) { $('dc-pn').focus(); return; }
-      e.nama = nm; dd.nama = nm; tutupSheet();
-      jalankan({ j: 'kuis', kode: kode, kelas: false, d: dd, e: e });
-    };
+  /* skor kuis langsung dikirim ke peringkat (tanpa dialog); nama dari murid, bila kosong "Siswa" */
+  function tanyaPapan(kode, dd, e) {
+    e.nama = bersihNama(e.nama) || 'Siswa'; dd.nama = e.nama;
+    jalankan({ j: 'kuis', kode: kode, kelas: false, d: dd, e: e });
   }
   var asliKirim = window.kirimKeAnalisis;
   window.kirimKeAnalisis = function (d) {
