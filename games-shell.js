@@ -174,3 +174,46 @@
     }
   };
 })();
+
+/* Asal layar: game / kuis yang dibuka dari Discover kembali ke Discover saat keluar (dan Beranda tidak kosong) */
+(function () {
+  var GAME = ['gq-games', 'gq-spinner', 'gq-tiles', 'gq-tembak', 'gq-tembaksalah', 'gq-susun', 'gq-memori', 'gq-kata', 'gq-tangga'];
+  var KUIS = ['gq-start', 'gq-play', 'gq-result', 'gq-report'];
+  var kini = '', asal = '', tunggu = 0;
+  function dalam(x) { return GAME.indexOf(x) > -1 || KUIS.indexOf(x) > -1; }
+  function cek() {
+    tunggu = 0;
+    var e = document.querySelector('.gq-screen.gq-active'), id = e ? e.id : '';
+    if (!id || id === kini) return;
+    if (dalam(id)) { if (!dalam(kini)) asal = kini; } else asal = '';
+    kini = id;
+  }
+  function keDiscover() {
+    if (asal !== 'gq-discover' || typeof window.bukaDiscover !== 'function') return false;
+    asal = ''; window.bukaDiscover(); return true;
+  }
+  function pasang() {
+    new MutationObserver(function () { if (!tunggu) tunggu = requestAnimationFrame(cek); })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    cek();
+    ['RandomCard', 'Spinner', 'Tiles', 'Tembak', 'TembakSalah', 'Susun', 'Memori', 'KataAcak', 'Tangga'].forEach(function (ns) {
+      var M = window[ns]; if (!M) return;
+      ['keluar', 'keluarMain', 'ke'].forEach(function (f) {
+        var asli = M[f]; if (typeof asli !== 'function') return;
+        M[f] = function (a) {
+          var r = asli.apply(this, arguments);
+          if (f === 'keluar' || (f === 'keluarMain' && a === true) || (f === 'ke' && a === 'daftar')) keDiscover();
+          return r;
+        };
+      });
+    });
+    /* tombol Beranda setelah kuis: dari Discover kembali ke Discover; kunci awal #gq-home dilepas agar tidak kosong */
+    var asliB = window.bukaBeranda;
+    window.bukaBeranda = function () {
+      if (keDiscover()) return;
+      var k = document.getElementById('kunci-awal-home'); if (k) k.textContent = '';
+      if (asliB) return asliB.apply(this, arguments);
+    };
+  }
+  if (document.readyState === 'complete') pasang(); else window.addEventListener('load', pasang);
+})();

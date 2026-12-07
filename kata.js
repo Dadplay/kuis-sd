@@ -312,7 +312,7 @@
     var o = document.createElement('div'); o.id = 'gq-kt-play'; o.className = 'gq-tampil-selalu'; o.setAttribute('data-v', '2');
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(circle at 20% 0%,#0f766e 0,#042f2e 62%);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
-      '<div class="kt-hd"><button type="button" id="gq-opt-kt-x" class="kt-rb" data-hening="1" onclick="KataAcak.keluarMain()">✕</button>' +
+      '<div class="kt-hd"><button type="button" id="gq-opt-kt-x" class="kt-rb" data-hening="1" onclick="KataAcak.keluarMain(true)">✕</button>' +
       '<div>📝 <b id="kt-i">1</b>/' + s.items.length + '</div><div id="kt-y"></div><div>⭐ <b id="kt-k">0</b></div>' +
       '<button type="button" id="gq-opt-kt-sd" class="kt-rb" data-hening="1">' + (suaraOn ? '🔊' : '🔇') + '</button></div>' +
       '<div class="kt-tm"><div style="font-size:16px;">⏱️</div><div class="kt-tb"><div id="kt-tf"></div></div><b id="kt-tt" style="min-width:34px;text-align:right;font-size:15px;">0</b></div>' +

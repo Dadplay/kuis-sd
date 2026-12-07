@@ -1466,7 +1466,7 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(13,148,136,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(4,120,87,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;color:#fff;">' +
-      '<button type="button" id="gq-opt-tl-x" data-hening="1" onclick="Tiles.keluarMain()" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
+      '<button type="button" id="gq-opt-tl-x" data-hening="1" onclick="Tiles.keluarMain(true)" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
       '<div style="flex:1;font-weight:900;font-size:clamp(17px,2vw,30px);">Skor <span id="tl-skor">0</span></div><div id="tl-no" style="font-size:clamp(12px,1.3vw,20px);opacity:.85;">Soal 1/' + s.list.length + '</div></div>' +
       '<div id="tl-q" style="margin:0 10px;background:#fff;color:#1e1b4b;border-radius:14px;padding:clamp(10px,1.2vw,20px) clamp(12px,1.6vw,26px);font-weight:800;font-size:clamp(15px,2vw,30px);line-height:1.4;max-height:30vh;overflow-y:auto;text-align:center;word-break:break-word;"></div>' +
       '<div id="tl-field" style="position:relative;flex:1;min-height:0;margin:10px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.06);">' +
@@ -2076,7 +2076,7 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(234,88,12,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(194,65,12,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:clamp(12.5px,1.4vw,20px);font-weight:800;">' +
-      '<button type="button" id="gq-opt-tk-x" data-hening="1" onclick="Tembak.keluarMain()" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
+      '<button type="button" id="gq-opt-tk-x" data-hening="1" onclick="Tembak.keluarMain(true)" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
       '<div style="flex:1;text-align:center;">✅ <b id="tk-b" style="font-size:clamp(16px,1.8vw,26px);">0</b>/' + s.list.length + '</div>' +
       '<div style="flex:1;text-align:center;">❌ <b id="tk-s" style="font-size:clamp(16px,1.8vw,26px);">0</b></div>' +
       '<div style="flex:1;text-align:center;">🔹 <b id="tk-p" style="font-size:clamp(16px,1.8vw,26px);">' + s.peluru + '</b></div></div>' +
@@ -2729,7 +2729,7 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(219,39,119,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(157,23,77,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:clamp(12.5px,1.4vw,20px);font-weight:800;">' +
-      '<button type="button" id="gq-opt-ts-x" data-hening="1" onclick="TembakSalah.keluarMain()" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
+      '<button type="button" id="gq-opt-ts-x" data-hening="1" onclick="TembakSalah.keluarMain(true)" style="width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(18px,2vw,28px);font-weight:900;cursor:pointer;">✕</button>' +
       '<div style="flex:1;text-align:center;">✅ <b id="ts-b" style="font-size:clamp(16px,1.8vw,26px);">0</b></div>' +
       '<div style="flex:1;text-align:center;">❌ <b id="ts-s" style="font-size:clamp(16px,1.8vw,26px);">0</b>/' + s.mx + '</div>' +
       '<div style="flex:1;text-align:center;">📄 <b id="ts-p" style="font-size:clamp(16px,1.8vw,26px);">' + s.list.length + '</b></div></div>' +
@@ -3376,7 +3376,7 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(217,119,6,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(180,83,9,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:12.5px;font-weight:800;">' +
-      '<button type="button" id="gq-opt-sn-x" data-hening="1" onclick="Susun.keluarMain()" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
+      '<button type="button" id="gq-opt-sn-x" data-hening="1" onclick="Susun.keluarMain(true)" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
       '<div style="flex:1;text-align:center;">📝 <b id="sn-i" style="font-size:16px;">1</b>/' + items.length + '</div>' +
       '<div style="flex:1;text-align:center;">✅ <b id="sn-b" style="font-size:16px;">0</b></div>' +
       '<div style="flex:1;text-align:center;">⭐ <b id="sn-k" style="font-size:16px;">0</b></div></div>' +
@@ -4019,7 +4019,7 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(110% 60% at 50% -8%,rgba(37,99,235,.42) 0,transparent 62%),radial-gradient(80% 50% at 100% 100%,rgba(30,58,138,.5) 0,transparent 60%),#090c18;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff;font-size:12.5px;font-weight:800;">' +
-      '<button type="button" id="gq-opt-mm-x" data-hening="1" onclick="Memori.keluarMain()" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
+      '<button type="button" id="gq-opt-mm-x" data-hening="1" onclick="Memori.keluarMain(true)" style="width:44px;height:44px;flex:0 0 auto;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
       '<div style="flex:1;text-align:center;">🃏 <b id="mm-r" style="font-size:16px;">1</b>/' + rounds.length + '</div>' +
       '<div style="flex:1;text-align:center;">✅ <b id="mm-b" style="font-size:16px;">0</b>/' + a.isi + '</div>' +
       '<div style="flex:1;text-align:center;">⭐ <b id="mm-s" style="font-size:16px;">0</b></div></div>' +
@@ -4564,50 +4564,17 @@
   function tstr(a) { return a == null ? '-' : a + '%'; }
 
   /* ---------- nama pemain: anggota kelas + nama yang pernah main ---------- */
-  function namaSaran() {
-    var out = [], seen = {};
-    function tambah(n) { n = bersihNama(n); var k = kunci(n); if (n && !seen[k]) { seen[k] = 1; out.push(n); } }
-    try {
-      var a = typeof window.bacaAnggota === 'function' ? window.bacaAnggota() : { kelas: [] };
-      (a.kelas || []).forEach(function (k) { (k.siswa || []).forEach(function (s) { tambah(s.nama); }); });
-    } catch (e) {}
-    R.slice().reverse().forEach(function (r) { tambah(r.n); });
-    return out;
-  }
   function namaAwal() {
     try { var s = typeof window.bacaSiswaAktif === 'function' ? window.bacaSiswaAktif() : null; if (s && s.nama) return bersihNama(s.nama); } catch (e) {}
     try { return bersihNama(localStorage.getItem(KN) || ''); } catch (e) { return ''; }
   }
 
-  /* ---------- dialog "Siapa yang main?" setelah game selesai ---------- */
-  function tanyaNama(rec) {
-    var lama = $('rg-tanya'); if (lama) lama.remove();
-    var saran = namaSaran(), cepat = R.length || saran.length ? saran.slice(0, 8) : [];
-    var o = document.createElement('div'); o.id = 'rg-tanya'; o.className = 'gq-tampil-selalu';
-    o.style.cssText = 'position:fixed;inset:0;z-index:100070;background:rgba(15,23,42,.8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
-    o.innerHTML = '<div style="background:#fff;color:#1e1b4b;width:100%;max-width:380px;max-height:92vh;overflow-y:auto;border-radius:22px;padding:18px;box-sizing:border-box;text-align:center;">' +
-      '<div style="font-size:34px;">📜</div><div style="font-size:17px;font-weight:900;margin:2px 0;">Simpan skor ke Riwayat?</div>' +
-      '<div style="font-size:12.5px;color:#64748b;margin-bottom:10px;">' + GAME[rec.g][0] + ' ' + esc(GAME[rec.g][1]) + ' • Skor <b>' + rec.s + '</b></div>' + ((window.GQ_PAPAN_ADA && window.GQ_PAPAN_ADA(rec)) ? '<div style="font-size:12px;font-weight:800;color:#b45309;background:#fef3c7;border-radius:10px;padding:7px 10px;margin:-2px 0 10px;">🏆 Skor ini juga ikut ke Peringkat Discover</div>' : '') +
-      '<input id="rg-nama" list="rg-dl" maxlength="30" autocomplete="off" placeholder="Ketik nama pemain" value="' + esc(namaAwal()) + '" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #c7d2fe;border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:#1e1b4b;">' +
-      '<datalist id="rg-dl">' + saran.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
-      (cepat.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;">' + cepat.map(function (n, i) { return '<button type="button" data-i="' + i + '" style="border:none;background:#eef2ff;color:#3730a3;border-radius:99px;padding:8px 12px;font-size:12.5px;font-weight:800;min-height:36px;">' + esc(n) + '</button>'; }).join('') + '</div>' : '') +
-      '<div style="display:flex;gap:8px;margin-top:14px;"><button type="button" id="rg-skip" style="flex:1;min-height:48px;border:none;border-radius:14px;background:#f1f5f9;color:#475569;font-weight:800;font-size:14px;">Lewati</button>' +
-      '<button type="button" id="rg-ok" style="flex:2;min-height:48px;border:none;border-radius:14px;background:#4f46e5;color:#fff;font-weight:900;font-size:14px;">💾 Simpan</button></div></div>';
-    document.body.appendChild(o);
-    var inp = $('rg-nama');
-    o.onclick = function (e) {
-      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
-      if (b.dataset && b.dataset.i != null) { inp.value = cepat[+b.dataset.i]; return; }
-      if (b.id === 'rg-skip') { o.remove(); return; }
-      if (b.id === 'rg-ok') {
-        var n = bersihNama(inp.value);
-        if (!n) { inp.style.borderColor = '#ef4444'; inp.focus(); return; }
-        rec.n = n; R.push(rec); simpan();
-        try { if (window.GQ_PAPAN_GAME) window.GQ_PAPAN_GAME(rec); } catch (x) {}
-        try { localStorage.setItem(KN, n); } catch (x) {}
-        o.remove();
-      }
-    };
+  /* skor langsung tersimpan otomatis (tanpa dialog). Nama: siswa aktif / nama terakhir, bila kosong "Siswa" */
+  function simpanOtomatis(rec) {
+    rec.n = namaAwal() || 'Siswa';
+    R.push(rec); simpan();
+    try { if (window.GQ_PAPAN_GAME) window.GQ_PAPAN_GAME(rec); } catch (x) {}
+    try { localStorage.setItem(KN, rec.n); } catch (x) {}
   }
 
   /* dipanggil dari akhir tiap game */
@@ -4617,7 +4584,7 @@
       if (d.ref) { if (d.ref._rg) return; d.ref._rg = 1; }
       muat();
       var rec = { i: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), n: '', g: d.g, j: String(d.j || '').slice(0, 60), s: Math.round(+d.s || 0), b: Math.max(0, Math.round(+d.b || 0)), x: Math.max(0, Math.round(+d.x || 0)), m: d.m ? 1 : 0 };
-      setTimeout(function () { tanyaNama(rec); }, 700);
+      simpanOtomatis(rec);
     } catch (e) {}
   }
 
