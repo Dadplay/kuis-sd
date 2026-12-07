@@ -4827,6 +4827,7 @@ function _bukaMenuPause() {
   // Timer dibiarkan tetap berjalan (tidak ada jeda) agar anti-curang
   var ov = document.createElement('div');
   ov.id = 'gq-pause-modal';
+  ov.className = 'gq-tampil-selalu'; /* jangan ikut tersembunyi oleh kunci awal halaman */
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   ov.innerHTML =
     '<div style="width:100%;max-width:360px;background:#fff;color:#1e1b4b;border-radius:24px;padding:22px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);">' +

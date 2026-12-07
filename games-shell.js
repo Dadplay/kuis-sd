@@ -145,13 +145,15 @@
     var A = window[ns]; if (!A) return;
     var it = [['edit', '✏️', 'Edit game'], ['duplikat', '📑', 'Duplikat game'], ['pindahGame', '📂', 'Pindahkan ke dek'], ['ekspor', '📤', 'Ekspor game ini'], ['hapus', '🗑️', 'Hapus', 'x']]
       .filter(function (x) { return typeof A[x[0]] === 'function'; });
+    var post = window.GQ_POSTING_GAME && window.GQ_POSTING_GAME(ns, id);
+    if (post) it.unshift(['_post', '🚀', 'Posting ke Discover']);
     var o = $('gs-sheet'); if (o) o.remove();
     o = document.createElement('div'); o.id = 'gs-sheet'; o.className = 'gq-tampil-selalu';
     o.innerHTML = '<div class="gs-sh"><i class="gs-grip"></i><div class="gs-sht">' + esc(st(ns).t[id] || '') + '</div>' +
       it.map(function (x) { return '<button type="button" class="gs-row ' + (x[3] || '') + '" data-f="' + x[0] + '"><i>' + x[1] + '</i>' + x[2] + '</button>'; }).join('') + '</div>';
     o.onclick = function (e) {
       var b = e.target.closest ? e.target.closest('[data-f]') : null;
-      if (b || e.target === o) { o.remove(); if (b) A[b.getAttribute('data-f')](id); }
+      if (b || e.target === o) { o.remove(); if (b) { var f = b.getAttribute('data-f'); if (f === '_post') post(); else A[f](id); } }
     };
     document.body.appendChild(o);
   }

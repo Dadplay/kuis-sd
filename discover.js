@@ -333,7 +333,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     });
     sx.onclick = function () { q.value = ''; f.q = ''; sx.style.display = 'none'; gambarDaftar(); q.focus(); };
     $('dc-refresh').onclick = function () { muat(true); };
-    if (GURU) $('dc-post').onclick = bukaPosting;
+    if (GURU) $('dc-post').onclick = function () { bukaPosting(); };
     var kd = $('dc-kode'), mk = $('dc-masuk');
     function masukKode() {
       var v = kd.value.trim().toUpperCase().replace(/[\s-]/g, '');
@@ -365,6 +365,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     return {
       kode: String(doc.name || '').split('/').pop(),
       judul: s('judul'), jenis: s('jenis'), penulis: s('penulis'), mapel: s('mapel'), kelas: s('kelas'), deskripsi: s('deskripsi'),
+      pratinjau: !!(fl.pratinjau && fl.pratinjau.booleanValue),
       jumlah: fl.jumlah && fl.jumlah.integerValue != null ? parseInt(fl.jumlah.integerValue, 10) || 0 : 0,
       dibuat: fl.dibuat && fl.dibuat.timestampValue ? Date.parse(fl.dibuat.timestampValue) || 0 : 0
     };
@@ -385,7 +386,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       body: JSON.stringify({ structuredQuery: {
         from: [{ collectionId: 'dek' }],
         where: { fieldFilter: { field: { fieldPath: 'publik' }, op: 'EQUAL', value: { booleanValue: true } } },
-        select: { fields: ['judul', 'penulis', 'mapel', 'kelas', 'deskripsi', 'jumlah', 'dibuat', 'jenis'].map(function (x) { return { fieldPath: x }; }) },
+        select: { fields: ['judul', 'penulis', 'mapel', 'kelas', 'deskripsi', 'jumlah', 'dibuat', 'jenis', 'pratinjau'].map(function (x) { return { fieldPath: x }; }) },
         limit: 100
       } })
     }).then(function (r) {
@@ -397,6 +398,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       baru = baru.filter(function (x) { return x.kode && x.judul; }).sort(function (a, b) { return b.dibuat - a.dibuat; });
       items = baru; terakhir = Date.now();
       tulis(KEY_CACHE, items);
+      if ((arr || []).length >= 100) return; /* daftar terpotong: jangan buang catatan postingan sendiri */
       var saya = daftarSaya().filter(function (s) { return s.akses === 'kelas' || items.some(function (x) { return x.kode === s.kode; }); });
       if (saya.length !== daftarSaya().length) tulis(KEY_SAYA, saya);
     }).catch(function (e) {
@@ -630,15 +632,24 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
   /* ---------- guru: posting ---------- */
   var KELAS = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6', 'Umum'];
   var KET_AKSES = { publik: 'Tampil di Discover dan bisa diunduh semua pengguna aplikasi.', kelas: 'Tidak tampil di Discover. Hanya murid yang kamu beri kode yang bisa memakai, dan hasil mereka masuk ke Analisis Kelas-mu.' };
-  function bukaPosting() {
-    var pk = paketSaya(), gl = daftarGame();
-    if (!pk.length && !gl.length) {
+  /* yang boleh diposting: bukan unduhan terkunci, bukan isi dek ber-PIN, bukan game unduhan */
+  function bisaPostingKuis(p) { return !!p && !terkunciEdit(p) && !(window.cekDekTerkunci && window.cekDekTerkunci(String(p.mapel || 'Umum').trim())); }
+  function bisaPostingGame(g) { return !baca(KEY_PETA, {})[g.tipe + '|' + kunciJudul(g.judul)]; }
+  window.GQ_POSTING_GAME = function (ns, id) {
+    if (!GURU || !O) return null;
+    var g = daftarGame().filter(bisaPostingGame).filter(function (x) { return GAME[x.tipe][0] === ns && String(x.id) === String(id); })[0];
+    return g ? function () { bukaPosting(g); } : null;
+  };
+  function bukaPosting(awal) {
+    var pk = paketSaya(), gl = daftarGame().filter(bisaPostingGame);
+    if (!items.length) items = baca(KEY_CACHE, []);
+    if (!pk.filter(bisaPostingKuis).length && !gl.length) {
       sheet('<div class="dc-center"><div style="font-size:46px">📝</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Belum ada kuis atau game</div><div class="dc-sh-s">Buat dulu di menu Latihan, lalu posting ke sini.</div></div><button type="button" class="dc-sh-b p" id="dc-go">Buka Latihan</button><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
       $('dc-x').onclick = tutupSheet; $('dc-go').onclick = function () { tutupSheet(); bukaLatihan(); };
       return;
     }
-    var kelas = '', akses = 'publik', kuota = null;
-    var opsi = pk.map(function (p, i) { return ['k' + i, p.judul]; }).concat(gl.map(function (g, i) { return ['g' + i, g.judul]; }));
+    var kelas = '', akses = 'publik', kuota = null, izin = { pratinjau: false, edit: false };
+    var opsi = pk.map(function (p, i) { return ['k' + i, p.judul, p]; }).filter(function (o) { return bisaPostingKuis(o[2]); }).concat(gl.map(function (g, i) { return ['g' + i, g.judul]; }));
     sheet('<div class="dc-sh-t"><span>📤</span> Posting</div>' +
       '<label class="dc-lbl">Pilih judul</label><select id="dc-pk" class="dc-in">' + opsi.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1] || 'Tanpa judul') + '</option>'; }).join('') + '</select>' +
       '<div class="dc-meta" id="dc-lb" style="margin-top:8px"></div>' +
@@ -648,6 +659,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       '<div class="dc-akses" id="dc-ak"><button type="button" data-a="publik" class="on"><i>🌍</i><span><b>Publik</b><small>Tampil di Discover</small></span></button>' +
         '<button type="button" data-a="kelas"><i>🔑</i><span><b>Kode Kelas</b><small>Tersembunyi</small></span></button></div>' +
       '<div class="dc-sh-s" id="dc-aks" style="margin:6px 2px 0">' + KET_AKSES.publik + '</div>' +
+      '<label class="dc-lbl">Izin untuk orang lain (ketuk untuk mengubah)</label><div class="dc-akses" id="dc-iz"></div>' +
       '<label class="dc-lbl">Kelas (opsional)</label><div class="dc-kel" id="dc-kl">' + KELAS.map(function (k) { return '<button type="button" data-k="' + k + '">' + k.replace('Kelas ', '') + '</button>'; }).join('') + '</div>' +
       '<label class="dc-lbl">Deskripsi singkat (opsional)</label><textarea id="dc-ds" class="dc-in" maxlength="140" rows="2" placeholder="Contoh: Latihan bab Gaya untuk persiapan PH"></textarea>' +
       '<div class="dc-quota" id="dc-quota" style="margin:12px 0 0"><span class="dc-spin dc-spin-d"></span><span>Mengecek kuota posting…</span></div>' +
@@ -661,7 +673,19 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
         h = '<span class="dc-pill">' + GAME[s.g.tipe][2] + ' ' + GAME[s.g.tipe][1] + '</span>' + (pq ? '<span class="dc-pill">❓ ' + hitungGame(pq) + ' soal</span>' : '');
       }
       $('dc-lb').innerHTML = h; $('dc-mp').style.display = s.g ? '' : 'none';
+      gambarIzin();
     }
+    function gambarIzin() {
+      var game = !!pilih().g;
+      $('dc-iz').innerHTML = [['pratinjau', '🙈', '👀', 'Pratinjau soal'], ['edit', '🔒', '✏️', 'Edit & salin']].filter(function (a) { return !(game && a[0] === 'edit'); }).map(function (a) {
+        var on = izin[a[0]];
+        return '<button type="button" data-i="' + a[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><i>' + a[on ? 2 : 1] + '</i><span><b>' + a[3] + '</b><small>' + (on ? 'Diizinkan' : 'Terkunci') + '</small></span></button>';
+      }).join('');
+    }
+    $('dc-iz').onclick = function (e) { var b = e.target.closest('[data-i]'); if (!b) return; var i = b.getAttribute('data-i'); izin[i] = !izin[i]; gambarIzin(); };
+    /* dibuka dari menu ⋮: judulnya langsung terpilih */
+    if (typeof awal === 'number') $('dc-pk').value = 'k' + awal;
+    else if (awal && awal.tipe) gl.forEach(function (g, i) { if (g.tipe === awal.tipe && g.id === awal.id) $('dc-pk').value = 'g' + i; });
     label(); $('dc-pk').onchange = label;
     sisaKuota().then(function (k) {
       kuota = k;
@@ -688,7 +712,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       var nama = $('dc-nm').value.trim(), info, s = pilih();
       if (!nama) { toast('✍️ Isi nama guru dulu ya'); $('dc-nm').focus(); return; }
       if (s.p) {
-        var p = s.p, salinan = JSON.parse(JSON.stringify(p)); delete salinan.uid; salinan.akses = akses;
+        var p = s.p, salinan = JSON.parse(JSON.stringify(p)); delete salinan.uid; salinan.akses = akses; salinan.izinEdit = izin.edit;
         info = { kunci: kunciPaket(p), judul: String(p.judul || ''), mapel: String(p.mapel || ''), data: salinan, jumlah: jumlahSoal(p), jenis: '' };
       } else {
         var g = s.g, api = window[GAME[g.tipe][0]], paket = api && api.gqPaket ? api.gqPaket(g.id) : null; if (!paket) return;
@@ -700,7 +724,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
         if (dup) { toast('ℹ️ Ini sudah diposting. Tarik dulu yang lama jika ingin menggantinya.'); return; }
       }
       tulis(KEY_NAMA, nama);
-      kirimPosting(info, { penulis: nama, kelas: kelas, deskripsi: $('dc-ds').value.trim(), akses: akses });
+      kirimPosting(info, { penulis: nama, kelas: kelas, deskripsi: $('dc-ds').value.trim(), akses: akses, pratinjau: izin.pratinjau });
     };
   }
 
@@ -721,6 +745,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
         dibuat: { timestampValue: new Date().toISOString() },
         publik: { booleanValue: m.akses === 'publik' },
         akses: { stringValue: m.akses },
+        pratinjau: { booleanValue: m.pratinjau },
         penulis: { stringValue: m.penulis },
         mapel: { stringValue: inf.mapel },
         kelas: { stringValue: m.kelas },
@@ -741,7 +766,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       tambahKuotaLokal();
       simpanSaya(kode, inf, m, m.akses);
       if (m.akses === 'publik') {
-        items.unshift({ kode: kode, judul: inf.judul, jenis: inf.jenis, penulis: m.penulis, mapel: inf.mapel, kelas: m.kelas, deskripsi: m.deskripsi, jumlah: inf.jumlah, dibuat: Date.now() });
+        items.unshift({ kode: kode, judul: inf.judul, jenis: inf.jenis, penulis: m.penulis, mapel: inf.mapel, kelas: m.kelas, deskripsi: m.deskripsi, jumlah: inf.jumlah, pratinjau: m.pratinjau, dibuat: Date.now() });
         tulis(KEY_CACHE, items); terakhir = Date.now();
       } else { setTab('kelasku'); }
       gambarSemua();
@@ -801,7 +826,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     var x = infoItem(k); if (!x) return;
     var aku = milikku(k), game = adalahGame(x), ada = game ? false : sudahUnduh(k), kelasMode = x.akses === 'kelas';
     function it(a, ico, t, d) { return '<button type="button" data-act="' + a + '"' + (d ? ' class="d"' : '') + '><i>' + ico + '</i>' + t + '</button>'; }
-    var isi = it('soal', '👀', 'Pratinjau Soal') + (aku
+    var isi = (bolehLihat(k) ? it('soal', '👀', 'Pratinjau Soal') : '') + (aku
       ? it('bagi', '🚀', 'Bagikan ke Murid') + it('hasil', '📊', 'Hasil Murid') + it('papan', '🏆', 'Peringkat 10 Besar') + it('salin', '🔑', 'Salin Kode') +
         (kelasMode ? it('hapusdaftar', '🧹', 'Hapus dari Daftar', 1) : it('tarik', '🗑️', 'Tarik dari Discover', 1))
       : it('main', '▶️', 'Main Sekarang') + (ada ? it('buka', '✅', 'Buka di Latihan') : it('unduh', '⬇️', 'Unduh')) + it('papan', '🏆', 'Peringkat 10 Besar') + it('bagi', '↗️', 'Bagikan'));
@@ -1266,10 +1291,13 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
   window.GQ_DISCOVER_AMBIL = function (k) { unduh(k, true); };
 
   /* ---------- dari tautan / kode: langsung masuk ke kuis atau game-nya ---------- */
+  /* masuk langsung lewat tautan: lepas kunci awal, agar dialog/jendela jeda tidak ikut tersembunyi */
+  function bukaKunci() { var k = $('kunci-awal-home'); if (k) k.remove(); }
   function bukaKuisLangsung(kode, sem) {
     var i = paketSaya().findIndex(function (x) { return x.uid === 'o_' + kode; });
     if (i < 0 || typeof window.pilihDanMain !== 'function' || !window.muatPaketBaruKeMesin) return bukaLatihan();
     if (!sem) tabKuis = 'unduh';
+    bukaKunci();
     window.pilihDanMain(i);
     toast(paketSaya()[i].akses === 'kelas' ? '🔑 Kuis kelas: hasilmu akan dikirim ke gurumu' : sem ? '▶ Main langsung · tidak disimpan' : '📥 Kuis tersimpan di Latihan › Diunduh');
   }
@@ -1277,6 +1305,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     var inf = GAME[tipe], A = inf && window[inf[0]], k = kunciJudul(judul), GS = window.GameShell;
     var g = A && A.gqDaftar && A.gqDaftar().filter(function (x) { return kunciJudul(x.judul) === k; }).pop();
     if (!g || !GS) return false;
+    bukaKunci();
     if (A === window.RandomCard) { window.bukaGames(); A.ke('daftar'); } else A.buka();
     GS.tab(inf[0], 'unduh');
     GS.main(inf[0], g.id);
@@ -1287,7 +1316,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     return !!t && bukaGameLangsung(t.split('|')[0], t.slice(t.indexOf('|') + 1));
   }
 
-  /* ---------- MAIN SEKARANG: pratinjau, lalu unduh sementara di balik layar (dihapus otomatis setelah selesai) ---------- */
+  /* ---------- MAIN SEKARANG: pratinjau, lalu unduh sementara di balik layar (dibersihkan diam-diam setelah selesai) ---------- */
   var KEM = 'gq_discover_sementara';
   var LAYAR_GAME = { RANDOMCARD_V1: 'gq-games', SPINNER_V1: 'gq-spinner', TILES_V1: 'gq-tiles', TEMBAK_V1: 'gq-tembak', TEMBAKSALAH_V1: 'gq-tembaksalah', SUSUN_V1: 'gq-susun', MEMORI_V1: 'gq-memori', KATAACAK_V1: 'gq-kata', TANGGA_V1: 'gq-tangga', MENARA_V1: 'gq-menara' };
   function tandaSem(j, judul, kode, tipe) { var a = baca(KEM, []); a.push({ j: j, judul: judul, kode: kode, tipe: tipe || '', t: Date.now() }); tulis(KEM, a); }
@@ -1298,23 +1327,19 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     return ada('#' + (LAYAR_GAME[s.tipe] || 'x') + '.gq-active') || ada('[id^="gq-"][id$="-play"]:not(.gq-screen),[id^="gq-"][id$="-dlg"],#gq-sp-q');
   }
   function hapusSem(s) {
-    var salinan, pulih;
     if (s.j === 'kuis') {
       var P = paketSaya(), i = P.findIndex(function (x) { return x.uid === 'o_' + s.kode; });
       if (i < 0) return;
-      salinan = P.splice(i, 1)[0]; window.tulisSimpanan('gq_paket_soal', P);
+      P.splice(i, 1); window.tulisSimpanan('gq_paket_soal', P);
       if (typeof window.renderBeranda === 'function') window.renderBeranda();
-      pulih = function () { paketSaya().push(salinan); window.tulisSimpanan('gq_paket_soal', paketSaya()); window.renderBeranda(); toast('💾 Kuis disimpan di Latihan › Diunduh'); };
     } else {
       var inf = GAME[s.tipe], A = inf && window[inf[0]], k = kunciJudul(s.judul);
       var g = A && A.gqHapus && A.gqDaftar().filter(function (x) { return kunciJudul(x.judul) === k; }).pop();
       if (!g) return;
-      salinan = A.gqPaket(g.id); A.gqHapus(g.id);
+      A.gqHapus(g.id);
       var p = baca(KEY_PETA, {}); delete p[s.tipe + '|' + k]; tulis(KEY_PETA, p);
       tulis(KEY_GUNDUH, baca(KEY_GUNDUH, []).filter(function (x) { return x !== s.kode; }));
-      pulih = function () { terimaGame(salinan, s.kode, s.judul); };
     }
-    toastAksi('🧹 “' + s.judul + '” dihapus otomatis', '💾 Simpan', pulih);
   }
   function sapuSementara() {
     var a = baca(KEM, []); if (!a.length || $('rg-tanya')) return;
@@ -1323,9 +1348,8 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
   }
   setInterval(sapuSementara, 3000); setTimeout(sapuSementara, 1500);
 
-  /* ---------- PRATINJAU SOAL: lihat contoh soal sebelum memilih (kunci disembunyikan dulu) ---------- */
+  /* ---------- PRATINJAU SOAL: lihat contoh soal sebelum memilih (hanya pertanyaan, tanpa pilihan & kunci) ---------- */
   var cachePv = {}, JK = { bank: 'pg', pg: 'pg', kompleks: 'pgk', pgk: 'pgk', bs: 'bs' }, NJ = { pg: 'PG', pgk: 'PGK', bs: 'B/S' };
-  function hs(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
   function bacaSoal(p) {
     var o = (p.games && p.games[0]) || p, out = [];
     function tambah(t, j) {
@@ -1342,32 +1366,27 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     });
     return out;
   }
-  function htmlSoal(s, n, kunci) {
-    var a = s.a, bs = /^(b|benar)$/i.test(a[1]);
-    var h = '<div class="pv-q"><span class="dc-pill" style="margin-right:6px">' + (NJ[s.t] || 'Soal') + '</span>' + esc(a[0].replace(/@\w+/g, '🖼️'));
-    if (s.t === 'pg' || s.t === 'pgk') {
-      h += a.slice(1, 5).map(function (x, i) { return [x, i < (s.t === 'pgk' ? 2 : 1)]; }).sort(function (x, y) { return hs(x[0] + n) - hs(y[0] + n); }).map(function (x, i) {
-        return '<div class="pv-o' + (kunci && x[1] ? ' ok' : '') + '"><i>' + 'ABCD'.charAt(i) + '</i>' + esc(x[0]) + '</div>';
-      }).join('');
-    } else h += '<div class="pv-o' + (kunci ? ' ok' : '') + '"><i>' + (s.t === 'bs' ? (bs ? 'B' : 'S') : '→') + '</i>' + (kunci ? esc(s.t === 'bs' ? (bs ? 'Benar' : 'Salah') : a.slice(1).join(' · ')) : (s.t === 'bs' ? 'Benar atau Salah?' : 'Jawaban tersembunyi')) + '</div>';
-    return h + '</div>';
+  function htmlSoal(s) {
+    return '<div class="pv-q"><span class="dc-pill" style="margin-right:6px">' + (NJ[s.t] || 'Soal') + '</span>' + esc(s.a[0].replace(/@\w+/g, '🖼️')) + '</div>';
   }
+  /* pratinjau: khusus guru, dan hanya milik sendiri atau yang diizinkan pembuatnya */
+  function bolehLihat(k) { return GURU && (milikku(k) || !!(infoItem(k) || {}).pratinjau); }
   function pratinjauSoal(kode) {
+    if (!bolehLihat(kode)) return;
     var x = infoItem(kode) || {};
     sheet(spinnerHtml('Memuat soal…'));
     (cachePv[kode] ? Promise.resolve(cachePv[kode]) : fetch(O.B + '/' + kode + '?key=' + O.K).then(function (r) { if (!r.ok) throw galatHttp(r); return r.json(); }).then(function (d) { return (cachePv[kode] = JSON.parse(d.fields.data.stringValue)); })).then(function (p) {
-      var L = bacaSoal(p), n = 6, kunci = false, c = {};
+      var L = bacaSoal(p), n = 6, c = {};
       L.forEach(function (s) { c[s.t] = (c[s.t] || 0) + 1; });
       sheet('<div class="dc-sh-t" style="word-break:break-word">👀 ' + esc(x.judul || p.judul || 'Soal') + '</div>' +
         '<div class="dc-meta" style="margin:8px 0 2px"><span class="dc-pill">❓ ' + L.length + ' soal</span>' + Object.keys(c).map(function (t) { return '<span class="dc-pill">' + (NJ[t] || 'Lainnya') + ' ' + c[t] + '</span>'; }).join('') + '</div>' +
-        (L.length ? '<div class="pv-box" id="pv-box"></div><div class="dc-act" style="margin-top:10px"><button type="button" class="dc-go lain" id="pv-kunci"></button><button type="button" class="dc-go lain" id="pv-lagi">＋ Lebih banyak</button></div>' : '<div class="dc-note">Isi soal belum bisa dibaca untuk pratinjau.</div>') +
+        (L.length ? '<div class="pv-box" id="pv-box"></div><button type="button" class="dc-sh-b s" id="pv-lagi">＋ Lebih banyak</button>' : '<div class="dc-note">Isi soal belum bisa dibaca untuk pratinjau.</div>') +
         '<button type="button" class="dc-sh-b g" id="pv-main">▶ Main Sekarang</button><button type="button" class="dc-sh-b s" id="dc-x" style="background:transparent">Tutup</button>');
       function isi() {
-        $('pv-box').innerHTML = L.slice(0, n).map(function (s, i) { return htmlSoal(s, i + 1, kunci); }).join('');
+        $('pv-box').innerHTML = L.slice(0, n).map(htmlSoal).join('');
         $('pv-lagi').style.display = n >= L.length ? 'none' : '';
-        $('pv-kunci').textContent = kunci ? '🙈 Sembunyikan Kunci' : '🔑 Tampilkan Kunci';
       }
-      if (L.length) { isi(); $('pv-kunci').onclick = function () { kunci = !kunci; isi(); }; $('pv-lagi').onclick = function () { n += 6; isi(); }; }
+      if (L.length) { isi(); $('pv-lagi').onclick = function () { n += 6; isi(); }; }
       $('pv-main').onclick = function () { mainSekarang(kode); };
       $('dc-x').onclick = tutupSheet;
     }).catch(function () { galatSheet('📡', 'Soal belum bisa dimuat', 'Periksa internet kamu, lalu coba lagi.'); });
@@ -1375,10 +1394,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
   (function () {
     var st = document.createElement('style');
     st.textContent = '.pv-box{max-height:50vh;overflow-y:auto;margin:0 -4px;padding:0 4px}' +
-      '.pv-q{margin-top:8px;padding:11px 12px;border-radius:15px;background:var(--k-s2,#f1f4fb);color:var(--k-strong,#0f172a);font-size:13.5px;font-weight:800;line-height:1.4;word-break:break-word}' +
-      '.pv-o{display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:7px 9px;border-radius:11px;background:var(--k-s1,#fff);border:1.5px solid var(--k-line,rgba(30,41,90,.14));color:var(--k-tx,#1e1b4b);font-size:12.5px;font-weight:700;line-height:1.35}' +
-      '.pv-o i{font-style:normal;flex:0 0 auto;min-width:20px;height:20px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;background:var(--k-acsoft,rgba(79,70,229,.12));color:var(--k-ac2,#4338ca)}' +
-      '.pv-o.ok{border-color:#10b981;background:rgba(16,185,129,.14)}.pv-o.ok i{background:#10b981;color:#fff}';
+      '.pv-q{margin-top:8px;padding:11px 12px;border-radius:15px;background:var(--k-s2,#f1f4fb);color:var(--k-strong,#0f172a);font-size:13.5px;font-weight:800;line-height:1.4;word-break:break-word}';
     document.head.appendChild(st);
   })();
 
@@ -1393,11 +1409,11 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       '<div class="dc-by" style="margin:8px 0 0"><span class="dc-ava" style="background:' + warnaAva(nama) + '">' + esc(nama.trim().charAt(0).toUpperCase() || 'G') + '</span><span class="t">' + esc(nama) + (x.dibuat ? ' · ' + lalu(x.dibuat) : '') + '</span></div>' +
       '<div class="dc-meta" style="margin-top:10px">' + (sub ? '<span class="dc-pill">📚 ' + esc(sub) + '</span>' : '') + (x.jumlah ? '<span class="dc-pill">❓ ' + x.jumlah + ' soal</span>' : '') + (sdh ? '<span class="dc-pill aku">✓ Tersimpan</span>' : '') + '</div>' +
       (x.deskripsi ? '<div class="dc-sh-s" style="margin:12px 0 0;word-break:break-word">' + esc(x.deskripsi) + '</div>' : '') +
-      '<button type="button" class="dc-sh-b s" id="dc-pv-soal">👀 Pratinjau Soal</button>' +
+      (bolehLihat(k) ? '<button type="button" class="dc-sh-b s" id="dc-pv-soal">👀 Pratinjau Soal</button>' : '') +
       '<button type="button" class="dc-sh-b g dc-pv-go" id="dc-pv-main">▶ Main Sekarang</button>' +
       '<button type="button" class="dc-sh-b s" id="dc-pv-simpan">' + (sdh ? (game ? '🎮 Buka di Games' : '✅ Buka di Latihan') : '⬇️ Simpan ke Diunduh') + '</button>' +
       '<div class="dc-sh-s" style="text-align:center;margin:10px 0 0">' + (sdh ? 'Sudah ada di perangkatmu.' : 'Main Sekarang tidak menyimpan apa-apa. Perlu internet.') + '</div>');
-    $('dc-pv-soal').onclick = function () { pratinjauSoal(k); };
+    if (bolehLihat(k)) $('dc-pv-soal').onclick = function () { pratinjauSoal(k); };
     $('dc-pv-main').onclick = function () { mainSekarang(k); };
     $('dc-pv-simpan').onclick = function () { tutupSheet(); if (!sdh) unduh(k); else if (game) { if (window.bukaGames) window.bukaGames(); } else bukaLatihan(); };
   }
@@ -1443,6 +1459,51 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     if (z && z.uid) { delete z.uid; window.tulisSimpanan('gq_paket_soal', window.daftarPaket); window.renderBeranda(); }
   };
 
+
+  /* ---------- kuis unduhan tanpa izin edit: tombol ✏️ 📋 📤 💾 disembunyikan dan fungsinya ditolak ---------- */
+  var AKSI_KUNCI = ['bukaEditor', 'duplikatPaket', 'bagikanPaket', 'unduhFilePaket'];
+  function terkunciEdit(p) { return dariUnduh(p) && p.izinEdit !== true; }
+  AKSI_KUNCI.forEach(function (n) {
+    var asli = window[n]; if (typeof asli !== 'function') return;
+    window[n] = function (i) {
+      if (terkunciEdit(paketSaya()[i])) { toast('🔒 Pembuat kuis ini tidak mengizinkan edit atau salin'); return; }
+      return asli.apply(this, arguments);
+    };
+  });
+  var eksporAsli = window.eksporSatuDekUtuh;
+  if (typeof eksporAsli === 'function') window.eksporSatuDekUtuh = function () {
+    var semua = window.daftarPaket;
+    window.daftarPaket = semua.filter(function (p) { return !terkunciEdit(p); });
+    try { return eksporAsli.apply(this, arguments); } finally { window.daftarPaket = semua; }
+  };
+  function sembunyikanAksi() {
+    [].forEach.call(document.querySelectorAll('#deck-list-container button[onclick]'), function (b) {
+      var m = /^(\w+)\((\d+)\)/.exec(b.getAttribute('onclick'));
+      if (m && AKSI_KUNCI.indexOf(m[1]) >= 0 && terkunciEdit(paketSaya()[m[2]])) b.style.display = 'none';
+    });
+  }
+  function menuKuis(i) {
+    var p = paketSaya()[i]; if (!p) return;
+    sheet('<div class="dc-sh-t" style="word-break:break-word">📝 ' + esc(p.judul) + '</div><div class="dc-sh-s">Bagikan karyamu lewat Discover atau Kode Kelas.</div>' +
+      '<button type="button" class="dc-sh-b p" id="dc-go">🚀 Posting ke Discover</button><button type="button" class="dc-sh-b s" id="dc-x">Batal</button>');
+    $('dc-x').onclick = tutupSheet;
+    $('dc-go').onclick = function () { bukaPosting(i); };
+  }
+  function pasangMenuKuis() {
+    if (!GURU || !O) return;
+    [].forEach.call(document.querySelectorAll('#deck-list-container button[onclick^="pilihDanMain("]'), function (main) {
+      var i = +main.getAttribute('onclick').slice(13).split(')')[0], baris = main.parentNode;
+      if (baris.querySelector('.dc-titik') || !bisaPostingKuis(paketSaya()[i])) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-mini btn-edit-deck dc-titik'; b.textContent = '⋮'; b.setAttribute('aria-label', 'Menu kuis');
+      b.style.cssText = 'flex:0 0 42px;min-height:40px;padding:0;font-size:20px;font-weight:900';
+      b.onclick = function () { menuKuis(i); };
+      baris.appendChild(b);
+    });
+  }
+  function rapikanKartu() { sembunyikanAksi(); pasangMenuKuis(); }
+  var daftarBox = $('deck-list-container');
+  if (daftarBox && window.MutationObserver) { new MutationObserver(rapikanKartu).observe(daftarBox, { childList: true, subtree: true }); rapikanKartu(); }
 
   /* ---------- tombol pilihan kuis: lepas fokus/hover setelah ditekan dan saat soal berganti ---------- */
   (function () {
