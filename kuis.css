@@ -1,0 +1,430 @@
+/* =====================================================================
+   kuis.css : desain baru layar kuis (awal, main, hasil)
+   Dimuat setelah layout.css. Gaya: gelap, bersih, tanpa ornamen.
+   Skor, benar, streak, bonus, dan combo tetap tampil.
+   ===================================================================== */
+
+/* ---------- Palet: terang (default) dan gelap mengikuti pengaturan tema ---------- */
+#gq-start, #gq-play, #gq-result {
+  --k-page: #eef1f9; --k-glow: #dbe2ff;
+  --k-s1: #ffffff; --k-s2: #f1f4fb; --k-line: rgba(30, 41, 90, .14);
+  --k-tx: #1e1b4b; --k-strong: #0f172a; --k-mut: #5b6488; --k-ac: #4f46e5; --k-ac2: #4338ca; --k-acsoft: rgba(79, 70, 229, .10);
+  --k-ok: #16a34a; --k-bad: #dc2626; --k-warn: #d97706;
+  color: var(--k-tx);
+}
+html[data-theme="dark"] #gq-start, html[data-theme="dark"] #gq-play, html[data-theme="dark"] #gq-result {
+  --k-page: #0b1020; --k-glow: #1a2350;
+  --k-s1: #121a33; --k-s2: #18223f; --k-line: rgba(148, 163, 184, .20);
+  --k-tx: #e8ecf8; --k-strong: #ffffff; --k-mut: #97a3c4; --k-ac: #6366f1; --k-ac2: #a5b4fc; --k-acsoft: rgba(99, 102, 241, .16);
+  --k-ok: #22c55e; --k-bad: #ef4444; --k-warn: #f59e0b;
+}
+
+/* latar halaman selama kuis */
+html body:has(#gq-start.gq-active, #gq-play.gq-active, #gq-result.gq-active)::before {
+  background: radial-gradient(900px 520px at 12% -8%, #dbe2ff 0, rgba(238, 241, 249, 0) 62%), #eef1f9 !important;
+}
+html[data-theme="dark"] body:has(#gq-start.gq-active, #gq-play.gq-active, #gq-result.gq-active)::before {
+  background: radial-gradient(900px 520px at 12% -8%, #1a2350 0, rgba(11, 16, 32, 0) 62%), #0b1020 !important;
+}
+
+/* emoji hiasan disembunyikan */
+#gq-start .gq-logo, #gq-result .gq-logo, #gq-play .gq-timer-icon { display: none !important; }
+
+/* ---------- Judul ---------- */
+#gq-start .gq-hero, #gq-result .gq-hero { text-align: left !important; padding: 4px 0 10px !important; }
+#gq-start .gq-h1, #gq-result .gq-h1 {
+  font-size: clamp(24px, 3vw, 34px) !important; font-weight: 800 !important; letter-spacing: -.01em;
+  color: var(--k-strong) !important; text-shadow: none !important; margin: 0 0 4px !important;
+}
+#gq-start .gq-sub, #gq-result .gq-sub { color: var(--k-mut) !important; font-size: 14px !important; text-shadow: none !important; }
+#gq-start .top-nav-home {
+  background: transparent !important; border: 1px solid var(--k-line) !important; color: var(--k-mut) !important;
+  box-shadow: none !important; border-radius: 10px !important; padding: 8px 14px !important; font-weight: 600 !important;
+}
+
+/* ---------- Kartu (panel) ---------- */
+#gq-start .gq-panel, #gq-result .gq-panel {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-radius: 16px !important;
+  box-shadow: none !important; color: var(--k-tx) !important; padding: 16px !important;
+}
+#gq-start .gq-panel::before, #gq-result .gq-panel::before, #gq-start .gq-panel::after, #gq-result .gq-panel::after { display: none !important; }
+#gq-start .gq-label, #gq-result .gq-label {
+  font-size: 12px !important; text-transform: uppercase; letter-spacing: .1em; font-weight: 700 !important;
+  color: var(--k-ac2) !important; margin-bottom: 10px !important;
+}
+#gq-start .gq-sublabel { color: var(--k-mut) !important; font-size: 13px !important; font-weight: 600 !important; }
+#gq-start .gq-task { color: var(--k-tx) !important; font-size: 16px !important; line-height: 1.5; }
+#gq-start .gq-target {
+  background: rgba(245, 158, 11, .12) !important; color: var(--k-warn) !important; border: 1px solid rgba(245, 158, 11, .4) !important;
+  border-radius: 999px !important; font-weight: 700 !important; box-shadow: none !important;
+}
+#gq-start .gq-best-start, #gq-start .gq-note { color: var(--k-mut) !important; }
+#gq-start .gq-warn { color: var(--k-bad) !important; }
+#gq-start .gq-input {
+  background: var(--k-s2) !important; border: 1px solid var(--k-line) !important; color: var(--k-tx) !important;
+  border-radius: 10px !important; box-shadow: none !important;
+}
+#gq-start .gq-input::placeholder { color: var(--k-mut) !important; opacity: .8; }
+#gq-start .gq-input:focus { outline: 2px solid var(--k-ac); outline-offset: 1px; }
+
+/* ---------- Pilihan pengaturan ---------- */
+#gq-start .gq-chip {
+  background: var(--k-s2) !important; border: 1px solid var(--k-line) !important; color: var(--k-tx) !important;
+  box-shadow: none !important; border-radius: 10px !important; font-weight: 600 !important; padding: 8px 14px !important;
+  min-height: 0 !important;
+}
+#gq-start .gq-chip.gq-chip-on { background: var(--k-ac) !important; border-color: var(--k-ac) !important; color: #fff !important; }
+
+/* ---------- Tombol ---------- */
+#gq-start .gq-btn-main, #gq-result .gq-btn-main, #gq-play #gq-btn-ok {
+  background: var(--k-ac) !important; color: #fff !important; border: none !important; border-radius: 12px !important;
+  box-shadow: none !important; font-weight: 700 !important; letter-spacing: .03em; min-height: 52px;
+}
+#gq-start .gq-btn-main:hover, #gq-result .gq-btn-main:hover { filter: brightness(1.1); }
+#gq-start .gq-btn-sec, #gq-result .gq-btn-sec, #gq-play .gq-btn-end {
+  background: transparent !important; border: 1px solid var(--k-line) !important; color: var(--k-tx) !important;
+  box-shadow: none !important; border-radius: 12px !important; font-weight: 600 !important;
+}
+#gq-play #gq-btn-ok { box-shadow: 0 10px 26px rgba(0, 0, 0, .45) !important; }
+#gq-play #gq-btn-ok[disabled] { background: #94a3b8 !important; color: #f1f5f9 !important; box-shadow: none !important; }
+
+/* ---------- Layar main: bar atas, timer, statistik ---------- */
+#gq-play .gq-topbar { align-items: center; }
+#gq-play #gq-btn-pause {
+  background: var(--k-s2) !important; border: 1px solid var(--k-line) !important; color: var(--k-tx) !important;
+  border-radius: 10px !important; box-shadow: none !important; width: 40px; height: 40px;
+}
+#gq-play .gq-qno {
+  background: transparent !important; color: var(--k-mut) !important; box-shadow: none !important; font-weight: 700 !important;
+  letter-spacing: .06em; font-variant-numeric: tabular-nums;
+}
+#gq-play .gq-btn-end { font-size: 12px !important; padding: 9px 14px !important; letter-spacing: .06em; }
+#gq-play .gq-progress { height: 4px !important; background: rgba(148, 163, 184, .2) !important; border-radius: 4px !important; box-shadow: none !important; }
+#gq-play .gq-progress-fill { background: var(--k-ac2) !important; border-radius: 4px !important; }
+#gq-play .gq-timer { height: 8px !important; background: rgba(148, 163, 184, .2) !important; border-radius: 8px !important; box-shadow: none !important; }
+#gq-play .gq-timer-text {
+  background: var(--k-s2) !important; color: var(--k-tx) !important; border: 1px solid var(--k-line); border-radius: 10px !important;
+  min-width: 46px; text-align: center; font-weight: 800 !important; font-variant-numeric: tabular-nums; box-shadow: none !important;
+}
+#gq-play .gq-hud { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 8px !important; }
+#gq-play .gq-stat {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-radius: 12px !important;
+  box-shadow: none !important; padding: 8px 4px !important; text-align: center;
+}
+#gq-play .gq-stat-k { color: var(--k-mut) !important; font-size: 10px !important; letter-spacing: .1em; text-transform: uppercase; font-weight: 700 !important; }
+#gq-play .gq-stat-v { color: var(--k-strong) !important; font-size: 18px !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+
+/* ---------- Soal ---------- */
+#gq-play .gq-qtype {
+  background: rgba(99, 102, 241, .14) !important; color: var(--k-ac2) !important; border: 1px solid rgba(99, 102, 241, .38) !important;
+  border-radius: 999px !important; font-size: 12px !important; font-weight: 700 !important; padding: 5px 12px !important; box-shadow: none !important;
+}
+#gq-play .gq-qcard {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-radius: 18px !important;
+  box-shadow: none !important; padding: 22px !important;
+}
+#gq-play .gq-qcard::before, #gq-play .gq-qcard::after { display: none !important; }
+#gq-play .gq-qtext { color: var(--k-strong) !important; font-weight: 700 !important; font-size: clamp(20px, 2.4vw, 28px) !important; line-height: 1.4 !important; text-shadow: none !important; }
+
+/* ---------- Pilihan jawaban ---------- */
+#gq-play .gq-options .gq-opt {
+  background: var(--k-s1) !important; background-image: none !important; border: 1px solid var(--k-line) !important; border-radius: 14px !important;
+  box-shadow: none !important; color: var(--k-tx) !important; display: flex !important; align-items: center; gap: 14px;
+  padding: 11px 14px !important; min-height: 54px; text-align: left; transition: border-color .15s, background .15s;
+}
+#gq-play .gq-options .gq-otext { color: var(--k-tx) !important; font-weight: 600 !important; font-size: 17px !important; }
+#gq-play .gq-options .gq-letter {
+  background: var(--k-acsoft) !important; background-image: none !important; color: var(--k-ac2) !important;
+  border: 1px solid rgba(99, 102, 241, .35) !important; border-radius: 10px !important; box-shadow: none !important;
+  width: 34px !important; height: 34px !important; min-width: 34px; font-size: 15px !important; font-weight: 800 !important;
+  display: inline-flex; align-items: center; justify-content: center; text-shadow: none !important;
+}
+@media (hover: hover) { #gq-play .gq-options .gq-opt:not([disabled]):hover { border-color: var(--k-ac2) !important; background: var(--k-s2) !important; } }
+#gq-play .gq-options .gq-opt.gq-picked { border-color: var(--k-ac2) !important; background: rgba(99, 102, 241, .18) !important; }
+#gq-play .gq-options .gq-opt.gq-picked .gq-otext, #gq-play .gq-options .gq-opt.gq-sel .gq-otext, #gq-play .gq-options .gq-opt.gq-right .gq-otext, #gq-play .gq-options .gq-opt.gq-wrong .gq-otext { color: var(--k-strong) !important; }
+#gq-play .gq-options .gq-opt.gq-right { border-color: var(--k-ok) !important; background: rgba(34, 197, 94, .16) !important; }
+#gq-play .gq-options .gq-opt.gq-right .gq-letter { background: var(--k-ok) !important; color: #052e16 !important; border-color: var(--k-ok) !important; }
+#gq-play .gq-options .gq-opt.gq-wrong { border-color: var(--k-bad) !important; background: rgba(239, 68, 68, .16) !important; }
+#gq-play .gq-options .gq-opt.gq-wrong .gq-letter { background: var(--k-bad) !important; color: #fff !important; border-color: var(--k-bad) !important; }
+#gq-play .gq-options .gq-opt.gq-dim { opacity: .5; }
+
+/* ---------- Umpan balik ---------- */
+#gq-play .gq-fb-text.gq-ok { background: rgba(34, 197, 94, .14) !important; color: var(--k-ok) !important; border: 1px solid rgba(34, 197, 94, .38); border-radius: 12px !important; }
+#gq-play .gq-fb-text.gq-bad { background: rgba(239, 68, 68, .14) !important; color: var(--k-bad) !important; border: 1px solid rgba(239, 68, 68, .38); border-radius: 12px !important; }
+#gq-play .gq-breakdown, #gq-play .gq-fb { color: var(--k-mut) !important; }
+
+/* ---------- Hasil ---------- */
+#gq-result .gq-bigscore {
+  font-size: clamp(56px, 9vw, 96px) !important; line-height: 1 !important; color: var(--k-strong) !important; font-weight: 800 !important;
+  text-shadow: none !important; letter-spacing: -.02em; margin: 6px 0 8px !important;
+}
+#gq-result .gq-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important; gap: 10px !important; }
+#gq-result .gq-tile {
+  --tc: #64748b; background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-top: 3px solid var(--tc) !important;
+  box-shadow: none !important; border-radius: 14px !important; color: var(--k-tx) !important; padding: 12px 10px !important;
+}
+#gq-result .gq-t-green { --tc: #22c55e; } #gq-result .gq-t-red { --tc: #ef4444; } #gq-result .gq-t-gray { --tc: #64748b; }
+#gq-result .gq-t-blue { --tc: #3b82f6; } #gq-result .gq-t-teal { --tc: #14b8a6; } #gq-result .gq-t-orange { --tc: #f97316; }
+#gq-result .gq-t-yellow { --tc: #eab308; } #gq-result .gq-t-purple { --tc: #a855f7; } #gq-result .gq-t-pink { --tc: #ec4899; }
+#gq-result .gq-tile.gq-wide { grid-column: 1 / -1; }
+#gq-result .gq-tile-v { color: var(--k-strong) !important; font-size: 24px !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+#gq-result .gq-tile-k { color: var(--k-mut) !important; font-size: 12px !important; font-weight: 600 !important; }
+#gq-result .gq-badges > * {
+  background: var(--k-acsoft) !important; color: var(--k-ac2) !important; border: 1px solid rgba(99, 102, 241, .38) !important;
+  border-radius: 999px !important; box-shadow: none !important; font-weight: 700 !important;
+}
+#gq-result .gq-skill *:not(.gq-label):not([style*="background"]), #gq-result .gq-gift *:not(.gq-label):not([style*="background"]) { color: var(--k-tx) !important; text-shadow: none !important; }
+
+/* ---------- Soal + jawaban dalam satu kartu ---------- */
+#gq-play .gq-qwrap {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-bottom: none !important;
+  border-radius: 18px 18px 0 0 !important; padding: 16px 18px 4px !important; box-sizing: border-box;
+}
+#gq-play .gq-qcard { background: transparent !important; border: none !important; box-shadow: none !important; padding: 8px 0 4px !important; min-height: 0 !important; text-align: left !important; }
+#gq-play .gq-qtext { text-align: left !important; }
+#gq-play .gq-qtype { display: inline-block; margin-bottom: 4px; }
+#gq-play .gq-options {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-top: none !important;
+  border-radius: 0 0 18px 18px !important; padding: 10px 18px 18px !important; box-sizing: border-box; display: grid; gap: 10px !important;
+}
+#gq-play .gq-options .gq-opt { background: var(--k-s2) !important; }
+
+/* pilihan ganda kompleks: tanda terpilih (kelas gq-sel) */
+#gq-play .gq-options .gq-opt.gq-sel { border-color: var(--k-ac) !important; background: var(--k-acsoft) !important; box-shadow: inset 0 0 0 1px var(--k-ac) !important; }
+#gq-play .gq-options .gq-opt.gq-sel .gq-letter { background: var(--k-ac) !important; color: #fff !important; border-color: var(--k-ac) !important; }
+#gq-play .gq-options .gq-opt.gq-picked .gq-letter { background: var(--k-ac) !important; color: #fff !important; border-color: var(--k-ac) !important; }
+
+/* ---------- Layar mendatar: gaya web ujian ----------
+   kiri (~70%): soal + jawaban | tengah: timer vertikal | kanan: statistik vertikal */
+@media (min-width: 720px) and (orientation: landscape) {
+  #gq-play.gq-active {
+    display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(148px, 176px); column-gap: 14px; row-gap: 0;
+    align-items: start; padding-bottom: 14px !important; min-height: 0;
+  }
+  #gq-play > * { grid-column: 1; grid-row: auto; margin: 0 !important; }
+  #gq-play > .gq-topbar  { grid-column: 1 / -1; grid-row: 1; margin-bottom: 10px !important; }
+  #gq-play > .gq-progress { display: none !important; }
+  #gq-play > .gq-qwrap   { grid-column: 1; grid-row: 2; }
+  #gq-play > .gq-options { grid-column: 1; grid-row: 3; grid-template-columns: 1fr !important; }
+  #gq-play > #gq-btn-ok  { grid-column: 1; grid-row: 4; position: static !important; width: 100% !important; max-width: none !important; margin-top: 10px !important; }
+  #gq-play > .gq-fb      { grid-column: 1; grid-row: 5; margin-top: 8px !important; }
+
+  /* timer vertikal */
+  #gq-play > .gq-timerbox {
+    grid-column: 2; grid-row: 2 / span 4; align-self: stretch; min-height: 230px; width: 62px; padding: 0 !important;
+    display: block !important; position: relative; container-type: size;
+    background: var(--k-s1); border: 1px solid var(--k-line); border-radius: 16px;
+  }
+  #gq-play .gq-timerbox .gq-timer-text { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); min-width: 40px !important; }
+  #gq-play .gq-timerbox .gq-timer {
+    position: absolute; left: 50%; top: calc(54px + (100cqh - 54px - 10px) / 2); width: calc(100cqh - 54px - 10px); height: 14px !important;
+    transform: translate(-50%, -50%) rotate(-90deg); margin: 0 !important;
+  }
+
+  /* statistik vertikal */
+  #gq-play > .gq-hud { grid-column: 3; grid-row: 2 / span 4; display: flex !important; flex-direction: column; gap: 8px !important; }
+  #gq-play .gq-stat { display: flex !important; align-items: center; justify-content: space-between; padding: 10px 14px !important; text-align: left; gap: 8px; }
+  #gq-play .gq-stat-k { font-size: 11px !important; }
+  #gq-play .gq-stat-v { font-size: 20px !important; }
+}
+
+/* layar pendek (HP mendatar): lebih rapat, tetap tanpa gulir */
+@media (min-width: 720px) and (max-height: 560px) and (orientation: landscape) {
+  #gq-play > .gq-topbar { margin-bottom: 6px !important; }
+  #gq-play .gq-qwrap { padding: 8px 14px 0 !important; }
+  #gq-play .gq-qcard { padding: 4px 0 2px !important; }
+  #gq-play .gq-qtext { font-size: 17px !important; line-height: 1.3 !important; }
+  #gq-play .gq-qtype { padding: 3px 10px !important; font-size: 11px !important; margin-bottom: 2px; }
+  #gq-play .gq-options { padding: 6px 14px 12px !important; gap: 6px !important; }
+  #gq-play .gq-options .gq-opt { min-height: 0 !important; padding: 5px 12px !important; border-radius: 12px !important; }
+  #gq-play .gq-options .gq-otext { font-size: 15px !important; line-height: 1.2 !important; }
+  #gq-play .gq-options .gq-letter { width: 28px !important; height: 28px !important; min-width: 28px; font-size: 13px !important; }
+  #gq-play > .gq-hud { gap: 5px !important; }
+  #gq-play .gq-stat { padding: 5px 10px !important; }
+  #gq-play .gq-stat-v { font-size: 15px !important; }
+  #gq-play .gq-stat-k { font-size: 9px !important; }
+  #gq-play > .gq-timerbox { min-height: 150px; }
+  #gq-play .gq-btn-end { padding: 6px 12px !important; }
+  #gq-play #gq-btn-pause { width: 34px; height: 34px; }
+  #gq-play > #gq-btn-ok { min-height: 40px !important; margin-top: 6px !important; }
+  #gq-start .gq-panel, #gq-result .gq-panel { padding: 12px !important; }
+}
+
+/* layar tinggi (laptop, IFP): lebih lega */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #gq-play.gq-active { min-height: calc((100dvh - 48px) / var(--zs)); align-content: center; }
+  #gq-play .gq-options .gq-opt { min-height: 64px; padding: 12px 18px !important; }
+  #gq-play .gq-qcard { min-height: 110px; display: flex; align-items: center; }
+  #gq-play > .gq-timerbox { min-height: 380px; }
+}
+
+/* ---------- Layar tegak (HP) ---------- */
+@media (max-width: 719px), (orientation: portrait) {
+  #gq-play .gq-stat-v { font-size: 16px !important; }
+  #gq-play .gq-qwrap { padding: 14px 14px 2px !important; }
+  #gq-play .gq-options { padding: 8px 14px 14px !important; }
+}
+
+/* kotak nilai murni dan bar atas layar hasil */
+#gq-result #gq-box-nilai-asli {
+  background: var(--k-s1) !important; border: 1px solid var(--k-line) !important; border-left: 4px solid var(--k-ok) !important;
+  border-radius: 14px !important; box-shadow: none !important; color: var(--k-tx) !important; text-align: left !important; padding: 12px 16px !important;
+}
+#gq-result #gq-box-nilai-asli > div:first-child { color: var(--k-mut) !important; opacity: 1 !important; letter-spacing: .08em !important; }
+#gq-result #gq-box-nilai-asli > div:last-child { color: var(--k-strong) !important; }
+#gq-result #rs-bar button {
+  background: transparent !important; color: var(--k-tx) !important; border: 1px solid var(--k-line) !important; box-shadow: none !important;
+  border-radius: 10px !important; font-weight: 700 !important; font-family: inherit;
+}
+
+#gq-play .gq-options .gq-opt .gq-letter::after { display: none !important; }
+#gq-start button, #gq-play button, #gq-result button, #gq-start input { font-family: inherit; }
+
+/* layar kuis ada langsung di body (bukan di .gq-app): batasi dan pusatkan sendiri */
+@media (min-width: 720px) {
+  #gq-start, #gq-play, #gq-result, #gq-report { max-width: 1100px; margin-left: auto; margin-right: auto; width: 100%; }
+}
+
+@media (min-width: 720px) and (orientation: landscape) {
+  #gq-play .gq-stat { flex-direction: row !important; }
+}
+
+/* kotak umpan balik tidak memakan tempat saat kosong */
+#gq-play .gq-fb:has(#gq-fb-text:empty):has(#gq-breakdown:empty) { display: none !important; }
+#gq-play .gq-fb { min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* layar sangat pendek (bar browser terlihat) */
+@media (min-width: 720px) and (max-height: 420px) and (orientation: landscape) {
+  body { padding-top: 4px !important; padding-bottom: 4px !important; }
+  #gq-play > .gq-topbar { margin-bottom: 4px !important; }
+  #gq-play .gq-qwrap { padding: 6px 12px 0 !important; }
+  #gq-play .gq-qtext { font-size: 15px !important; }
+  #gq-play .gq-options { padding: 4px 12px 8px !important; gap: 4px !important; }
+  #gq-play .gq-options .gq-opt { padding: 3px 10px !important; }
+  #gq-play .gq-options .gq-otext { font-size: 14px !important; }
+  #gq-play .gq-options .gq-letter { width: 24px !important; height: 24px !important; min-width: 24px; font-size: 12px !important; }
+  #gq-play > .gq-hud { gap: 3px !important; }
+  #gq-play .gq-stat { padding: 3px 10px !important; }
+  #gq-play .gq-stat-v { font-size: 13px !important; }
+  #gq-play .gq-stat-k { font-size: 8px !important; }
+  #gq-play > .gq-timerbox { min-height: 120px; }
+  #gq-play .gq-btn-end { padding: 4px 10px !important; font-size: 11px !important; }
+  #gq-play #gq-btn-pause { width: 30px; height: 30px; }
+  #gq-play .gq-qtype { display: none !important; }
+}
+
+
+/* =====================================================================
+   PENYESUAIAN UKURAN (layar mendatar)
+   - soal = pita di tengah setinggi satu pilihan jawaban, ada jarak ke pilihan
+   - bar waktu dan statistik mengikuti tinggi kartu (tidak ikut memanjang saat umpan balik muncul)
+   - ukuran ikut tinggi layar agar ruang terisi tapi tetap lega
+   ===================================================================== */
+@media (min-width: 720px) and (orientation: landscape) {
+  #gq-play { --oh: clamp(40px, 12vh, 90px); }
+
+  #gq-play .gq-qwrap {
+    min-height: calc(var(--oh) * 1.25); display: flex !important; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 12px 20px !important; border-bottom: 1px solid var(--k-line) !important;
+  }
+  #gq-play .gq-qcard { min-height: 0 !important; display: block !important; padding: 4px 0 !important; text-align: center !important; }
+  #gq-play .gq-qtext { text-align: center !important; font-size: clamp(17px, 3.4vh, 30px) !important; }
+  #gq-play .gq-qtype { margin-bottom: 6px; }
+
+  #gq-play .gq-options { padding: 18px 18px 18px !important; gap: clamp(6px, 1.6vh, 14px) !important; }
+  #gq-play .gq-options .gq-opt { min-height: var(--oh) !important; }
+  #gq-play .gq-options .gq-otext { font-size: clamp(15px, 2.6vh, 24px) !important; }
+
+  /* bar waktu dan statistik: setinggi kartu soal + jawaban saja */
+  #gq-play > .gq-timerbox, #gq-play > .gq-hud { grid-row: 2 / 4 !important; align-self: stretch !important; }
+  #gq-play > .gq-timerbox { min-height: 0 !important; }
+  #gq-play > .gq-hud { gap: clamp(6px, 1.4vh, 12px) !important; }
+  #gq-play .gq-stat { flex: 1 1 0; padding: 0 16px !important; }
+  #gq-play .gq-stat-v { font-size: clamp(18px, 3.4vh, 34px) !important; }
+  #gq-play .gq-stat-k { font-size: clamp(10px, 1.7vh, 14px) !important; }
+}
+
+/* HP mendatar: ukuran lebih ketat agar tetap tanpa gulir */
+@media (min-width: 720px) and (max-height: 560px) and (orientation: landscape) {
+  #gq-play { --oh: 36px; }
+  #gq-play .gq-qwrap { padding: 8px 14px !important; min-height: calc(var(--oh) * 1.2) !important; }
+  #gq-play .gq-options { padding: 10px 14px 12px !important; gap: 6px !important; }
+  #gq-play .gq-qtext { font-size: 16px !important; }
+  #gq-play .gq-options .gq-otext { font-size: 15px !important; }
+  #gq-play .gq-stat { padding: 0 12px !important; }
+  #gq-play .gq-stat-v { font-size: 16px !important; }
+  #gq-play .gq-stat-k { font-size: 9px !important; }
+}
+@media (min-width: 720px) and (max-height: 420px) and (orientation: landscape) {
+  #gq-play { --oh: 30px; }
+  #gq-play .gq-qtext { font-size: 14px !important; }
+  #gq-play .gq-options { padding: 6px 12px 8px !important; gap: 4px !important; }
+  #gq-play .gq-options .gq-otext { font-size: 13px !important; }
+  #gq-play .gq-stat-v { font-size: 13px !important; }
+}
+
+/* =====================================================================
+   MODE CBT: grid nomor soal, sebelumnya/berikutnya, ragu-ragu
+   ===================================================================== */
+#gq-cbt-nav, #gq-cbt-bar { display: none; }
+#gq-play.gq-cbt > .gq-hud, #gq-play.gq-cbt > .gq-fb, #gq-play.gq-cbt > #gq-btn-ok, #gq-play.gq-cbt > .gq-progress { display: none !important; }
+#gq-play.gq-cbt > #gq-cbt-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px !important; }
+#gq-cbt-bar button {
+  flex: 1 1 0; font: inherit; font-weight: 800; font-size: 14px; padding: 12px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--k-line); background: var(--k-s1); color: var(--k-tx); white-space: nowrap;
+}
+#gq-cbt-bar #cbt-ragu, #gq-cbt-bar #cbt-list { flex: 0 1 auto; }
+#gq-cbt-bar #cbt-next { background: var(--k-ac); color: #fff; border-color: var(--k-ac); }
+#gq-cbt-bar #cbt-ragu.on { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+#gq-cbt-bar button:disabled { opacity: .4; cursor: default; }
+
+.cbt-in { background: var(--k-s1); border: 1px solid var(--k-line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+.cbt-head { display: flex; justify-content: space-between; align-items: center; color: var(--k-strong); font-size: 13px; letter-spacing: .04em; }
+.cbt-x { font: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--k-line); background: var(--k-s2); color: var(--k-tx); cursor: pointer; }
+.cbt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; overflow-y: auto; min-height: 0; padding: 3px; }
+.cbt-grid button {
+  aspect-ratio: 1; padding: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 800; font-size: 14px;
+  border: 1px solid var(--k-line); background: var(--k-s2); color: var(--k-tx);
+}
+.cbt-grid .cbt-a { background: var(--k-ac); color: #fff; border-color: var(--k-ac); }
+.cbt-grid .cbt-r { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+.cbt-grid .cbt-cur { outline: 3px solid var(--k-ac2); outline-offset: 1px; }
+.cbt-leg { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--k-mut); }
+.cbt-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; background: var(--k-s2); border: 1px solid var(--k-line); }
+.cbt-leg .cbt-k-a { background: var(--k-ac); } .cbt-leg .cbt-k-r { background: #f59e0b; }
+
+/* HP tegak: tombol 2x2 menempel di bawah, grid jadi panel geser dari bawah */
+@media (max-width: 719px), (orientation: portrait) {
+  #gq-play.gq-cbt > #gq-cbt-bar { position: sticky; bottom: 0; z-index: 5; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--k-page); }
+  #gq-cbt-bar button, #gq-cbt-bar #cbt-ragu, #gq-cbt-bar #cbt-list { flex: 1 1 calc(50% - 4px); }
+  #cbt-ragu { order: 1; } #cbt-list { order: 2; } #cbt-prev { order: 3; } #cbt-next { order: 4; }
+  #gq-play.gq-cbt > #gq-cbt-nav {
+    display: flex; align-items: flex-end; position: fixed; inset: 0; z-index: 9000;
+    background: rgba(15, 23, 42, .55); opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #gq-play.gq-cbt > #gq-cbt-nav.cbt-open { opacity: 1; pointer-events: auto; }
+  #gq-cbt-nav .cbt-in { width: 100%; max-height: 70vh; border-radius: 20px 20px 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s; }
+  #gq-cbt-nav.cbt-open .cbt-in { transform: none; }
+}
+
+/* Layar mendatar: grid menggantikan kolom statistik */
+@media (min-width: 720px) and (orientation: landscape) {
+  #gq-play.gq-cbt.gq-active { grid-template-columns: minmax(0, 1fr) 62px minmax(170px, 230px); }
+  #gq-play.gq-cbt > .gq-timerbox { grid-row: 2 / 5 !important; }
+  #gq-play.gq-cbt > #gq-cbt-bar { grid-column: 1; grid-row: 4; }
+  #gq-play.gq-cbt > #gq-cbt-nav { display: block; grid-column: 3; grid-row: 2 / 5; align-self: stretch; position: relative; min-height: 160px; }
+  #gq-cbt-nav .cbt-in { position: absolute; inset: 0; }
+  #gq-cbt-nav .cbt-x, #gq-cbt-bar #cbt-list { display: none; }
+  #gq-play.gq-cbt .gq-timer-text { font-size: 15px !important; }
+}
+@media (min-width: 720px) and (max-height: 560px) and (orientation: landscape) {
+  #gq-cbt-bar button { padding: 7px 10px; font-size: 13px; }
+  #gq-play.gq-cbt > #gq-cbt-bar { margin-top: 6px !important; }
+  .cbt-in { padding: 8px; gap: 6px; }
+  .cbt-grid { grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; }
+  .cbt-grid button { font-size: 12px; border-radius: 7px; }
+  .cbt-leg { display: none; }
+}
+
+/* tombol pilihan tidak mengecil / menyangkut setelah ditekan (HP) */
+#gq-play .gq-options .gq-opt, #gq-play .gq-options .gq-opt:active, #gq-play .gq-options .gq-opt:focus, #gq-play .gq-options .gq-opt[disabled] { transform: none !important; scale: none !important; translate: none !important; animation: none !important; }

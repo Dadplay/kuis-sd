@@ -312,7 +312,7 @@
     var o = document.createElement('div'); o.id = 'gq-kt-play'; o.className = 'gq-tampil-selalu'; o.setAttribute('data-v', '2');
     o.style.cssText = 'position:fixed;inset:0;z-index:99970;background:radial-gradient(circle at 20% 0%,#0f766e 0,#042f2e 62%);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;';
     o.innerHTML =
-      '<div class="kt-hd"><button type="button" id="gq-opt-kt-x" class="kt-rb" data-hening="1" onclick="KataAcak.keluarMain(true)">✕</button>' +
+      '<div class="kt-hd"><button type="button" id="gq-opt-kt-x" class="kt-rb" data-hening="1" onclick="KataAcak.keluarMain()">✕</button>' +
       '<div>📝 <b id="kt-i">1</b>/' + s.items.length + '</div><div id="kt-y"></div><div>⭐ <b id="kt-k">0</b></div>' +
       '<button type="button" id="gq-opt-kt-sd" class="kt-rb" data-hening="1">' + (suaraOn ? '🔊' : '🔇') + '</button></div>' +
       '<div class="kt-tm"><div style="font-size:16px;">⏱️</div><div class="kt-tb"><div id="kt-tf"></div></div><b id="kt-tt" style="min-width:34px;text-align:right;font-size:15px;">0</b></div>' +
@@ -748,7 +748,7 @@
   }
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.KataAcak = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
+  window.KataAcak = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
     buka: function () { tutupMain(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { tutupMain(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { tutupMain(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
