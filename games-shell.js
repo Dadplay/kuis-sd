@@ -181,20 +181,8 @@
   var KUIS = ['gq-start', 'gq-play', 'gq-result', 'gq-report'];
   var kini = '', asal = '', tunggu = 0;
   function dalam(x) { return GAME.indexOf(x) > -1 || KUIS.indexOf(x) > -1; }
-  var jaga = 0, pulih = 0;
-  /* pengaman layar hitam: bila layar aktif tidak tampil / kosong, buka Beranda utama */
-  function jagaLayar() {
-    clearTimeout(jaga);
-    jaga = setTimeout(function () {
-      var e = document.querySelector('.gq-screen.gq-active');
-      if (e && e.getClientRects().length && e.getBoundingClientRect().height > 60) return;
-      if (Date.now() - pulih < 2000) return; pulih = Date.now();
-      if (typeof window.kembaliKeGerbang === 'function') window.kembaliKeGerbang();
-      else if (typeof window.bukaDiscover === 'function') window.bukaDiscover();
-    }, 350);
-  }
   function cek() {
-    tunggu = 0; jagaLayar();
+    tunggu = 0;
     var e = document.querySelector('.gq-screen.gq-active'), id = e ? e.id : '';
     if (!id || id === kini) return;
     if (dalam(id)) { if (!dalam(kini)) asal = kini; } else asal = '';
@@ -222,8 +210,8 @@
     /* tombol Beranda setelah kuis: dari Discover kembali ke Discover; kunci awal #gq-home dilepas agar tidak kosong */
     var asliB = window.bukaBeranda;
     window.bukaBeranda = function () {
-      if (keDiscover()) { jagaLayar(); return; }
-      jagaLayar();
+      if (keDiscover()) return;
+      var k = document.getElementById('kunci-awal-home'); if (k) k.textContent = '';
       if (asliB) return asliB.apply(this, arguments);
     };
   }

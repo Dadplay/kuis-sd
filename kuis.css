@@ -425,6 +425,3 @@ html[data-theme="dark"] body:has(#gq-start.gq-active, #gq-play.gq-active, #gq-re
   .cbt-grid button { font-size: 12px; border-radius: 7px; }
   .cbt-leg { display: none; }
 }
-
-/* tombol pilihan tidak mengecil / menyangkut setelah ditekan (HP) */
-#gq-play .gq-options .gq-opt, #gq-play .gq-options .gq-opt:active, #gq-play .gq-options .gq-opt:focus, #gq-play .gq-options .gq-opt[disabled] { transform: none !important; scale: none !important; translate: none !important; animation: none !important; }

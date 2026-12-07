@@ -2275,9 +2275,6 @@ window.pisahkanOtomatisMateri = function () {
       bukaBagian(k.i);
       return;
     }
-    /* sembunyikanSemuaLayar() mengunci #gq-home; buka lewat masukModeKuis agar tidak layar kosong */
-    const kunci = document.getElementById('kunci-awal-home');
-    if (kunci && kunci.textContent) { window.masukModeKuis(); return; }
     return bukaBerandaAsli.apply(this, arguments);
   };
 

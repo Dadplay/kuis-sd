@@ -106,6 +106,7 @@
 
   /* ---------- murid: ambil dek ---------- */
   function ambil(kode) {
+    if (typeof window.GQ_DISCOVER_AMBIL === 'function') return window.GQ_DISCOVER_AMBIL(kode);
     dlg(judulDlg('⏳', 'Mengambil kuis…', ''));
     fetch(B + '/' + kode + '?key=' + K).then(function (r) {
       if (r.status === 404) throw new Error('nf');
