@@ -600,6 +600,7 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
       $('dc-x').onclick = tutupSheet; return;
     }
     sheet('<div class="dc-center" style="padding:26px 0"><div class="dc-spin" style="width:34px;height:34px;border-width:4px;border-color:rgba(79,70,229,.25);border-top-color:#4f46e5"></div><div class="dc-sh-t" style="justify-content:center;margin-top:14px">Memposting…</div></div>');
+    var uidSaya = '';
     function coba(ulang) {
       var kode = O.acak();
       var fl = {
@@ -614,7 +615,8 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
         jumlah: { integerValue: String(inf.jumlah) }
       };
       if (inf.jenis) fl.jenis = { stringValue: inf.jenis };
-      return fetch(O.B + '?documentId=' + kode + '&key=' + O.K, {
+      if (uidSaya) fl.uid = { stringValue: uidSaya };
+      return O.af(O.B + '?documentId=' + kode + '&key=' + O.K, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fl })
       }).then(function (r) {
         if (r.ok) return kode;
@@ -622,7 +624,7 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
         var e = new Error('galat ' + r.status); e.status = r.status; throw e;
       });
     }
-    coba(0).then(function (kode) {
+    O.token().then(function (t) { uidSaya = t ? t.uid : ''; return coba(0); }).then(function (kode) {
       var saya = daftarSaya(); saya.push({ kode: kode, k: inf.kunci }); tulis(KEY_SAYA, saya);
       items.unshift({ kode: kode, judul: inf.judul, jenis: inf.jenis, penulis: m.penulis, mapel: inf.mapel, kelas: m.kelas, deskripsi: m.deskripsi, jumlah: inf.jumlah, dibuat: Date.now() });
       tulis(KEY_CACHE, items); terakhir = Date.now();
@@ -649,7 +651,7 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
     $('dc-x').onclick = tutupSheet;
     $('dc-ya').onclick = function () {
       $('dc-ya').disabled = true; $('dc-ya').textContent = 'Menarik…';
-      fetch(O.B + '/' + kode + '?updateMask.fieldPaths=publik&key=' + O.K, {
+      O.af(O.B + '/' + kode + '?updateMask.fieldPaths=publik&key=' + O.K, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: { publik: { booleanValue: false } } })
       }).then(function (r) {
@@ -658,8 +660,8 @@ textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
         tulis(KEY_SAYA, daftarSaya().filter(function (s) { return s.kode !== kode; }));
         tulis(KEY_CACHE, items);
         tutupSheet(); gambarSemua(); toast('✅ Kuis ditarik dari Discover');
-      }).catch(function () {
-        tutupSheet(); toast('❌ Gagal menarik. Periksa internet atau aturan Firestore.');
+      }).catch(function (e) {
+        tutupSheet(); toast(e && e.message === 'galat 403' ? '🔒 Hanya pembuat aslinya yang bisa menarik postingan ini.' : '❌ Gagal menarik. Periksa internet atau aturan Firestore.');
       });
     };
   }

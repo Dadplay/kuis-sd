@@ -9,7 +9,35 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function acak() { var a = new Uint32Array(6), s = ''; crypto.getRandomValues(a); for (var i = 0; i < 6; i++) s += AB[a[i] % AB.length]; return s; }
-  window.GQ_ONLINE = { B: B, K: K, BASE: BASE, acak: acak };
+  /* ---------- login anonim (tanpa data pribadi): memberi setiap perangkat identitas pemilik ---------- */
+  var KA = 'gq_auth_v1', tok = null, janji = null;
+  function bacaA() { try { return JSON.parse(localStorage.getItem(KA)) || {}; } catch (e) { return {}; } }
+  function simpanA(o) { try { localStorage.setItem(KA, JSON.stringify(o)); } catch (e) {} }
+  function cekA(r) { if (!r.ok) throw new Error('auth ' + r.status); return r.json(); }
+  function daftarA() {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) })
+      .then(cekA).then(function (d) { simpanA({ rt: d.refreshToken, uid: d.localId }); return { t: d.idToken, uid: d.localId, exp: Date.now() + (parseInt(d.expiresIn, 10) || 3600) * 1000 }; });
+  }
+  function segarA(rt) {
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + K, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) })
+      .then(cekA).then(function (d) { simpanA({ rt: d.refresh_token, uid: d.user_id }); return { t: d.id_token, uid: d.user_id, exp: Date.now() + (parseInt(d.expires_in, 10) || 3600) * 1000 }; });
+  }
+  function token() {
+    if (tok && tok.exp > Date.now() + 60000) return Promise.resolve(tok);
+    if (janji) return janji;
+    var rt = bacaA().rt;
+    janji = (rt ? segarA(rt).catch(daftarA) : daftarA()).then(function (t) { tok = t; janji = null; return t; }, function () { janji = null; return null; });
+    return janji;
+  }
+  /* fetch dengan identitas; jika login gagal, tetap dikirim tanpa identitas */
+  function af(url, o) {
+    return token().then(function (t) {
+      o = o || {}; o.headers = Object.assign({}, o.headers);
+      if (t) o.headers.Authorization = 'Bearer ' + t.t;
+      return fetch(url, o);
+    });
+  }
+  window.GQ_ONLINE = { B: B, K: K, BASE: BASE, acak: acak, token: token, af: af };
   function tb(id, t, abu) {
     return '<button type="button" id="' + id + '" style="display:block;width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;' +
       (abu ? 'background:#f1f5f9;color:#334155;' : 'background:linear-gradient(135deg,#4f46e5,#3730a3);color:#fff;') + '">' + t + '</button>';
@@ -38,9 +66,10 @@
   /* ---------- guru: kirim dek ---------- */
   function kirim(p, n) {
     var kode = acak();
-    return fetch(B + '?documentId=' + kode + '&key=' + K, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { judul: { stringValue: String(p.judul || '') }, data: { stringValue: JSON.stringify(p) }, dibuat: { timestampValue: new Date().toISOString() } } })
+    return token().then(function (t) {
+      var fl = { judul: { stringValue: String(p.judul || '') }, data: { stringValue: JSON.stringify(p) }, dibuat: { timestampValue: new Date().toISOString() } };
+      if (t) fl.uid = { stringValue: t.uid };
+      return af(B + '?documentId=' + kode + '&key=' + K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fl }) });
     }).then(function (r) {
       if (r.ok) return kode;
       if ((r.status === 409 || r.status === 403) && n < 4) return kirim(p, n + 1);
