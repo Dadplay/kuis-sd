@@ -26,7 +26,8 @@
     SUSUN_V1: ['Susun', 'Susun Kalimat', '🧩', '#ec4899', '#7c3aed'],
     MEMORI_V1: ['Memori', 'Memory', '🃏', '#fb7185', '#f97316'],
     KATAACAK_V1: ['KataAcak', 'Kata Acak', '🔤', '#0ea5e9', '#6366f1'],
-    TANGGA_V1: ['Tangga', 'Ular Tangga', '🪜', '#22c55e', '#ca8a04']
+    TANGGA_V1: ['Tangga', 'Ular Tangga', '🪜', '#22c55e', '#ca8a04'],
+    MENARA_V1: ['Menara', 'Menara Kartu', '🏰', '#8b5cf6', '#f59e0b']
   };
   function adalahGame(x) { return /^game:/.test((x && x.jenis) || ''); }
   function infoGame(j) { return GAME[String(j || '').replace(/^game:/, '')] || null; }
@@ -991,14 +992,10 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     var p = it.kelas
       ? kirimLaporan(it.kode, it.d).then(function () { return kirimSkor(it.kode, it.e).catch(function () { return null; }); })
       : kirimSkor(it.kode, it.e);
-    return p.then(function (r) {
-      if (tenang) return;
-      var tambah = r && r.naik === false ? ' (skor terbaikmu tetap ' + r.terbaik + ')' : '';
-      toastAksi((it.kelas ? '✅ Hasilmu terkirim ke gurumu' : '🏆 Skor terkirim ke peringkat') + tambah, '🏆 Peringkat', function () { bukaPeringkat(it.kode); });
-    }, function (err) {
-      if (err && (err.status === 403 || err.status === 400)) { if (!tenang) toast('🔒 Hasil tidak bisa dikirim. Kode ini mungkin sudah ditutup oleh gurunya.'); return; }
+    /* hasil masuk otomatis tanpa jendela/notifikasi; bila offline, diantre dan dikirim sendiri nanti */
+    return p.then(function () {}, function (err) {
+      if (err && (err.status === 403 || err.status === 400)) { return; }
       antre(it);
-      if (!tenang) toast('📴 Belum ada internet. Hasilmu akan dikirim otomatis nanti.');
     });
   }
   function kosongkanAntre() {
@@ -1292,7 +1289,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
 
   /* ---------- MAIN SEKARANG: pratinjau, lalu unduh sementara di balik layar (dihapus otomatis setelah selesai) ---------- */
   var KEM = 'gq_discover_sementara';
-  var LAYAR_GAME = { RANDOMCARD_V1: 'gq-games', SPINNER_V1: 'gq-spinner', TILES_V1: 'gq-tiles', TEMBAK_V1: 'gq-tembak', TEMBAKSALAH_V1: 'gq-tembaksalah', SUSUN_V1: 'gq-susun', MEMORI_V1: 'gq-memori', KATAACAK_V1: 'gq-kata', TANGGA_V1: 'gq-tangga' };
+  var LAYAR_GAME = { RANDOMCARD_V1: 'gq-games', SPINNER_V1: 'gq-spinner', TILES_V1: 'gq-tiles', TEMBAK_V1: 'gq-tembak', TEMBAKSALAH_V1: 'gq-tembaksalah', SUSUN_V1: 'gq-susun', MEMORI_V1: 'gq-memori', KATAACAK_V1: 'gq-kata', TANGGA_V1: 'gq-tangga', MENARA_V1: 'gq-menara' };
   function tandaSem(j, judul, kode, tipe) { var a = baca(KEM, []); a.push({ j: j, judul: judul, kode: kode, tipe: tipe || '', t: Date.now() }); tulis(KEM, a); }
   function lepasSem(kode) { var a = baca(KEM, []), b = a.filter(function (s) { return s.kode !== kode; }); if (b.length !== a.length) tulis(KEM, b); }
   function ada(sel) { return !!document.querySelector(sel); }
