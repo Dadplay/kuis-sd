@@ -7,7 +7,7 @@
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ST = {};
-  function st(ns) { return ST[ns] || (ST[ns] = { u: 'baru', q: '', play: 'main', ids: [], t: {} }); }
+  function st(ns) { return ST[ns] || (ST[ns] = { u: 'baru', q: '', tab: 'milik', play: 'main', ids: [], t: {} }); }
   function last(ns) { try { return localStorage.getItem('gs_last_' + ns) || ''; } catch (e) { return ''; } }
 
   var css = [
@@ -68,16 +68,41 @@
     '.gs-row{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;border:0;background:none;color:var(--k-tx,#1e1b4b);border-radius:14px;padding:0 12px;font-size:15px;font-weight:800;text-align:left}',
     '.gs-row i{font-style:normal;font-size:22px;width:28px;text-align:center}.gs-row:active{background:var(--k-acsoft)}.gs-row.x{color:var(--g-bad,#dc2626)}',
     '@keyframes gs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes gs-up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}',
-    '@media (prefers-reduced-motion:reduce){.gs-gm,.gs-sh{animation:none}}'
+    '.dl-seg{--sg-bg:var(--k-acsoft,#eef2ff);--sg-th:var(--k-ac,#4f46e5);--sg-tx:var(--k-mut,#64748b);--sg-on:#fff;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:4px;margin:0 0 14px;border-radius:20px;background:var(--sg-bg)}',
+    '.dl-seg.dk{--sg-bg:rgba(255,255,255,.16);--sg-th:#fff;--sg-tx:rgba(255,255,255,.88);--sg-on:#312e81}',
+    '.dl-seg::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:16px;background:var(--sg-th);box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}',
+    '.dl-seg[data-on=unduh]::before{transform:translateX(100%)}',
+    '.dl-seg button{min-height:48px;border:0;border-radius:16px;background:none;color:var(--sg-tx);font-family:inherit;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}',
+    '.dl-seg button[aria-selected=true]{color:var(--sg-on)}',
+    '.dl-seg b{min-width:22px;padding:3px 7px;border-radius:99px;background:#f59e0b;color:#fff;font-size:11px;line-height:1.2;text-align:center}',
+    '.dl-kosong{text-align:center;padding:28px 18px;border-radius:22px;background:var(--k-s1,#fff);color:var(--k-tx,#1e1b4b);border:1.5px dashed var(--k-line,#c7d2fe);font-size:13px;line-height:1.6}',
+    '.dl-kosong .e{display:block;font-size:48px;margin-bottom:4px;animation:dl-bob 2.4s ease-in-out infinite}.dl-kosong b{font-size:15px}',
+    '.dl-kosong button{display:block;margin:14px auto 0;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--k-ac,#4f46e5);color:#fff;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer}',
+    '.gs-bd.dl{background:var(--k-acsoft,#eef2ff);color:var(--k-ac2,#4338ca);margin-right:6px}',
+    '@keyframes dl-bob{50%{transform:translateY(-7px)}}',
+    '@media (prefers-reduced-motion:reduce){.gs-gm,.gs-sh,.dl-kosong .e{animation:none}.dl-seg::before{transition:none}}'
   ].join('');
   var el = document.createElement('style'); el.textContent = css; document.head.appendChild(el);
+
+  function seg(on, n, fn, gelap) {
+    return '<div class="dl-seg' + (gelap ? ' dk' : '') + '" data-on="' + on + '" role="tablist">' +
+      [['milik', '📚 Milikku', 0], ['unduh', '📥 Diunduh', n]].map(function (x) {
+        return '<button type="button" role="tab" aria-selected="' + (on === x[0]) + '" onclick="' + fn + "'" + x[0] + "')\">" + x[1] + (x[2] ? '<b>' + x[2] + '</b>' : '') + '</button>';
+      }).join('') + '</div>';
+  }
+  function kosongUnduh() {
+    return '<div class="dl-kosong"><span class="e">📥</span><b>Belum ada unduhan</b><br>Kuis dan game dari Discover atau tautan gurumu tersimpan di sini, terpisah dari buatanmu.<button type="button" onclick="window.bukaDiscover&&bukaDiscover()">🔎 Jelajahi Discover</button></div>';
+  }
 
   function daftar(o) {
     var ns = o.ns, S = st(ns), A = window[ns] || {}, q = S.q.toLowerCase().trim(), n = o.games.length;
     S.play = o.play || 'main'; S.ids = o.games.map(function (g) { return g.id; }); S.t = {};
     o.games.forEach(function (g) { S.t[g.id] = g.judul; });
     var J = function (f, id) { return "GameShell.aksi('" + ns + "','" + f + "'" + (id ? ",'" + id + "'" : '') + ')'; };
-    var L = o.games.slice().reverse();
+    var dl = window.GQ_UNDUHAN || function () { return ''; }, isU = function (g) { return !!dl(ns, g.judul); }, seg0 = !o.inDek,
+      nU = seg0 ? o.games.filter(isU).length : 0, tU = seg0 && S.tab === 'unduh',
+      src = seg0 ? o.games.filter(function (g) { return isU(g) === tU; }) : o.games, m = src.length;
+    var L = src.slice().reverse();
     if (S.u === 'nama') L.sort(function (a, b) { return a.judul.localeCompare(b.judul); });
     else if (S.u === 'rekor') L.sort(function (a, b) { return (b.rek || 0) - (a.rek || 0); });
     L = L.filter(function (g) { return g.pin; }).concat(L.filter(function (g) { return !g.pin; }));
@@ -98,20 +123,21 @@
       '<nav class="gs-dock" aria-label="Aksi cepat"><button type="button" class="gs-fab" aria-label="Game baru" onclick="' + J('edit') + '">＋ Game Baru</button>' +
       db('📥', 'Impor', J('impor')) + db('📁', o.inDek ? 'Subdek' : 'Dek', J('dekBaru')) +
       db('📜', 'Riwayat', "RiwayatGame.buka('" + o.kode + "')") + db('📤', 'Ekspor', J('ekspor'), !(n > 1 || o.dek.length)) + '</nav></aside><div class="gs-main">' +
-      (n >= 3 ? '<div class="gs-tb"><input class="gs-q" type="search" placeholder="🔍 Cari game..." value="' + esc(S.q) + '" oninput="GameShell.cari(\'' + ns + '\',this.value)"><div class="gs-sort">' +
+      (seg0 ? seg(S.tab, nU, "GameShell.tab('" + ns + "',") : '') +
+      (m >= 3 ? '<div class="gs-tb"><input class="gs-q" type="search" placeholder="🔍 Cari game..." value="' + esc(S.q) + '" oninput="GameShell.cari(\'' + ns + '\',this.value)"><div class="gs-sort">' +
         chips.map(function (c) { return '<button type="button" class="gs-chip' + (S.u === c[0] ? ' on' : '') + '" onclick="GameShell.urut(\'' + ns + '\',\'' + c[0] + '\')">' + c[1] + '</button>'; }).join('') + '</div></div>' : '') +
-      (o.dek.length ? '<div class="gs-sec">📂 DEK</div><div class="gs-grid">' + o.dek.map(function (d) {
+      (o.dek.length && !tU ? '<div class="gs-sec">📂 DEK</div><div class="gs-grid">' + o.dek.map(function (d) {
         return '<div class="gs-dk" onclick="' + ns + ".bukaDek('" + d.id + '\')"><span class="e">📂</span><div class="t">' + esc(d.nama) + '<small>' + esc(d.info) + '</small></div>' +
           '<button type="button" class="gs-more" aria-label="Menu dek" onclick="event.stopPropagation();' + ns + ".menuDek('" + d.id + '\')">⋮</button></div>';
       }).join('') + '</div>' : '') +
-      (n ? '<div class="gs-sec">🎮 GAME (' + n + ')</div><div class="gs-grid">' + tampil.map(function (g) {
+      (m ? '<div class="gs-sec">' + (tU ? '📥 DIUNDUH' : '🎮 GAME') + ' (' + m + ')</div><div class="gs-grid">' + tampil.map(function (g) {
         return '<article class="gs-gm" data-t="' + esc(g.judul.toLowerCase()) + '"><div class="gs-gh"><div style="min-width:0;flex:1;"><div class="gs-gt">' + esc(g.judul) + '</div><div class="gs-gmeta">' + esc(g.meta) + '</div>' +
-          (g.badge ? '<span class="gs-bd">' + esc(g.badge) + '</span>' : '') + '</div>' +
+          (tU ? '<span class="gs-bd dl">📥 Dari Discover</span>' : '') + (g.badge ? '<span class="gs-bd">' + esc(g.badge) + '</span>' : '') + '</div>' +
           (A.pin ? '<button type="button" class="gs-star' + (g.pin ? ' on' : '') + '" aria-label="Sematkan" onclick="' + J('pin', g.id) + '">' + (g.pin ? '★' : '☆') + '</button>' : '') + '</div>' +
           '<div class="gs-ga"><button type="button" class="gs-play" onclick="GameShell.main(\'' + ns + '\',\'' + g.id + '\')">▶ Main</button>' +
           '<button type="button" class="gs-more" aria-label="Menu game" onclick="GameShell.more(\'' + ns + '\',\'' + g.id + '\')">⋮</button></div></article>';
       }).join('') + '</div><div class="gs-nol" id="gs-nol-' + ns + '"' + (tampil.length ? '' : ' style="display:block"') + '>🔎 Tidak ada game yang cocok.</div>'
-        : (o.dek.length ? '' : '<div class="gs-kosong"><span class="e">🌱</span>' + (o.inDek ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan tombol <b>＋</b> di kiri untuk membuat yang pertama.</div>')) +
+        : (tU ? kosongUnduh() : o.dek.length ? '' : '<div class="gs-kosong"><span class="e">🌱</span>' + (o.inDek ? 'Dek ini masih kosong.' : 'Belum ada game.') + '<br>Tekan tombol <b>＋</b> di kiri untuk membuat yang pertama.</div>')) +
       '</div></div>';
   }
 
@@ -131,7 +157,8 @@
   }
 
   window.GameShell = {
-    daftar: daftar, more: more,
+    daftar: daftar, more: more, seg: seg, kosong: kosongUnduh,
+    tab: function (ns, v) { var s = st(ns), A = window[ns]; s.tab = v; s.q = ''; if (A && A.segar) A.segar(); },
     aksi: function (ns, f, id) { var A = window[ns]; if (A && A[f]) A[f](id); },
     main: function (ns, id) {
       try { localStorage.setItem('gs_last_' + ns, id); } catch (e) {}

@@ -528,10 +528,11 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
   }
 
   /* ---------- unduh ---------- */
-  function unduh(kode) {
+  function unduh(kode, langsung) {
     if (sedangUnduh[kode] || !O) return;
     var x = cariItem(kode), game = x && adalahGame(x);
-    if (!game && sudahUnduh(kode)) { toast('ℹ️ Kuis ini sudah ada di menu Latihan'); return; }
+    if (!game && sudahUnduh(kode)) { if (langsung) bukaKuisLangsung(kode); else toast('ℹ️ Kuis ini sudah ada di menu Latihan'); return; }
+    if (langsung) { if (sudahGame(kode) && bukaGameDariKode(kode)) return; toast('⏳ Mengambil dari gurumu…'); }
     sedangUnduh[kode] = 1; gambarDaftar();
     var judul = x ? x.judul : '';
     fetch(O.B + '/' + kode + '?key=' + O.K).then(function (r) {
@@ -541,7 +542,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     }).then(function (d) {
       if (d.fields && d.fields.tutup && d.fields.tutup.booleanValue === true) throw new Error('tutup');
       var p = JSON.parse(d.fields.data.stringValue);
-      if (p && p.tipe && Array.isArray(p.games)) { delete sedangUnduh[kode]; gambarDaftar(); terimaGame(p, kode, judul); return; }
+      if (p && p.tipe && Array.isArray(p.games)) { delete sedangUnduh[kode]; gambarDaftar(); terimaGame(p, kode, judul, langsung); return; }
       if (!p || !p.judul) throw new Error('data');
       p.uid = 'o_' + kode;
       if (!sudahUnduh(kode)) {
@@ -550,7 +551,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
         if (typeof window.renderBeranda === 'function') window.renderBeranda();
       }
       delete sedangUnduh[kode]; gambarDaftar();
-      berhasilUnduh(p.judul || judul, p.akses);
+      if (langsung) bukaKuisLangsung(kode); else berhasilUnduh(p.judul || judul, p.akses);
     }).catch(function (e) {
       delete sedangUnduh[kode]; gambarDaftar();
       var nf = e && e.message === 'nf', tt = e && e.message === 'tutup';
@@ -562,7 +563,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     });
   }
   /* game: diserahkan ke modul game masing-masing (impor bawaan), hasilnya dibaca dari pesannya */
-  function terimaGame(o, kode, judul) {
+  function terimaGame(o, kode, judul, langsung) {
     var inf = GAME[o.tipe], api = inf && window[inf[0]];
     var nama = (o.games && o.games[0] && o.games[0].judul) || judul || 'Game';
     var msg = '', asli = window.alert;
@@ -577,6 +578,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       $('dc-x').onclick = tutupSheet; return;
     }
     if (kode) { var l = baca(KEY_GUNDUH, []); if (l.indexOf(kode) < 0) { l.push(kode); tulis(KEY_GUNDUH, l); } petaGame(o.tipe, nama, kode); gambarDaftar(); }
+    if (langsung && bukaGameLangsung(o.tipe, nama)) { toast(o.akses === 'kelas' ? '🔑 Game kelas: hasilmu akan dikirim ke gurumu' : '📥 Game tersimpan di Games › Diunduh'); return; }
     sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Game berhasil diunduh!</div>' +
       '<div class="dc-sh-s">“' + esc(nama) + '” sudah masuk ke Games › ' + esc(inf[1]) + ' di menu Latihan.</div></div>' + catatanAkses(o.akses) +
       '<button type="button" class="dc-sh-b p" id="dc-go">🎮 Buka Games</button><button type="button" class="dc-sh-b s" id="dc-x">Tetap di Discover</button>');
@@ -1269,7 +1271,61 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
     muat(false);
     kosongkanAntre();
   };
-  window.GQ_DISCOVER_AMBIL = unduh;
+  window.GQ_DISCOVER_AMBIL = function (k) { unduh(k, true); };
+
+  /* ---------- dari tautan / kode: langsung masuk ke kuis atau game-nya ---------- */
+  function bukaKuisLangsung(kode) {
+    var i = paketSaya().findIndex(function (x) { return x.uid === 'o_' + kode; });
+    if (i < 0 || typeof window.pilihDanMain !== 'function' || !window.muatPaketBaruKeMesin) return bukaLatihan();
+    tabKuis = 'unduh';
+    window.pilihDanMain(i);
+    toast(paketSaya()[i].akses === 'kelas' ? '🔑 Kuis kelas: hasilmu akan dikirim ke gurumu' : '📥 Kuis tersimpan di Latihan › Diunduh');
+  }
+  function bukaGameLangsung(tipe, judul) {
+    var inf = GAME[tipe], A = inf && window[inf[0]], k = kunciJudul(judul), GS = window.GameShell;
+    var g = A && A.gqDaftar && A.gqDaftar().filter(function (x) { return kunciJudul(x.judul) === k; }).pop();
+    if (!g || !GS) return false;
+    if (A === window.RandomCard) { window.bukaGames(); A.ke('daftar'); } else A.buka();
+    GS.tab(inf[0], 'unduh');
+    GS.main(inf[0], g.id);
+    return true;
+  }
+  function bukaGameDariKode(kode) {
+    var p = baca(KEY_PETA, {}), t = Object.keys(p).filter(function (x) { return p[x] === kode; })[0];
+    return !!t && bukaGameLangsung(t.split('|')[0], t.slice(t.indexOf('|') + 1));
+  }
+
+  /* ---------- tempat khusus "Diunduh": tab kecil di daftar Kuis dan di tiap Game (bar utama tetap 5) ---------- */
+  var tabKuis = 'milik', renderAsli = window.renderBeranda, dupAsli = window.duplikatPaket;
+  function dariUnduh(p) { return /^o_/.test(String((p && p.uid) || '')); }
+  window.GQ_TAB_KUIS = function (v) { tabKuis = v; window.dekUtamaAktif = null; window.renderBeranda(); };
+  window.GQ_UNDUHAN = function (ns, judul) {
+    var t = Object.keys(GAME).filter(function (k) { return GAME[k][0] === ns; })[0];
+    return t ? (baca(KEY_PETA, {})[t + '|' + kunciJudul(judul)] || '') : '';
+  };
+  if (typeof renderAsli === 'function') {
+    /* daftar disaring tanpa menggeser nomor urut (sparse), jadi tombol Main/Edit/Hapus tetap menunjuk kuis yang benar */
+    window.renderBeranda = function () {
+      var semua = window.daftarPaket, lihat = [], n = 0, GS = window.GameShell;
+      if (!Array.isArray(semua)) return renderAsli.apply(this, arguments);
+      lihat.length = semua.length;
+      semua.forEach(function (p, i) { var u = dariUnduh(p); if (u) n++; if (u === (tabKuis === 'unduh')) lihat[i] = p; });
+      window.daftarPaket = lihat;
+      try { renderAsli.apply(this, arguments); } finally { window.daftarPaket = semua; }
+      var box = $('deck-list-container'); if (!box || !GS) return;
+      var lama = box.querySelector('.dl-seg'); if (lama) lama.remove();
+      box.insertAdjacentHTML('afterbegin', GS.seg(tabKuis, n, 'GQ_TAB_KUIS(', true));
+      if (tabKuis === 'unduh' && !n) box.insertAdjacentHTML('beforeend', GS.kosong());
+    };
+    window.renderBeranda();
+  }
+  /* salinan kuis unduhan = milik sendiri */
+  if (typeof dupAsli === 'function') window.duplikatPaket = function () {
+    var n = window.daftarPaket.length; dupAsli.apply(this, arguments);
+    var z = window.daftarPaket[n];
+    if (z && z.uid) { delete z.uid; window.tulisSimpanan('gq_paket_soal', window.daftarPaket); window.renderBeranda(); }
+  };
+
 
   /* sudah siap lebih awal agar bar bawah tidak menunggu */
   pasangGaya();

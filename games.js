@@ -4583,7 +4583,7 @@
   function tanyaNama(rec) {
     var lama = $('rg-tanya'); if (lama) lama.remove();
     var saran = namaSaran(), cepat = R.length || saran.length ? saran.slice(0, 8) : [];
-    var o = document.createElement('div'); o.id = 'rg-tanya';
+    var o = document.createElement('div'); o.id = 'rg-tanya'; o.className = 'gq-tampil-selalu';
     o.style.cssText = 'position:fixed;inset:0;z-index:100070;background:rgba(15,23,42,.8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
     o.innerHTML = '<div style="background:#fff;color:#1e1b4b;width:100%;max-width:380px;max-height:92vh;overflow-y:auto;border-radius:22px;padding:18px;box-sizing:border-box;text-align:center;">' +
       '<div style="font-size:34px;">📜</div><div style="font-size:17px;font-weight:900;margin:2px 0;">Simpan skor ke Riwayat?</div>' +
