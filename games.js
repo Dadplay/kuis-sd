@@ -505,7 +505,7 @@
   }
 
   /* ---------- API & kaitan ke menu Latihan ---------- */
-  window.RandomCard = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.RandomCard = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     segar: function () { render(); },
     pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
     duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('rc'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.best = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
@@ -1214,7 +1214,7 @@
   }
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.Spinner = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.Spinner = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     buka: function () { stop(); tutupSoal(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { stop(); tutupSoal(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { stop(); tutupSoal(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
@@ -1805,7 +1805,7 @@
   }
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.Tiles = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.Tiles = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     buka: function () { tutupMain(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { tutupMain(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { tutupMain(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
@@ -2465,7 +2465,7 @@
   }
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.Tembak = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.Tembak = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     segar: function () { render(); },
     pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
     duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('tk'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
@@ -3104,7 +3104,7 @@
 
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.TembakSalah = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.TembakSalah = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     segar: function () { render(); },
     pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
     duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('ts'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
@@ -3732,7 +3732,7 @@
 
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.Susun = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.Susun = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     segar: function () { render(); },
     pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
     duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('sn'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },
@@ -4389,7 +4389,7 @@
 
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.Memori = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.Memori = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     segar: function () { render(); },
     pin: function (id) { var g = cari(id); if (g) { g.pin = !g.pin; simpan(); render(); } },
     duplikat: function (id) { var g = cari(id); if (!g) return; var c = JSON.parse(JSON.stringify(g)); c.id = idBaru('mm'); c.judul = (g.judul + ' (salinan)').slice(0, 60); c.bestSkor = 0; c.pin = false; games.push(c); simpan(); bunyi('benar'); render(); },

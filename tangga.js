@@ -850,7 +850,7 @@
   }
 
   /* ---------- API & kaitan ke menu Games ---------- */
-  window.Tangga = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, 
+  window.Tangga = { gqTerima: function (t) { V.dek = null; proses(t); }, gqPaket: function (id) { var g = cari(id); return g ? { tipe: TIPE, dek: [], games: [satu(g, '')] } : null; }, gqDaftar: function () { return games.map(function (g) { return { id: g.id, judul: g.judul }; }); }, gqHapus: function (id) { games = games.filter(function (g) { return g.id !== id; }); simpan(); }, 
     buka: function () { stop(); tutupSoal(); V.dek = null; V.v = 'daftar'; tampil(); render(); },
     ke: function (v) { stop(); tutupSoal(); V.v = v; render(); window.scrollTo(0, 0); },
     bukaDek: function (id) { stop(); tutupSoal(); V.dek = id || null; V.v = 'daftar'; render(); window.scrollTo(0, 0); },
