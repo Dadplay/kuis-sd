@@ -1,0 +1,605 @@
+/* =====================================================================
+   DISCOVER.JS : tab "Discover" di bar utama (di sebelah Beranda)
+   - Murid & guru : lihat kuis dari guru lain, cari, saring, UNDUH ke menu Latihan
+   - Guru         : POSTING kuis ke Discover, lalu BAGIKAN (WhatsApp / tautan / kode)
+   Memakai Firestore yang sama dengan online.js (koleksi "dek"), jadi kode 6 huruf
+   dan tautan ?kode=XXXXXX yang sudah ada tetap berfungsi.
+   Dimuat SETELAH online.js dan bank.js.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var KEY_CACHE = 'gq_discover_cache', KEY_SAYA = 'gq_discover_saya', KEY_NAMA = 'gq_discover_nama';
+  var GURU = window.GQ_MODE === 'guru';
+  var O = window.GQ_ONLINE || null;
+  var items = [], memuat = false, galat = '', offline = false, terakhir = 0;
+  var f = { q: '', kelas: '', mapel: '' };
+  var sedangUnduh = {};
+
+  /* ---------- util ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function baca(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function paketSaya() { return Array.isArray(window.daftarPaket) ? window.daftarPaket : []; }
+  function jumlahSoal(p) {
+    try { if (typeof window.hitungGrupSoal === 'function') return window.hitungGrupSoal(p) || 0; } catch (e) {}
+    return Array.isArray(p.soal) ? p.soal.length : 0;
+  }
+  function sudahUnduh(kode) { return paketSaya().some(function (x) { return x.uid === 'o_' + kode; }); }
+  function daftarSaya() { return baca(KEY_SAYA, []); }
+  function milikku(kode) { return daftarSaya().some(function (x) { return x.kode === kode; }); }
+  function kunciPaket(p) { return String(p.judul || '') + '|' + String(p.mapel || ''); }
+
+  function lalu(ms) {
+    if (!ms) return '';
+    var d = (Date.now() - ms) / 1000;
+    if (d < 60) return 'baru saja';
+    if (d < 3600) return Math.floor(d / 60) + ' menit lalu';
+    if (d < 86400) return Math.floor(d / 3600) + ' jam lalu';
+    if (d < 86400 * 7) return Math.floor(d / 86400) + ' hari lalu';
+    try { return new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
+  }
+
+  var TEMA = [
+    [/ipas|ipa\b|sains|alam/i, '🔬', '#0ea5a4', '#14b8a6'],
+    [/mat/i, '➕', '#f59e0b', '#ea580c'],
+    [/indonesia|bahasa/i, '📖', '#ec4899', '#e11d48'],
+    [/inggris|english/i, '🌍', '#0ea5e9', '#2563eb'],
+    [/ips|sosial/i, '🗺️', '#84cc16', '#16a34a'],
+    [/pkn|pancasila|kewarga/i, '🇮🇩', '#ef4444', '#b91c1c'],
+    [/agama|pai|islam/i, '🕌', '#10b981', '#047857'],
+    [/seni|budaya|sbdp/i, '🎨', '#a855f7', '#7e22ce'],
+    [/pjok|olahraga|jasmani/i, '⚽', '#f97316', '#c2410c'],
+    [/daerah|jawa|sunda|minang/i, '🏮', '#eab308', '#a16207']
+  ];
+  function tema(mapel) {
+    for (var i = 0; i < TEMA.length; i++) if (TEMA[i][0].test(mapel || '')) return TEMA[i];
+    return [null, '📚', '#6366f1', '#7c3aed'];
+  }
+  var AVA = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#0ea5e9', '#a855f7', '#ef4444', '#14b8a6'];
+  function warnaAva(s) { var h = 0; s = String(s || '?'); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return AVA[h % AVA.length]; }
+
+  /* ---------- gaya ---------- */
+  function pasangGaya() {
+    if ($('gq-disc-css')) return;
+    var st = document.createElement('style');
+    st.id = 'gq-disc-css';
+    st.textContent = `
+#gq-discover{padding:8px 4px 140px;box-sizing:border-box;color:var(--k-tx,#1e1b4b)}
+.dc-hero{position:relative;overflow:hidden;border-radius:28px;padding:20px 18px 18px;color:#fff;background:linear-gradient(135deg,#3730a3 0%,#6d28d9 52%,#c026d3 118%);box-shadow:0 16px 36px rgba(79,70,229,.34)}
+.dc-hero::before{content:"";position:absolute;width:210px;height:210px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 68%)}
+.dc-hero::after{content:"";position:absolute;width:190px;height:190px;left:-80px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.38),rgba(251,191,36,0) 66%)}
+.dc-spark{position:absolute;font-size:16px;opacity:.85;animation:dc-float 4.2s ease-in-out infinite;pointer-events:none}
+.dc-top{position:relative;z-index:1;display:flex;align-items:flex-start;gap:12px}
+.dc-ico{width:50px;height:50px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:27px;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);flex:0 0 auto}
+.dc-ttl{font-size:27px;font-weight:900;letter-spacing:-.6px;line-height:1.05}
+.dc-sub{font-size:12.5px;opacity:.92;margin-top:4px;line-height:1.4;max-width:30em}
+.dc-refresh{margin-left:auto;width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;font-size:18px;flex:0 0 auto;font-family:inherit}
+.dc-refresh.putar span{display:inline-block;animation:dc-spin .8s linear infinite}
+.dc-row{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.dc-count{font-size:12px;font-weight:800;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28)}
+.dc-post{margin-left:auto;min-height:44px;padding:0 16px;border:none;border-radius:15px;background:#fff;color:#4338ca;font-weight:900;font-size:13px;font-family:inherit;box-shadow:0 8px 18px rgba(15,23,42,.25);display:flex;align-items:center;gap:7px;transition:transform .15s}
+.dc-post:active{transform:scale(.96)}
+.dc-sbar{position:sticky;top:6px;z-index:6;margin:14px 0 4px;padding:2px}
+.dc-search{position:relative}
+.dc-search input{width:100%;box-sizing:border-box;height:50px;border-radius:17px;border:1.5px solid var(--k-line,rgba(30,41,90,.14));background:var(--k-s1,#fff);color:var(--k-tx,#1e1b4b);padding:0 44px 0 46px;font-size:15px;font-family:inherit;box-shadow:var(--k-shadow,0 4px 14px rgba(15,23,42,.08));outline:none;transition:border-color .15s,box-shadow .15s}
+.dc-search input:focus{border-color:var(--k-ac,#4f46e5);box-shadow:0 0 0 4px var(--k-acsoft,rgba(79,70,229,.12))}
+.dc-search .dc-si{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+.dc-search .dc-sx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;border-radius:50%;background:var(--k-s2,#f1f4fb);color:var(--k-mut,#5b6488);font-size:14px;display:none;font-family:inherit}
+.dc-chips{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dc-chips::-webkit-scrollbar{display:none}
+.dc-chips:empty{display:none}
+.dc-chip{flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--k-line,rgba(30,41,90,.14));background:var(--k-s1,#fff);color:var(--k-mut,#5b6488);font-weight:800;font-size:12.5px;font-family:inherit;transition:all .15s}
+.dc-chip.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(79,70,229,.32)}
+.dc-info{margin:8px 2px 0;padding:10px 14px;border-radius:14px;font-size:12px;font-weight:700;line-height:1.4;background:rgba(245,158,11,.14);color:#b45309;border:1px solid rgba(245,158,11,.35)}
+html[data-theme="dark"] .dc-info{color:#fcd34d}
+#dc-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.dc-card{--a:#6366f1;--b:#7c3aed;position:relative;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:var(--k-s1,#fff);border:1px solid var(--k-line,rgba(30,41,90,.14));box-shadow:var(--k-shadow,0 6px 18px rgba(15,23,42,.08));overflow:hidden;animation:dc-in .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0) * 55ms);transition:transform .18s,box-shadow .18s}
+.dc-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--a),var(--b))}
+.dc-card:active{transform:scale(.99)}
+.dc-main{display:flex;gap:13px;align-items:flex-start;padding-left:4px}
+.dc-cover{width:62px;height:62px;border-radius:19px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 -8px 14px rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.14)}
+.dc-body{min-width:0;flex:1}
+.dc-name{font-size:16px;font-weight:900;line-height:1.25;color:var(--k-strong,#0f172a);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.dc-by{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:var(--k-mut,#5b6488);font-weight:700;min-width:0}
+.dc-ava{width:22px;height:22px;border-radius:50%;flex:0 0 auto;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.dc-by span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-desc{margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--k-mut,#5b6488);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.dc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dc-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--k-acsoft,rgba(79,70,229,.10));color:var(--k-ac2,#4338ca)}
+.dc-pill.baru{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
+.dc-pill.aku{background:rgba(16,185,129,.16);color:#047857}
+html[data-theme="dark"] .dc-pill.aku{color:#6ee7b7}
+.dc-act{display:flex;gap:8px;padding-left:4px}
+.dc-btn{flex:1;min-height:46px;border:none;border-radius:15px;font-weight:900;font-size:13px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,opacity .15s}
+.dc-btn:active{transform:scale(.96)}
+.dc-btn[disabled]{opacity:.7}
+.dc-b1{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 8px 18px rgba(79,70,229,.34)}
+.dc-b2{background:var(--k-acsoft,rgba(79,70,229,.10));color:var(--k-ac2,#4338ca);flex:0 0 auto;padding:0 16px}
+.dc-b3{background:rgba(16,185,129,.16);color:#047857}
+html[data-theme="dark"] .dc-b3{color:#6ee7b7}
+.dc-b4{background:rgba(239,68,68,.12);color:#dc2626;flex:0 0 auto;padding:0 14px}
+html[data-theme="dark"] .dc-b4{color:#fda4af}
+.dc-spin{display:inline-block;width:15px;height:15px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:dc-spin .7s linear infinite}
+.dc-sk{height:150px;border-radius:22px;background:linear-gradient(100deg,var(--k-s1,#fff) 30%,var(--k-s2,#f1f4fb) 50%,var(--k-s1,#fff) 70%);background-size:220% 100%;animation:dc-shine 1.3s linear infinite;border:1px solid var(--k-line,rgba(30,41,90,.14))}
+.dc-empty{grid-column:1/-1;text-align:center;padding:38px 20px;border-radius:24px;background:var(--k-s1,#fff);border:1.5px dashed var(--k-line,rgba(30,41,90,.2));color:var(--k-mut,#5b6488)}
+.dc-empty .e{font-size:52px;animation:dc-float 3.4s ease-in-out infinite;display:inline-block}
+.dc-empty b{display:block;margin-top:8px;font-size:16px;color:var(--k-strong,#0f172a)}
+.dc-empty p{margin:6px 0 14px;font-size:12.5px;line-height:1.5}
+.dc-empty button{min-height:44px;padding:0 20px;border:none;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:13px;font-family:inherit}
+.dc-ov{position:fixed;inset:0;z-index:100001;background:rgba(10,12,35,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:dc-fade .2s both}
+.dc-sheet{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-sizing:border-box;background:var(--k-s1,#fff);color:var(--k-tx,#1e1b4b);border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:dc-up .3s cubic-bezier(.2,.9,.3,1) both;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.dc-grab{width:44px;height:5px;border-radius:9px;background:var(--k-line,rgba(30,41,90,.25));margin:2px auto 14px}
+.dc-sh-t{font-size:19px;font-weight:900;color:var(--k-strong,#0f172a);display:flex;align-items:center;gap:10px}
+.dc-sh-s{font-size:12.5px;color:var(--k-mut,#5b6488);margin:5px 0 14px;line-height:1.45}
+.dc-lbl{display:block;font-size:12px;font-weight:800;color:var(--k-mut,#5b6488);margin:14px 0 6px}
+.dc-in{width:100%;box-sizing:border-box;min-height:48px;border-radius:14px;border:1.5px solid var(--k-line,rgba(30,41,90,.18));background:var(--k-s2,#f1f4fb);color:var(--k-tx,#1e1b4b);padding:0 14px;font-size:15px;font-family:inherit;outline:none}
+textarea.dc-in{padding:12px 14px;min-height:76px;resize:none;line-height:1.4}
+.dc-in:focus{border-color:var(--k-ac,#4f46e5);box-shadow:0 0 0 4px var(--k-acsoft,rgba(79,70,229,.12))}
+.dc-kel{display:flex;flex-wrap:wrap;gap:8px}
+.dc-kel button{min-width:46px;min-height:42px;padding:0 13px;border-radius:13px;border:1.5px solid var(--k-line,rgba(30,41,90,.18));background:var(--k-s2,#f1f4fb);color:var(--k-mut,#5b6488);font-weight:800;font-size:13px;font-family:inherit}
+.dc-kel button.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff}
+.dc-sh-b{display:block;width:100%;min-height:50px;margin-top:10px;border:none;border-radius:16px;font-weight:900;font-size:14px;font-family:inherit}
+.dc-sh-b.p{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 10px 22px rgba(79,70,229,.34)}
+.dc-sh-b.g{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 10px 22px rgba(22,163,74,.3)}
+.dc-sh-b.s{background:var(--k-acsoft,rgba(79,70,229,.10));color:var(--k-ac2,#4338ca)}
+.dc-sh-b.d{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.dc-kode{margin:14px 0 4px;text-align:center;font-size:36px;font-weight:900;letter-spacing:9px;padding:14px 0 14px 9px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#4338ca,#7c3aed 60%,#c026d3);box-shadow:0 12px 26px rgba(79,70,229,.36)}
+.dc-ok{width:78px;height:78px;margin:6px auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 12px 26px rgba(22,163,74,.38);animation:dc-pop .55s cubic-bezier(.2,1.4,.4,1) both}
+.dc-center{text-align:center}
+#gq-disc-toast{position:fixed;left:12px;right:12px;bottom:calc(var(--gq-nav-h,72px) + 14px);max-width:440px;margin:0 auto;z-index:100002;padding:13px 16px;border-radius:16px;background:#1e1b4b;color:#fff;font-size:13px;font-weight:800;line-height:1.4;box-shadow:0 10px 26px rgba(0,0,0,.4);animation:dc-up .25s both;text-align:center}
+@keyframes dc-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes dc-fade{from{opacity:0}to{opacity:1}}
+@keyframes dc-up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dc-pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes dc-spin{to{transform:rotate(360deg)}}
+@keyframes dc-shine{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes dc-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(8deg)}}
+@media (min-width:720px){
+  #gq-discover{padding-bottom:40px}
+  .dc-ov{align-items:center}
+  .dc-sheet{border-radius:28px;max-height:84vh}
+  #gq-disc-toast{left:calc(var(--rail,92px) + 12px)}
+  .dc-hero{padding:26px 26px 22px}
+  .dc-ttl{font-size:32px}
+}
+@media (min-width:1000px){
+  .gq-app:has(#gq-discover.gq-active){max-width:1040px}
+  #dc-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-card,.dc-spark,.dc-empty .e,.dc-sk,.dc-ok,.dc-sheet,.dc-ov{animation:none !important}
+}`;
+    document.head.appendChild(st);
+  }
+
+  /* ---------- kerangka layar ---------- */
+  function buatLayar() {
+    var app = $('gq-app');
+    if (!app) return null;
+    var el = $('gq-discover');
+    if (el) return el;
+    el = document.createElement('section');
+    el.id = 'gq-discover';
+    el.className = 'gq-screen';
+    el.innerHTML =
+      '<div class="dc-hero">' +
+        '<span class="dc-spark" style="right:22%;top:14px;animation-delay:.2s">✨</span>' +
+        '<span class="dc-spark" style="right:9%;top:62px;font-size:13px;animation-delay:1.1s">⭐</span>' +
+        '<span class="dc-spark" style="left:46%;bottom:12px;font-size:12px;animation-delay:2s">✨</span>' +
+        '<div class="dc-top">' +
+          '<div class="dc-ico">🧭</div>' +
+          '<div><div class="dc-ttl">Discover</div>' +
+          '<div class="dc-sub">' + (GURU ? 'Jelajahi kuis dari guru lain, atau posting kuismu agar mudah dibagikan.' : 'Temukan kuis dari guru, lalu unduh untuk dikerjakan.') + '</div></div>' +
+          '<button type="button" class="dc-refresh" id="dc-refresh" aria-label="Segarkan"><span>🔄</span></button>' +
+        '</div>' +
+        '<div class="dc-row">' +
+          '<div class="dc-count" id="dc-count">Memuat…</div>' +
+          (GURU ? '<button type="button" class="dc-post" id="dc-post"><span>📤</span> Posting Kuis</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="dc-sbar">' +
+        '<div class="dc-search"><span class="dc-si">🔎</span>' +
+          '<input id="dc-q" type="search" inputmode="search" autocomplete="off" placeholder="Cari judul, mapel, atau nama guru">' +
+          '<button type="button" class="dc-sx" id="dc-sx" aria-label="Hapus pencarian">✕</button></div>' +
+        '<div class="dc-chips" id="dc-chips-k"></div>' +
+        '<div class="dc-chips" id="dc-chips-m"></div>' +
+      '</div>' +
+      '<div id="dc-info"></div>' +
+      '<div id="dc-list"></div>';
+    app.appendChild(el);
+
+    var q = $('dc-q'), sx = $('dc-sx'), tmr = 0;
+    q.addEventListener('input', function () {
+      sx.style.display = q.value ? 'block' : 'none';
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { f.q = q.value; gambarDaftar(); }, 120);
+    });
+    sx.onclick = function () { q.value = ''; f.q = ''; sx.style.display = 'none'; gambarDaftar(); q.focus(); };
+    $('dc-refresh').onclick = function () { muat(true); };
+    if (GURU) $('dc-post').onclick = bukaPosting;
+    el.addEventListener('click', klikLayar);
+    var cK = $('dc-chips-k'), cM = $('dc-chips-m');
+    [cK, cM].forEach(function (c) {
+      c.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-chip]'); if (!b) return;
+        var jenis = b.getAttribute('data-j'), v = b.getAttribute('data-chip');
+        f[jenis] = (f[jenis] === v) ? '' : v;
+        gambarChip(); gambarDaftar();
+      });
+    });
+    return el;
+  }
+
+  /* ---------- ambil daftar dari Firestore ---------- */
+  function urai(doc) {
+    var fl = doc.fields || {};
+    function s(k) { return fl[k] && fl[k].stringValue != null ? fl[k].stringValue : ''; }
+    return {
+      kode: String(doc.name || '').split('/').pop(),
+      judul: s('judul'), penulis: s('penulis'), mapel: s('mapel'), kelas: s('kelas'), deskripsi: s('deskripsi'),
+      jumlah: fl.jumlah && fl.jumlah.integerValue != null ? parseInt(fl.jumlah.integerValue, 10) || 0 : 0,
+      dibuat: fl.dibuat && fl.dibuat.timestampValue ? Date.parse(fl.dibuat.timestampValue) || 0 : 0
+    };
+  }
+
+  function muat(paksa) {
+    if (memuat) return;
+    if (!O) { galat = 'modul'; gambarSemua(); return; }
+    if (!paksa && items.length && Date.now() - terakhir < 60000) { gambarSemua(); return; }
+    memuat = true; galat = ''; offline = false;
+    var rf = $('dc-refresh'); if (rf) rf.classList.add('putar');
+    if (!items.length) gambarSemua();
+    var akar = O.B.replace(/\/dek$/, '');
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    fetch(akar + ':runQuery?key=' + O.K, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ structuredQuery: {
+        from: [{ collectionId: 'dek' }],
+        where: { fieldFilter: { field: { fieldPath: 'publik' }, op: 'EQUAL', value: { booleanValue: true } } },
+        select: { fields: ['judul', 'penulis', 'mapel', 'kelas', 'deskripsi', 'jumlah', 'dibuat'].map(function (x) { return { fieldPath: x }; }) },
+        limit: 100
+      } })
+    }).then(function (r) {
+      if (!r.ok) { var e = new Error('galat ' + r.status); e.status = r.status; throw e; }
+      return r.json();
+    }).then(function (arr) {
+      var baru = [];
+      (arr || []).forEach(function (x) { if (x && x.document) baru.push(urai(x.document)); });
+      baru = baru.filter(function (x) { return x.kode && x.judul; }).sort(function (a, b) { return b.dibuat - a.dibuat; });
+      items = baru; terakhir = Date.now();
+      tulis(KEY_CACHE, items);
+      var saya = daftarSaya().filter(function (s) { return items.some(function (x) { return x.kode === s.kode; }); });
+      if (saya.length !== daftarSaya().length) tulis(KEY_SAYA, saya);
+    }).catch(function (e) {
+      var cache = baca(KEY_CACHE, []);
+      if (!items.length && cache.length) items = cache;
+      offline = !!items.length;
+      galat = items.length ? '' : ((e && e.status === 403) ? 'izin' : 'jaringan');
+      try { console.warn('[Discover]', e); } catch (x) {}
+    }).then(function () {
+      clearTimeout(to); memuat = false;
+      var rf2 = $('dc-refresh'); if (rf2) rf2.classList.remove('putar');
+      gambarSemua();
+    });
+  }
+
+  /* ---------- gambar tampilan ---------- */
+  function gambarChip() {
+    var cK = $('dc-chips-k'), cM = $('dc-chips-m'); if (!cK || !cM) return;
+    var kel = {}, map = {};
+    items.forEach(function (x) { if (x.kelas) kel[x.kelas] = 1; if (x.mapel) map[x.mapel] = (map[x.mapel] || 0) + 1; });
+    var ks = Object.keys(kel).sort(function (a, b) { return a.localeCompare(b, 'id', { numeric: true }); });
+    var ms = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 12);
+    var xk = cK.scrollLeft, xm = cM.scrollLeft;
+    cK.innerHTML = ks.length > 1 ? ks.map(function (k) { return '<button type="button" class="dc-chip' + (f.kelas === k ? ' on' : '') + '" data-j="kelas" data-chip="' + esc(k) + '">🎓 ' + esc(k) + '</button>'; }).join('') : '';
+    cM.innerHTML = ms.length > 1 ? ms.map(function (m) { return '<button type="button" class="dc-chip' + (f.mapel === m ? ' on' : '') + '" data-j="mapel" data-chip="' + esc(m) + '">' + tema(m)[1] + ' ' + esc(m) + '</button>'; }).join('') : '';
+    cK.scrollLeft = xk; cM.scrollLeft = xm;
+  }
+
+  function kartu(x, i) {
+    var t = tema(x.mapel), baru = x.dibuat && (Date.now() - x.dibuat) < 3 * 86400000;
+    var aku = milikku(x.kode), ada = sudahUnduh(x.kode), unduh = !!sedangUnduh[x.kode];
+    var nama = x.penulis || 'Guru';
+    var tombol;
+    if (aku) tombol = '<button type="button" class="dc-btn dc-b1" data-act="bagi" data-k="' + x.kode + '">🚀 Bagikan ke Murid</button><button type="button" class="dc-btn dc-b4" data-act="tarik" data-k="' + x.kode + '" aria-label="Tarik dari Discover">🗑️</button>';
+    else if (ada) tombol = '<button type="button" class="dc-btn dc-b3" data-act="buka" data-k="' + x.kode + '">✅ Sudah Diunduh · Buka</button><button type="button" class="dc-btn dc-b2" data-act="bagi" data-k="' + x.kode + '" aria-label="Bagikan">↗</button>';
+    else tombol = '<button type="button" class="dc-btn dc-b1" data-act="unduh" data-k="' + x.kode + '"' + (unduh ? ' disabled' : '') + '>' + (unduh ? '<span class="dc-spin"></span> Mengunduh…' : '⬇️ Unduh') + '</button><button type="button" class="dc-btn dc-b2" data-act="bagi" data-k="' + x.kode + '" aria-label="Bagikan">↗ Bagikan</button>';
+    return '<div class="dc-card" style="--a:' + t[2] + ';--b:' + t[3] + ';--i:' + Math.min(i, 10) + '">' +
+      '<div class="dc-main"><div class="dc-cover">' + t[1] + '</div><div class="dc-body">' +
+        '<div class="dc-name">' + esc(x.judul) + '</div>' +
+        '<div class="dc-by"><span class="dc-ava" style="background:' + warnaAva(nama) + '">' + esc(nama.trim().charAt(0).toUpperCase() || 'G') + '</span><span class="t">' + esc(nama) + (x.dibuat ? ' · ' + lalu(x.dibuat) : '') + '</span></div>' +
+        (x.deskripsi ? '<div class="dc-desc">' + esc(x.deskripsi) + '</div>' : '') +
+        '<div class="dc-meta">' +
+          (baru ? '<span class="dc-pill baru">🔥 Baru</span>' : '') +
+          (aku ? '<span class="dc-pill aku">✓ Postinganmu</span>' : '') +
+          (x.jumlah ? '<span class="dc-pill">❓ ' + x.jumlah + ' soal</span>' : '') +
+          (x.kelas ? '<span class="dc-pill">🎓 ' + esc(x.kelas) + '</span>' : '') +
+          (x.mapel ? '<span class="dc-pill">' + esc(x.mapel) + '</span>' : '') +
+        '</div>' +
+      '</div></div>' +
+      '<div class="dc-act">' + tombol + '</div></div>';
+  }
+
+  function tersaring() {
+    var q = f.q.trim().toLowerCase();
+    return items.filter(function (x) {
+      if (f.kelas && x.kelas !== f.kelas) return false;
+      if (f.mapel && x.mapel !== f.mapel) return false;
+      if (!q) return true;
+      return (x.judul + ' ' + x.penulis + ' ' + x.mapel + ' ' + x.kelas + ' ' + x.deskripsi).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function gambarDaftar() {
+    var box = $('dc-list'); if (!box) return;
+    var cnt = $('dc-count');
+    if (memuat && !items.length) {
+      box.innerHTML = '<div class="dc-sk"></div><div class="dc-sk" style="animation-delay:.15s"></div><div class="dc-sk" style="animation-delay:.3s"></div>';
+      if (cnt) cnt.textContent = 'Memuat…';
+      return;
+    }
+    if (galat && !items.length) {
+      var izin = galat === 'izin';
+      box.innerHTML = '<div class="dc-empty"><span class="e">' + (izin ? '🔒' : '📡') + '</span><b>' + (izin ? 'Discover belum aktif' : 'Tidak bisa terhubung') + '</b><p>' +
+        (izin ? 'Daftar kuis belum diizinkan oleh server.' + (GURU ? ' Periksa aturan (Rules) Firestore, lalu coba lagi.' : ' Coba lagi nanti ya.') : 'Periksa internet kamu, lalu coba lagi.') +
+        '</p><button type="button" data-act="ulang">🔄 Coba Lagi</button></div>';
+      if (cnt) cnt.textContent = 'Tidak tersambung';
+      return;
+    }
+    var arr = tersaring();
+    if (cnt) cnt.textContent = '🧭 ' + (arr.length === items.length ? items.length + ' kuis' : arr.length + ' dari ' + items.length + ' kuis');
+    if (!arr.length) {
+      var ada = items.length > 0;
+      box.innerHTML = '<div class="dc-empty"><span class="e">' + (ada ? '🔍' : '🌱') + '</span><b>' + (ada ? 'Tidak ditemukan' : 'Belum ada kuis di sini') + '</b><p>' +
+        (ada ? 'Coba kata kunci lain atau hapus saringan.' : (GURU ? 'Jadilah yang pertama memposting kuis untuk dibagikan.' : 'Guru belum memposting kuis. Cek lagi nanti ya.')) + '</p>' +
+        (ada ? '<button type="button" data-act="reset">Hapus Saringan</button>' : (GURU ? '<button type="button" data-act="posting">📤 Posting Kuis</button>' : '')) + '</div>';
+      return;
+    }
+    box.innerHTML = arr.map(kartu).join('');
+  }
+
+  function gambarInfo() {
+    var i = $('dc-info'); if (!i) return;
+    i.innerHTML = offline ? '<div class="dc-info">📴 Sedang offline. Menampilkan daftar terakhir yang tersimpan; mengunduh butuh internet.</div>' : '';
+  }
+  function gambarSemua() { gambarChip(); gambarInfo(); gambarDaftar(); }
+
+  /* ---------- toast & lembar (sheet) ---------- */
+  function toast(t) {
+    var l = $('gq-disc-toast'); if (l) l.remove();
+    var e = document.createElement('div');
+    e.id = 'gq-disc-toast'; e.className = 'gq-tampil-selalu'; e.textContent = t;
+    document.body.appendChild(e);
+    setTimeout(function () { if (e.parentNode) e.remove(); }, 2800);
+  }
+  function tutupSheet() { var o = $('gq-disc-sheet'); if (o) o.remove(); }
+  function sheet(isi) {
+    tutupSheet();
+    var o = document.createElement('div');
+    o.id = 'gq-disc-sheet'; o.className = 'dc-ov gq-tampil-selalu';
+    o.innerHTML = '<div class="dc-sheet"><div class="dc-grab"></div>' + isi + '</div>';
+    o.addEventListener('click', function (e) { if (e.target === o) tutupSheet(); });
+    document.body.appendChild(o);
+    return o;
+  }
+  function salin(teks, pesan) {
+    function cadangan() { try { window.prompt('Salin teks ini:', teks); } catch (e) {} }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(function () { toast(pesan || '📋 Tersalin'); }, cadangan);
+    else cadangan();
+  }
+
+  /* ---------- unduh ---------- */
+  function unduh(kode) {
+    if (sedangUnduh[kode] || !O) return;
+    if (sudahUnduh(kode)) { toast('ℹ️ Kuis ini sudah ada di menu Latihan'); return; }
+    sedangUnduh[kode] = 1; gambarDaftar();
+    var judul = '';
+    items.forEach(function (x) { if (x.kode === kode) judul = x.judul; });
+    fetch(O.B + '/' + kode + '?key=' + O.K).then(function (r) {
+      if (r.status === 404) throw new Error('nf');
+      if (!r.ok) throw new Error('galat ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var p = JSON.parse(d.fields.data.stringValue);
+      if (!p || !p.judul) throw new Error('data');
+      p.uid = 'o_' + kode;
+      if (!sudahUnduh(kode)) {
+        window.daftarPaket.push(p);
+        window.tulisSimpanan('gq_paket_soal', window.daftarPaket);
+        if (typeof window.renderBeranda === 'function') window.renderBeranda();
+      }
+      delete sedangUnduh[kode]; gambarDaftar();
+      berhasilUnduh(p.judul || judul);
+    }).catch(function (e) {
+      delete sedangUnduh[kode]; gambarDaftar();
+      var nf = e && e.message === 'nf';
+      sheet('<div class="dc-center"><div style="font-size:46px">' + (nf ? '🔎' : '📡') + '</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">' +
+        (nf ? 'Kuis sudah tidak tersedia' : 'Gagal mengunduh') + '</div><div class="dc-sh-s">' +
+        (nf ? 'Kuis ini mungkin sudah dihapus pembuatnya.' : 'Periksa internet kamu, lalu coba lagi.') + '</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+      $('dc-x').onclick = tutupSheet;
+      if (nf) muat(true);
+    });
+  }
+  function berhasilUnduh(judul) {
+    var o = sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Berhasil diunduh!</div>' +
+      '<div class="dc-sh-s">“' + esc(judul) + '” sudah masuk ke menu Latihan.</div></div>' +
+      '<button type="button" class="dc-sh-b p" id="dc-go">🎮 Buka di Latihan</button><button type="button" class="dc-sh-b s" id="dc-x">Tetap di Discover</button>');
+    $('dc-x').onclick = tutupSheet;
+    $('dc-go').onclick = function () { tutupSheet(); bukaLatihan(); };
+    return o;
+  }
+  function bukaLatihan() {
+    if (typeof window.bukaPilihanLatihan === 'function') window.bukaPilihanLatihan();
+    else if (typeof window.masukModeKuis === 'function') window.masukModeKuis();
+  }
+
+  /* ---------- bagikan ---------- */
+  function bagi(kode) {
+    var x = null; items.forEach(function (i) { if (i.kode === kode) x = i; });
+    var judul = x ? x.judul : 'kuis';
+    var tautan = (O ? O.BASE : (location.origin + location.pathname.replace(/[^\/]*$/, ''))) + '?kode=' + kode;
+    var teks = 'Kerjakan kuis "' + judul + '". Buka tautan ini: ' + tautan + ' atau masukkan kode ' + kode + ' di menu Impor Kuis.';
+    sheet('<div class="dc-center"><div style="font-size:40px">🚀</div><div class="dc-sh-t" style="justify-content:center">Bagikan ke murid</div>' +
+      '<div class="dc-sh-s">Murid cukup membuka tautan, atau membuka tab Discover lalu menekan Unduh.</div></div>' +
+      '<div class="dc-kode">' + kode + '</div>' +
+      '<button type="button" class="dc-sh-b g" id="dc-wa">📲 Kirim lewat WhatsApp</button>' +
+      '<button type="button" class="dc-sh-b s" id="dc-lk">🔗 Salin Tautan</button>' +
+      '<button type="button" class="dc-sh-b s" id="dc-kd">🔑 Salin Kode</button>' +
+      '<button type="button" class="dc-sh-b s" id="dc-x" style="background:transparent">Tutup</button>');
+    $('dc-wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank'); };
+    $('dc-lk').onclick = function () { salin(tautan, '🔗 Tautan tersalin'); };
+    $('dc-kd').onclick = function () { salin(kode, '🔑 Kode tersalin'); };
+    $('dc-x').onclick = tutupSheet;
+  }
+
+  /* ---------- guru: posting ---------- */
+  var KELAS = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6', 'Umum'];
+  function bukaPosting() {
+    var pk = paketSaya();
+    if (!pk.length) {
+      sheet('<div class="dc-center"><div style="font-size:46px">📝</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Belum ada kuis</div><div class="dc-sh-s">Buat kuis dulu di menu Latihan, lalu posting ke sini.</div></div><button type="button" class="dc-sh-b p" id="dc-go">Buka Latihan</button><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+      $('dc-x').onclick = tutupSheet; $('dc-go').onclick = function () { tutupSheet(); bukaLatihan(); };
+      return;
+    }
+    var opsi = pk.map(function (p, i) {
+      return '<option value="' + i + '">' + esc((p.mapel ? p.mapel + ' › ' : '') + (p.judul || 'Tanpa judul')) + ' (' + jumlahSoal(p) + ' soal)</option>';
+    }).join('');
+    var kelas = '';
+    sheet('<div class="dc-sh-t"><span>📤</span> Posting ke Discover</div>' +
+      '<div class="dc-sh-s">Kuis yang diposting bisa dilihat dan diunduh oleh semua pengguna aplikasi.</div>' +
+      '<label class="dc-lbl">Pilih kuis</label><select id="dc-pk" class="dc-in">' + opsi + '</select>' +
+      '<label class="dc-lbl">Nama guru</label><input id="dc-nm" class="dc-in" type="text" maxlength="40" placeholder="Contoh: Bu Rina" value="' + esc(baca(KEY_NAMA, '')) + '">' +
+      '<label class="dc-lbl">Kelas (opsional)</label><div class="dc-kel" id="dc-kl">' + KELAS.map(function (k) { return '<button type="button" data-k="' + k + '">' + k.replace('Kelas ', '') + (k === 'Umum' ? '' : '') + '</button>'; }).join('') + '</div>' +
+      '<label class="dc-lbl">Deskripsi singkat (opsional)</label><textarea id="dc-ds" class="dc-in" maxlength="140" placeholder="Contoh: Latihan bab Gaya untuk persiapan PH"></textarea>' +
+      '<button type="button" class="dc-sh-b p" id="dc-ok">🚀 Posting Sekarang</button><button type="button" class="dc-sh-b s" id="dc-x">Batal</button>');
+    $('dc-x').onclick = tutupSheet;
+    $('dc-kl').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]'); if (!b) return;
+      var v = b.getAttribute('data-k');
+      kelas = (kelas === v) ? '' : v;
+      [].forEach.call($('dc-kl').children, function (c) { c.classList.toggle('on', c.getAttribute('data-k') === kelas); });
+    });
+    $('dc-ok').onclick = function () {
+      var p = pk[parseInt($('dc-pk').value, 10)];
+      var nama = $('dc-nm').value.trim();
+      if (!p) return;
+      if (!nama) { toast('✍️ Isi nama guru dulu ya'); $('dc-nm').focus(); return; }
+      var kp = kunciPaket(p);
+      var dup = daftarSaya().filter(function (s) { return s.k === kp && items.some(function (x) { return x.kode === s.kode; }); })[0];
+      if (dup) { toast('ℹ️ Kuis ini sudah diposting. Tarik dulu yang lama jika ingin menggantinya.'); return; }
+      tulis(KEY_NAMA, nama);
+      kirimPosting(p, { penulis: nama, kelas: kelas, deskripsi: $('dc-ds').value.trim() });
+    };
+  }
+
+  function kirimPosting(p, m) {
+    if (!O) return;
+    var salinan = JSON.parse(JSON.stringify(p));
+    delete salinan.uid;
+    if (JSON.stringify(salinan).length > 290000) {
+      sheet('<div class="dc-center"><div style="font-size:46px">⚠️</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Kuis terlalu besar</div><div class="dc-sh-s">Kurangi gambar di kuis ini, lalu coba lagi.</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+      $('dc-x').onclick = tutupSheet; return;
+    }
+    sheet('<div class="dc-center" style="padding:26px 0"><div class="dc-spin" style="width:34px;height:34px;border-width:4px;border-color:rgba(79,70,229,.25);border-top-color:#4f46e5"></div><div class="dc-sh-t" style="justify-content:center;margin-top:14px">Memposting…</div></div>');
+    var n = jumlahSoal(p);
+    function coba(ulang) {
+      var kode = O.acak();
+      return fetch(O.B + '?documentId=' + kode + '&key=' + O.K, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: {
+          judul: { stringValue: String(p.judul || '') },
+          data: { stringValue: JSON.stringify(salinan) },
+          dibuat: { timestampValue: new Date().toISOString() },
+          publik: { booleanValue: true },
+          penulis: { stringValue: m.penulis },
+          mapel: { stringValue: String(p.mapel || '') },
+          kelas: { stringValue: m.kelas },
+          deskripsi: { stringValue: m.deskripsi },
+          jumlah: { integerValue: String(n) }
+        } })
+      }).then(function (r) {
+        if (r.ok) return kode;
+        if (r.status === 409 && ulang < 4) return coba(ulang + 1);
+        var e = new Error('galat ' + r.status); e.status = r.status; throw e;
+      });
+    }
+    coba(0).then(function (kode) {
+      var saya = daftarSaya(); saya.push({ kode: kode, k: kunciPaket(p) }); tulis(KEY_SAYA, saya);
+      items.unshift({ kode: kode, judul: String(p.judul || ''), penulis: m.penulis, mapel: String(p.mapel || ''), kelas: m.kelas, deskripsi: m.deskripsi, jumlah: n, dibuat: Date.now() });
+      tulis(KEY_CACHE, items); terakhir = Date.now();
+      gambarSemua();
+      sheet('<div class="dc-center"><div class="dc-ok">✓</div><div class="dc-sh-t" style="justify-content:center">Kuis berhasil diposting!</div>' +
+        '<div class="dc-sh-s">Sekarang kuismu muncul di Discover. Bagikan ke murid dengan sekali tekan.</div></div>' +
+        '<button type="button" class="dc-sh-b p" id="dc-bg">🚀 Bagikan ke Murid</button><button type="button" class="dc-sh-b s" id="dc-x">Selesai</button>');
+      $('dc-x').onclick = tutupSheet;
+      $('dc-bg').onclick = function () { bagi(kode); };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(function (e) {
+      var izin = e && (e.status === 403);
+      sheet('<div class="dc-center"><div style="font-size:46px">' + (izin ? '🔒' : '📡') + '</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Gagal memposting</div><div class="dc-sh-s">' +
+        (izin ? 'Server menolak posting. Periksa aturan (Rules) Firestore.' : 'Periksa internet kamu, lalu coba lagi.') + '</div></div><button type="button" class="dc-sh-b s" id="dc-x">Tutup</button>');
+      $('dc-x').onclick = tutupSheet;
+    });
+  }
+
+  function tarik(kode) {
+    var x = null; items.forEach(function (i) { if (i.kode === kode) x = i; });
+    sheet('<div class="dc-center"><div style="font-size:44px">🗑️</div><div class="dc-sh-t" style="justify-content:center;margin-top:6px">Tarik dari Discover?</div>' +
+      '<div class="dc-sh-s">“' + esc(x ? x.judul : 'Kuis') + '” tidak akan muncul lagi di Discover. Murid yang sudah mengunduhnya tetap bisa memakainya.</div></div>' +
+      '<button type="button" class="dc-sh-b d" id="dc-ya">Ya, Tarik</button><button type="button" class="dc-sh-b s" id="dc-x">Batal</button>');
+    $('dc-x').onclick = tutupSheet;
+    $('dc-ya').onclick = function () {
+      $('dc-ya').disabled = true; $('dc-ya').textContent = 'Menarik…';
+      fetch(O.B + '/' + kode + '?updateMask.fieldPaths=publik&key=' + O.K, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { publik: { booleanValue: false } } })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('galat ' + r.status);
+        items = items.filter(function (i) { return i.kode !== kode; });
+        tulis(KEY_SAYA, daftarSaya().filter(function (s) { return s.kode !== kode; }));
+        tulis(KEY_CACHE, items);
+        tutupSheet(); gambarSemua(); toast('✅ Kuis ditarik dari Discover');
+      }).catch(function () {
+        tutupSheet(); toast('❌ Gagal menarik. Periksa internet atau aturan Firestore.');
+      });
+    };
+  }
+
+  /* ---------- klik di layar ---------- */
+  function klikLayar(e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act'), k = b.getAttribute('data-k');
+    if (a === 'unduh') unduh(k);
+    else if (a === 'bagi') bagi(k);
+    else if (a === 'tarik') tarik(k);
+    else if (a === 'buka') bukaLatihan();
+    else if (a === 'ulang') muat(true);
+    else if (a === 'posting') bukaPosting();
+    else if (a === 'reset') {
+      f = { q: '', kelas: '', mapel: '' };
+      var q = $('dc-q'); if (q) q.value = '';
+      var sx = $('dc-sx'); if (sx) sx.style.display = 'none';
+      gambarChip(); gambarDaftar();
+    }
+  }
+
+  /* ---------- pintu masuk dari bar bawah ---------- */
+  window.bukaDiscover = function () {
+    pasangGaya();
+    var el = buatLayar(); if (!el) return;
+    if (typeof window.sembunyikanSemuaLayar === 'function') window.sembunyikanSemuaLayar();
+    window.asalDariKuis = false;
+    el.classList.add('gq-active');
+    window.scrollTo(0, 0);
+    if (!items.length) { var c = baca(KEY_CACHE, []); if (c.length) items = c; }
+    muat(false);
+  };
+
+  /* sudah siap lebih awal agar bar bawah tidak menunggu */
+  pasangGaya();
+  if ($('gq-app')) buatLayar();
+  else document.addEventListener('DOMContentLoaded', buatLayar);
+})();

@@ -420,6 +420,7 @@
   function tabAktif() {
     function aktif(id) { var e = document.getElementById(id); return !!(e && e.classList.contains('gq-active')); }
     if (aktif('gq-gateway')) return 'menu';
+    if (aktif('gq-discover')) return 'discover';
     for (var li = 0; li < LAYAR_LATIHAN.length; li++) if (aktif(LAYAR_LATIHAN[li])) return 'latihan';
     if (aktif('gq-bank-soal')) return 'soal';
     if (aktif('gq-bank-gambar')) return 'gambar';
@@ -445,6 +446,7 @@
     }
     if (kini) memGulir[kini] = window.scrollY;
     if (tujuan === 'menu') window.kembaliKeGerbang();
+    else if (tujuan === 'discover') { if (typeof window.bukaDiscover === 'function') window.bukaDiscover(); }
     else if (tujuan === 'materi') { if (typeof window.tabMateri === 'function') window.tabMateri(); else window.bukaRuangMateri(); }
     else if (tujuan === 'latihan') { if (typeof window.bukaPilihanLatihan === 'function') window.bukaPilihanLatihan(); else window.masukModeKuis(); }
     else if (tujuan === 'soal') window.bukaBankSoal();
@@ -468,6 +470,7 @@
     if (!aktif) return;
     var tab = [
       ['🏠', 'Beranda', 'menu'],
+      ['🧭', 'Discover', 'discover'],
       ['📖', 'Materi', 'materi'],
       ['🎮', 'Latihan', 'latihan'],
       ['🗂️', 'Soal', 'soal'],

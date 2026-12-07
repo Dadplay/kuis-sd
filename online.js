@@ -8,7 +8,8 @@
   var asliBagi = window.bagikanPaket, asliImpor = window.prosesImporDek;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function acak() { var a = new Uint32Array(6), s = ''; crypto.getRandomValues(a); for (var i = 0; i < 6; i++) s += AB[a[i] % 32]; return s; }
+  function acak() { var a = new Uint32Array(6), s = ''; crypto.getRandomValues(a); for (var i = 0; i < 6; i++) s += AB[a[i] % AB.length]; return s; }
+  window.GQ_ONLINE = { B: B, K: K, BASE: BASE, acak: acak };
   function tb(id, t, abu) {
     return '<button type="button" id="' + id + '" style="display:block;width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;' +
       (abu ? 'background:#f1f5f9;color:#334155;' : 'background:linear-gradient(135deg,#4f46e5,#3730a3);color:#fff;') + '">' + t + '</button>';
