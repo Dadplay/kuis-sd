@@ -174,7 +174,7 @@
       '.mn-p{flex:1;min-width:0;border-radius:14px;padding:6px 4px;text-align:center;background:var(--k-s1,#fff);color:var(--k-tx,#1e1b4b);border:2px solid var(--k-line,#e2e8f0);font-size:11px;line-height:1.35;}',
       '.mn-p b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.mn-p.on{border-color:var(--pc);box-shadow:0 0 0 2px var(--pc);}.mn-p.out{opacity:.45;}',
-      '.mn-wide{max-width:1180px !important;}',
+      '.mn-wide{max-width:1180px !important;min-height:calc(100vh - 84px);display:flex;flex-direction:column;}.mn-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:4vh;}',
       '.mn-bar{display:flex;align-items:center;gap:10px;margin:0 0 8px;}.mn-bar .top-nav-home{margin:0;min-height:40px;padding:0 14px;white-space:nowrap;flex:0 0 auto;}',
       '.mn-bar .mn-jd{flex:1;min-width:0;margin:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.mn-hd{display:flex;align-items:center;gap:12px;flex:0 0 auto;background:linear-gradient(135deg,#7c3aed,#d97706);color:#fff;border-radius:14px;padding:5px 14px;}',
@@ -382,10 +382,10 @@
       '<div class="mn-jd">🏰 ' + esc(g.judul) + '</div>' +
       '<div class="mn-hd"><div><small>LANTAI</small><b>' + p.lantai + (g.puncak ? '<span style="font-size:12px;opacity:.85;"> / ' + g.puncak + '</span>' : '') + '</b></div>' +
       '<div class="mn-hr"><span>' + hati(p, g) + '</span><span>⭐ ' + p.skor + (p.streak > 1 ? ' • 🔥' + p.streak : '') + '</span></div></div></div>' + chips +
-      '<div class="mn-tw" id="mn-tw">' + menaraHtml(s, p) + '</div>' +
+      '<div class="mn-mid"><div class="mn-tw" id="mn-tw">' + menaraHtml(s, p) + '</div>' +
       '<div class="mn-inf' + (s.aman ? ' am' : '') + '">' + (s.aman ? '🛡️ LANTAI AMAN' : '🃏 PILIH SATU KARTU') + '</div>' +
       '<div class="mn-cs" id="mn-cs" style="grid-template-columns:repeat(' + s.kartu.length + ',minmax(0,1fr));">' + kartuHtml(s) + '</div>' +
-      '<div class="mn-ps" id="mn-pesan">' + (s.pesan || pesanGiliran(s)) + '</div></div>';
+      '<div class="mn-ps" id="mn-pesan">' + (s.pesan || pesanGiliran(s)) + '</div></div></div>';
   }
 
   function dialogMain(id) {
