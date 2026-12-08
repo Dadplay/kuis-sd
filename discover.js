@@ -1482,28 +1482,34 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
       if (m && AKSI_KUNCI.indexOf(m[1]) >= 0 && terkunciEdit(paketSaya()[m[2]])) b.style.display = 'none';
     });
   }
-  function menuKuis(i) {
-    var p = paketSaya()[i]; if (!p) return;
-    sheet('<div class="dc-sh-t" style="word-break:break-word">📝 ' + esc(p.judul) + '</div><div class="dc-sh-s">Bagikan karyamu lewat Discover atau Kode Kelas.</div>' +
-      '<button type="button" class="dc-sh-b p" id="dc-go">🚀 Posting ke Discover</button><button type="button" class="dc-sh-b s" id="dc-x">Batal</button>');
-    $('dc-x').onclick = tutupSheet;
-    $('dc-go').onclick = function () { bukaPosting(i); };
-  }
-  function pasangMenuKuis() {
+  /* menu ⋮ kartu kuis sudah ada di aplikasi: cukup sisipkan "Posting" saat menunya muncul */
+  function sisipPosting() {
     if (!GURU || !O) return;
-    [].forEach.call(document.querySelectorAll('#deck-list-container button[onclick^="pilihDanMain("]'), function (main) {
-      var i = +main.getAttribute('onclick').slice(13).split(')')[0], baris = main.parentNode;
-      if (baris.querySelector('.dc-titik') || !bisaPostingKuis(paketSaya()[i])) return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn-mini btn-edit-deck dc-titik'; b.textContent = '⋮'; b.setAttribute('aria-label', 'Menu kuis');
-      b.style.cssText = 'flex:0 0 42px;min-height:40px;padding:0;font-size:20px;font-weight:900';
-      b.onclick = function () { menuKuis(i); };
-      baris.appendChild(b);
+    var semua = [].slice.call(document.querySelectorAll('button'));
+    semua.filter(function (b) { return /Bagikan Kode\s*$/.test(b.textContent); }).forEach(function (bagi) {
+      var daftar = bagi.parentNode; if (daftar.querySelector('.dc-menu-post')) return;
+      var i = -1, kotak = daftar;
+      for (var n = 0; n < 3 && i < 0 && kotak && kotak !== document.body; n++, kotak = kotak.parentNode) {
+        var teks = [].map.call(kotak.querySelectorAll('*'), function (e) { return e.textContent.replace(/^\s*📄\s*/, '').trim(); });
+        i = paketSaya().findIndex(function (p) { return p && teks.indexOf(String(p.judul).trim()) >= 0; });
+      }
+      if (i < 0 || !bisaPostingKuis(paketSaya()[i])) return;
+      var b = bagi.cloneNode(false);
+      b.removeAttribute('id'); b.removeAttribute('onclick'); b.classList.add('dc-menu-post');
+      b.textContent = '🚀 Posting ke Discover';
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var tutup = daftar;
+        while (tutup.parentNode && tutup !== document.body && getComputedStyle(tutup).position !== 'fixed') tutup = tutup.parentNode;
+        if (tutup !== document.body) tutup.click(); /* ketuk latar = tutup menu */
+        bukaPosting(i);
+      };
+      daftar.insertBefore(b, daftar.querySelector('button'));
     });
   }
-  function rapikanKartu() { sembunyikanAksi(); pasangMenuKuis(); }
+  if (window.MutationObserver) new MutationObserver(sisipPosting).observe(document.body, { childList: true, subtree: true });
   var daftarBox = $('deck-list-container');
-  if (daftarBox && window.MutationObserver) { new MutationObserver(rapikanKartu).observe(daftarBox, { childList: true, subtree: true }); rapikanKartu(); }
+  if (daftarBox && window.MutationObserver) { new MutationObserver(sembunyikanAksi).observe(daftarBox, { childList: true, subtree: true }); sembunyikanAksi(); }
 
   /* ---------- tombol pilihan kuis: lepas fokus/hover setelah ditekan dan saat soal berganti ---------- */
   (function () {
