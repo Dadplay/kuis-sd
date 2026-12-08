@@ -179,7 +179,7 @@
 
 /* Asal layar: game / kuis yang dibuka dari Discover kembali ke Discover saat keluar (dan Beranda tidak kosong) */
 (function () {
-  var GAME = ['gq-games', 'gq-spinner', 'gq-tiles', 'gq-tembak', 'gq-tembaksalah', 'gq-susun', 'gq-memori', 'gq-kata', 'gq-tangga', 'gq-menara'];
+  var GAME = ['gq-games', 'gq-spinner', 'gq-tiles', 'gq-tembak', 'gq-tembaksalah', 'gq-susun', 'gq-memori', 'gq-kata', 'gq-tangga', 'gq-menara', 'gq-duel'];
   var KUIS = ['gq-start', 'gq-play', 'gq-result', 'gq-report'];
   var kini = '', asal = '', tunggu = 0;
   function dalam(x) { return GAME.indexOf(x) > -1 || KUIS.indexOf(x) > -1; }
@@ -198,7 +198,7 @@
     new MutationObserver(function () { if (!tunggu) tunggu = requestAnimationFrame(cek); })
       .observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
     cek();
-    ['RandomCard', 'Spinner', 'Tiles', 'Tembak', 'TembakSalah', 'Susun', 'Memori', 'KataAcak', 'Tangga', 'Menara'].forEach(function (ns) {
+    ['RandomCard', 'Spinner', 'Tiles', 'Tembak', 'TembakSalah', 'Susun', 'Memori', 'KataAcak', 'Tangga', 'Menara', 'Duel'].forEach(function (ns) {
       var M = window[ns]; if (!M) return;
       ['keluar', 'keluarMain', 'ke'].forEach(function (f) {
         var asli = M[f]; if (typeof asli !== 'function') return;

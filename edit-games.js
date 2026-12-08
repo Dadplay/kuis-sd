@@ -1,8 +1,8 @@
 /* ===== EDITOR GAMES v2 : tampilan baru layar edit semua game (muat SETELAH games.js; fungsi simpan/info tidak berubah) ===== */
 (function () {
   'use strict';
-  var A = { 'gq-games': ['#f43f5e', '#be123c'], 'gq-spinner': ['#8b5cf6', '#4f46e5'], 'gq-tiles': ['#14b8a6', '#059669'], 'gq-tembak': ['#f97316', '#e11d48'], 'gq-tembaksalah': ['#06b6d4', '#2563eb'], 'gq-susun': ['#ec4899', '#7c3aed'], 'gq-memori': ['#fb7185', '#f97316'], 'gq-kata': ['#0ea5e9', '#6366f1'], 'gq-tangga': ['#22c55e', '#ca8a04'], 'gq-menara': ['#8b5cf6', '#f59e0b'] };
-  var IDS = Object.keys(A), PRE = ['rc', 'sp', 'tl', 'tk', 'ts', 'sn', 'mm', 'kt', 'ut', 'mn'], q = 0;
+  var A = { 'gq-games': ['#f43f5e', '#be123c'], 'gq-spinner': ['#8b5cf6', '#4f46e5'], 'gq-tiles': ['#14b8a6', '#059669'], 'gq-tembak': ['#f97316', '#e11d48'], 'gq-tembaksalah': ['#06b6d4', '#2563eb'], 'gq-susun': ['#ec4899', '#7c3aed'], 'gq-memori': ['#fb7185', '#f97316'], 'gq-kata': ['#0ea5e9', '#6366f1'], 'gq-tangga': ['#22c55e', '#ca8a04'], 'gq-menara': ['#8b5cf6', '#f59e0b'], 'gq-duel': ['#ef4444', '#6d28d9'] };
+  var IDS = Object.keys(A), PRE = ['rc', 'sp', 'tl', 'tk', 'ts', 'sn', 'mm', 'kt', 'ut', 'mn', 'db'], q = 0;
   var CARD = PRE.map(function (p) { return '.' + p + '-card'; }).join(','), IN = PRE.map(function (p) { return '.' + p + '-in'; }).join('|'), LB = PRE.map(function (p) { return '.' + p + '-lbl'; }).join('|'), KC = PRE.map(function (p) { return '.' + p + '-kc'; }).join('|');
   var P = 'html:root body :is(' + IDS.map(function (i) { return '#' + i; }).join(',') + ').ge.ge ';
   function R(s, d) { return s.split('|').map(function (x) { return P + x; }).join(',') + '{' + d + '}'; }

@@ -4543,7 +4543,7 @@
 (function () {
   'use strict';
   var KEY = 'gq_rg_riwayat_v1', KN = 'gq_rg_terakhir_v1', MAKS = 500, TAMPIL = 80;
-  var GAME = { rc: ['💣', 'Random Card'], sp: ['🎡', 'Spinner'], tl: ['🎹', 'Piano Kuis'], tk: ['🎯', 'Tembak Kuis'], ts: ['🛡️', 'Tembak Salah'], sn: ['🧩', 'Susun Kalimat'], mm: ['🃏', 'Memory'], mn: ['🏰', 'Menara Kartu'] };
+  var GAME = { rc: ['💣', 'Random Card'], sp: ['🎡', 'Spinner'], tl: ['🎹', 'Piano Kuis'], tk: ['🎯', 'Tembak Kuis'], ts: ['🛡️', 'Tembak Salah'], sn: ['🧩', 'Susun Kalimat'], mm: ['🃏', 'Memory'], mn: ['🏰', 'Menara Kartu'], db: ['🐉', 'Duel Bos'] };
   var R = [], sel = {}, F = { g: '', n: '' }, urut = 'skor', satu = false, mulaiDari = '';
 
   function $(i) { return document.getElementById(i); }

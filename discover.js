@@ -27,7 +27,8 @@
     MEMORI_V1: ['Memori', 'Memory', '🃏', '#fb7185', '#f97316'],
     KATAACAK_V1: ['KataAcak', 'Kata Acak', '🔤', '#0ea5e9', '#6366f1'],
     TANGGA_V1: ['Tangga', 'Ular Tangga', '🪜', '#22c55e', '#ca8a04'],
-    MENARA_V1: ['Menara', 'Menara Kartu', '🏰', '#8b5cf6', '#f59e0b']
+    MENARA_V1: ['Menara', 'Menara Kartu', '🏰', '#8b5cf6', '#f59e0b'],
+    DUEL_V1: ['Duel', 'Duel Bos', '🐉', '#ef4444', '#6d28d9']
   };
   function adalahGame(x) { return /^game:/.test((x && x.jenis) || ''); }
   function infoGame(j) { return GAME[String(j || '').replace(/^game:/, '')] || null; }
@@ -878,7 +879,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
      ===================================================================== */
   var BATAS_HARI = 5; /* <<< UBAH ANGKA INI untuk mengganti batas posting per guru per hari */
   var KEY_KUOTA = 'gq_discover_kuota', KEY_PETA = 'gq_discover_peta', KEY_ANTRE = 'gq_discover_antre', KEY_NAMAKU = 'gq_discover_namaku';
-  var SINGKAT = { rc: 'RANDOMCARD_V1', sp: 'SPINNER_V1', tl: 'TILES_V1', tk: 'TEMBAK_V1', ts: 'TEMBAKSALAH_V1', sn: 'SUSUN_V1', mm: 'MEMORI_V1' };
+  var SINGKAT = { rc: 'RANDOMCARD_V1', sp: 'SPINNER_V1', tl: 'TILES_V1', tk: 'TEMBAK_V1', ts: 'TEMBAKSALAH_V1', sn: 'SUSUN_V1', mm: 'MEMORI_V1', mn: 'MENARA_V1', db: 'DUEL_V1' };
   var RE_KODE = /^[A-HJKMNP-Z2-9]{6}$/;
   var tab = 'jelajah';
 
@@ -1318,7 +1319,7 @@ html[data-theme="dark"] .dc-note{color:#fcd34d}
 
   /* ---------- MAIN SEKARANG: pratinjau, lalu unduh sementara di balik layar (dibersihkan diam-diam setelah selesai) ---------- */
   var KEM = 'gq_discover_sementara';
-  var LAYAR_GAME = { RANDOMCARD_V1: 'gq-games', SPINNER_V1: 'gq-spinner', TILES_V1: 'gq-tiles', TEMBAK_V1: 'gq-tembak', TEMBAKSALAH_V1: 'gq-tembaksalah', SUSUN_V1: 'gq-susun', MEMORI_V1: 'gq-memori', KATAACAK_V1: 'gq-kata', TANGGA_V1: 'gq-tangga', MENARA_V1: 'gq-menara' };
+  var LAYAR_GAME = { RANDOMCARD_V1: 'gq-games', SPINNER_V1: 'gq-spinner', TILES_V1: 'gq-tiles', TEMBAK_V1: 'gq-tembak', TEMBAKSALAH_V1: 'gq-tembaksalah', SUSUN_V1: 'gq-susun', MEMORI_V1: 'gq-memori', KATAACAK_V1: 'gq-kata', TANGGA_V1: 'gq-tangga', MENARA_V1: 'gq-menara', DUEL_V1: 'gq-duel' };
   function tandaSem(j, judul, kode, tipe) { var a = baca(KEM, []); a.push({ j: j, judul: judul, kode: kode, tipe: tipe || '', t: Date.now() }); tulis(KEM, a); }
   function lepasSem(kode) { var a = baca(KEM, []), b = a.filter(function (s) { return s.kode !== kode; }); if (b.length !== a.length) tulis(KEM, b); }
   function ada(sel) { return !!document.querySelector(sel); }
